@@ -30,7 +30,6 @@
   visibility: visible;
   transform: translate3d(0, 0, 0) scale(1);
   transition:
-    left .45s cubic-bezier(.3, .8, .2, 1),
     opacity .88s cubic-bezier(.22, .68, .25, 1),
     transform .88s cubic-bezier(.22, .68, .25, 1),
     visibility 0s;
@@ -49,7 +48,6 @@
   transform: translate3d(0, -9px, 0) scale(.988);
   will-change: auto;
   transition:
-    left .45s cubic-bezier(.3, .8, .2, 1),
     opacity .88s cubic-bezier(.22, .68, .25, 1),
     transform .88s cubic-bezier(.22, .68, .25, 1),
     visibility 0s linear .88s;

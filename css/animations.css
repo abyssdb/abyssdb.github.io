@@ -20,13 +20,13 @@
 
 @keyframes menuLogoBlueGlow {
   0% {
-    animation-timing-function: steps(96, end);
+    animation-timing-function: steps(24, end);
     border-color: rgb(51, 114, 153);
     box-shadow: 0 0 5px rgba(0, 123, 255, .2), inset 0 0 5px rgba(0, 247, 255, .1), 0 2px 0 #000;
   }
 
   100% {
-    animation-timing-function: steps(96, end);
+    animation-timing-function: steps(24, end);
     border-color: rgb(102, 242, 255);
     box-shadow: 0 0 20px rgba(0, 132, 255, .6), inset 0 0 10px rgba(0, 170, 255, .4), 0 2px 0 #000;
   }

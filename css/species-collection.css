@@ -698,8 +698,6 @@
 .species-collection-card.is-list-open .species-collection-list {
   visibility: visible;
   pointer-events: auto;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 .species-collection-list::-webkit-scrollbar {
@@ -978,8 +976,6 @@ html[lang="en"] .species-collection-card.is-list-open .species-collection-headin
   border: 1px solid rgba(var(--neon-bright), .4);
   background: linear-gradient(180deg, rgba(4, 14, 22, .94), rgba(1, 6, 11, .96));
   box-shadow: 0 6px 16px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(220, 240, 250, .07);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 .species-marker-readout code {

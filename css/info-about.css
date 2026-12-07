@@ -417,10 +417,46 @@
 }
 
 .tline-arrow {
-  width: 38px;
-  min-height: 38px;
+  width: 46px;
+  min-height: 42px;
   padding: 0;
-  border-radius: 12px;
+  border-radius: 13px;
+}
+
+/* Flechas más grandes y legibles: trazo grueso, brillo neón y pequeño desplazamiento al pasar el cursor */
+.tline-arrow svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.6;
+  color: #cdefff;
+  filter: drop-shadow(0 0 4px rgba(var(--neon-bright), .75)) drop-shadow(0 0 9px rgba(var(--neon), .45));
+  transition: transform .25s cubic-bezier(.3, .8, .2, 1), filter .25s ease, color .25s ease;
+}
+
+.tline-arrow:hover:not(:disabled) svg {
+  color: #fff;
+  filter: drop-shadow(0 0 5px rgba(220, 245, 255, .85)) drop-shadow(0 0 12px rgba(var(--neon-bright), .8));
+}
+
+.tline-arrow[data-tl-prev]:hover:not(:disabled) svg {
+  transform: translateX(-2px);
+}
+
+.tline-arrow[data-tl-next]:hover:not(:disabled) svg {
+  transform: translateX(2px);
+}
+
+.tline-arrow:active:not(:disabled) svg {
+  transform: scale(.88);
+}
+
+.tline-arrow:disabled {
+  opacity: .38;
+  cursor: url('../public/cursor/cursor.cur'), auto;
+}
+
+.tline-arrow:disabled svg {
+  filter: none;
 }
 
 @keyframes tlineRise {
@@ -599,25 +635,27 @@
   left: 0;
   top: 50%;
   height: 3px;
-  width: 0;
+  width: 100%;
   margin-top: -1.5px;
   border-radius: 3px;
+  transform: scaleX(0);
+  transform-origin: left center;
   background: linear-gradient(90deg, rgba(60, 170, 235, .9), #eafaff);
   box-shadow: 0 0 8px rgba(var(--neon-bright), .8);
 }
 
 .curio-seg.is-done .curio-fill {
-  width: 100%;
+  transform: scaleX(1);
   opacity: .5;
   box-shadow: none;
 }
 
 .curio-seg.is-current .curio-fill {
-  width: 100%;
+  transform: scaleX(1);
 }
 
 .curio.is-playing .curio-seg.is-current .curio-fill {
-  width: 0;
+  transform: scaleX(0);
   animation: curioFill var(--curio-dur) linear forwards;
 }
 
@@ -725,10 +763,10 @@
 
 @keyframes curioFill {
   from {
-    width: 0;
+    transform: scaleX(0);
   }
   to {
-    width: 100%;
+    transform: scaleX(1);
   }
 }
 
@@ -1212,4 +1250,37 @@
     animation: none;
   }
 
+}
+
+/* ---------- Foto del creador: al pulsarla se reproduce about.mp4 ---------- */
+.about-photo-frame.is-playable {
+  cursor: url('../public/cursor/cursor_hover.cur'), pointer;
+}
+
+.about-photo-frame.is-playable:focus-visible {
+  outline: 2px solid rgba(var(--neon-bright), .9);
+  outline-offset: 3px;
+}
+
+.about-video {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.about-photo-frame.is-playing .about-video {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Mientras suena el vídeo, el marco deja de parecer pulsable */
+.about-photo-frame.is-playing {
+  cursor: url('../public/cursor/cursor.cur'), auto;
 }

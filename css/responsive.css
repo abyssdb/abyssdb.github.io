@@ -151,9 +151,7 @@
     position: fixed;
     inset: 0;
     z-index: 3;
-    background: radial-gradient(circle at 30% 50%, rgba(0, 20, 36, 0.7), rgba(0, 4, 8, 0.82));
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: radial-gradient(circle at 30% 50%, rgba(0, 20, 36, 0.82), rgba(0, 4, 8, 0.92));
     opacity: 0;
     pointer-events: none;
     transition: opacity .35s cubic-bezier(.22, 1, .36, 1);
@@ -303,8 +301,6 @@
       radial-gradient(ellipse 90% 45% at 50% 12%, rgba(0, 95, 175, 0.28), transparent 70%),
       radial-gradient(circle at 100% 100%, rgba(0, 45, 90, 0.2), transparent 60%),
       linear-gradient(180deg, rgba(2, 9, 16, 0.985) 0%, rgba(0, 3, 7, 0.995) 100%) !important;
-    backdrop-filter: blur(28px) !important;
-    -webkit-backdrop-filter: blur(28px) !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
@@ -1564,5 +1560,19 @@
     margin-inline: 0;
     align-self: stretch;
     min-width: 0;
+  }
+}
+
+/* ================================================================
+   ESQUINAS DEL ESCENARIO — el «tornillo» de la esquina superior izquierda
+   (.stage::before, círculo a 17px/17px de radio ≈ 5px) quedaba bajo el
+   kicker «Información» / «Acerca de», porque en pantallas estrechas el
+   padding del stage-body (≈14-17px) es menor que lo que ocupa el tornillo.
+   Se baja el contenido unos px para dejarlo libre. Va al final para ganar
+   a stage.css y a los bloques anteriores de este archivo.
+   ================================================================ */
+@media (max-width: 1199px), (max-height: 560px) {
+  .stage-body {
+    padding-top: 28px;
   }
 }

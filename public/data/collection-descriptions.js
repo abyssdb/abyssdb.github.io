@@ -223,6 +223,29 @@ window.COLLECTION_DESCRIPTIONS = {
         "- Psettodidae: eyes can be located on either the right or left side.",
         "- Citharidae: the eyes of the branchray flounder (Citharoides macrolepidotus) are on the left side, whereas those of the scale-eyed flounder (Lepidoblepharon ophthalmolepis) are on the right side."
       ]
+    },
+    "fishes_13": {
+      "es": [
+        "Ambas especies pertenecen a la familia de los lenguados siniestros o levógiros (Bothidae), caracterizados porque tienen los dos ojos situados en el lado izquierdo del cuerpo.",
+        "Se conocen alrededor de 170 especies de esta familia en todo el mundo, distribuidas por una amplia variedad de regiones marinas: el océano Pacífico, el Atlántico, el Índico e incluso el océano Antártico.",
+        "Los dos ejemplares que aparecen aquí son especies de pequeño tamaño que se capturan en aguas relativamente meridionales.",
+        "El macho de la platija ocelada del indo-pacífico (Taeniopsetta ocellata) presenta una característica muy llamativa: siete radios blandos de la parte anterior de la aleta dorsal y otros siete de la aleta anal se prolongan en forma de largos filamentos. En las hembras, estos radios no presentan ese alargamiento.",
+      ],
+      "en": [
+      ]
+    },
+    "fishes_14": {
+      "es": [
+        "Tanto la platija de aguas profundas (Embassichthys bathybius), de boca diminuta, como el halibut japonés (Atheresthes evermanni), cuya boca recuerda a un monedero abierto, pertenecen a la familia de los pleuronéctidos (Pleuronectidae). Ambas son especies de aguas septentrionales.",
+        "El halibut japonés (Atheresthes evermanni) se alimenta de peces como la caballa de Atka, el arenque y también de calamares. Por lo visto, antiguamente se aprovechaba su aceite. Al parecer, se usaba como materia prima para elaborar preparados vitamínicos.",
+        "Durante sus primeras etapas de vida, los lenguados y las platijas nadan y presentan un aspecto similar al de cualquier otro pez. Sin embargo, al alcanzar la edad adulta, pasan a vivir sobre el fondo marino. Por este motivo, desde el punto de vista de su modo de vida, se clasifican como organismos bentónicos. Más concretamente, se consideran nectobentos, es decir, organismos bentónicos que también tienen capacidad para nadar.",
+        "La palabra bentos procede del griego y hace referencia al fondo marino. Este grupo comprende una enorme variedad de organismos, como esponjas, anémonas de mar, gusanos poliquetos, moluscos, cangrejos, pepinos de mar, estrellas de mar y erizos de mar, entre muchos otros. Incluso los granaderos, que buscan alimento sobre el fondo marino, se consideran organismos bentónicos.",
+        "Por otro lado, los organismos que pueden alejarse del fondo y desplazarse por sus propios medios gracias a su capacidad natatoria reciben el nombre de necton (organismos nadadores). En este grupo se incluye la gran mayoría de los peces.",
+        "En el extremo opuesto están los que simplemente se dejan llevar por las corrientes, como si dijeran: «¡Que me lleve el agua, a mí qué más me da!». Estos forman el plancton (organismos flotantes o a la deriva), una palabra que también procede del griego que significa «errante» o «vagabundo».",
+        "El plancton abarca una variedad enorme de organismos: desde el fitoplancton y el zooplancton, que apenas pueden observarse a simple vista y requieren un microscopio, hasta crustáceos como la gamba sakura y animales gelatinosos como las medusas.",
+      ],
+      "en": [
+      ]
     }
   }
 };

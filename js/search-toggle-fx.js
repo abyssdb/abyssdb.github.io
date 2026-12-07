@@ -1,15 +1,12 @@
-/* Efecto "Glow Trail" en el selector COMÚN / LATÍN del buscador.
+/* Efecto "Glow Trail" en los selectores de dos opciones:
+     · COMÚN / LATÍN del buscador        (#searchModeToggle, botones [data-search-mode])
+     · Nombre común / en latín del índice (.species-sort-toggle, botones [data-sort])
    Adaptación del código de la tab bar: la pastilla se desplaza con un muelle,
    deja una estela luminosa, chispas y un destello al llegar.
-   No toca i18n.js: observa el atributo data-mode que ya cambia setSearchMode(). */
+   No toca i18n.js ni app.js: observa el atributo aria-pressed de los botones,
+   que ya cambian setSearchMode() y la ordenación del índice. */
 (function () {
   'use strict';
-
-  var toggle = document.getElementById('searchModeToggle');
-  if (!toggle) return;
-  var btns = Array.prototype.slice.call(toggle.querySelectorAll('[data-search-mode]'));
-  if (btns.length < 2) return;
-  var modes = btns.map(function (b) { return b.getAttribute('data-search-mode'); });
 
   /* ---------- Utilidades ---------- */
   var PI = Math.PI;
@@ -67,155 +64,172 @@
     c.restore();
   }
 
-  /* ---------- Lienzo ---------- */
-  var canvas = document.createElement('canvas');
-  canvas.className = 'sm-fx';
-  canvas.setAttribute('aria-hidden', 'true');
-  var ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  toggle.insertBefore(canvas, toggle.firstChild);
-  toggle.classList.add('has-glow-trail');
+  /* ---------- Un selector ---------- */
+  function initToggle(toggle, btnSelector) {
+    var btns = Array.prototype.slice.call(toggle.querySelectorAll(btnSelector));
+    if (btns.length < 2 || toggle.classList.contains('has-glow-trail')) return;
 
-  var rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var T0 = performance.now();
-  var now = function () { return (performance.now() - T0) / 1000; };
+    var canvas = document.createElement('canvas');
+    canvas.className = 'sm-fx';
+    canvas.setAttribute('aria-hidden', 'true');
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    toggle.insertBefore(canvas, toggle.firstChild);
+    toggle.classList.add('has-glow-trail');
 
-  var W = 0, H = 0, D = 1, cx = [0, 0], bw = 0;
-  var S = { from: 0, to: 0, t0: -10, press: false, pressT: -10 };
-  var raf = 0;
+    var rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var T0 = performance.now();
+    var now = function () { return (performance.now() - T0) / 1000; };
 
-  function indexOfMode(m) { var i = modes.indexOf(m); return i < 0 ? 0 : i; }
+    var W = 0, H = 0, D = 1, cx = [0, 0], bw = 0, R = 10;
+    var S = { from: 0, to: 0, t0: -10, press: false, pressT: -10 };
+    var raf = 0;
 
-  function measure() {
-    D = Math.min(2, window.devicePixelRatio || 1);
-    var w = toggle.clientWidth, h = toggle.clientHeight;
-    var cw = Math.round(w * D), ch = Math.round(h * D);
-    /* Reasignar width/height borra el lienzo: solo si el tamaño cambia de verdad. */
-    if (canvas.width !== cw) canvas.width = cw;
-    if (canvas.height !== ch) canvas.height = ch;
-    W = w; H = h;
-    btns.forEach(function (b, i) { if (i < 2) cx[i] = b.offsetLeft + b.offsetWidth / 2; });
-    bw = btns[0].offsetWidth;
-    draw(now());
-  }
+    /* Índice del botón activo según aria-pressed (o .is-active como respaldo). */
+    function activeIndex() {
+      for (var i = 0; i < btns.length; i++) if (btns[i].getAttribute('aria-pressed') === 'true') return i;
+      for (var j = 0; j < btns.length; j++) if (btns[j].classList.contains('is-active')) return j;
+      return 0;
+    }
 
-  /* Progreso 0..1 (con muelle) entre los dos botones. */
-  var progressAt = function (u) { return S.from + (S.to - S.from) * spring(u - S.t0); };
-  var X = function (u) { return cx[0] + (cx[1] - cx[0]) * progressAt(u); };
+    function measure() {
+      D = Math.min(2, window.devicePixelRatio || 1);
+      var w = toggle.clientWidth, h = toggle.clientHeight;
+      var cw = Math.round(w * D), ch = Math.round(h * D);
+      /* Reasignar width/height borra el lienzo: solo si el tamaño cambia de verdad. */
+      if (canvas.width !== cw) canvas.width = cw;
+      if (canvas.height !== ch) canvas.height = ch;
+      W = w; H = h;
+      R = parseFloat(window.getComputedStyle(toggle).borderTopLeftRadius) || 10;
+      btns.forEach(function (b, i) { if (i < 2) cx[i] = b.offsetLeft + b.offsetWidth / 2; });
+      bw = btns[0].offsetWidth;
+      draw(now());
+    }
 
-  function draw(u) {
-    if (!W) return;
-    var c = ctx, cy = H / 2, dt = u - S.t0;
-    c.setTransform(D, 0, 0, D, 0, 0);
-    c.clearRect(0, 0, W, H);
-    c.save();
-    rr(c, 0, 0, W, H, 10); c.clip();
+    /* Progreso 0..1 (con muelle) entre los dos botones. */
+    var progressAt = function (u) { return S.from + (S.to - S.from) * spring(u - S.t0); };
+    var X = function (u) { return cx[0] + (cx[1] - cx[0]) * progressAt(u); };
 
-    var hx = X(u);
-    var pk = S.press ? ease((u - S.pressT) / 0.12) : 1 - ease((u - S.pressT) / 0.18);
-    var motion = clamp(1 - dt / 0.9);
-    var moving = dt < 1.4;                 /* pasado ese tiempo no hay estela ni chispas que calcular */
+    function draw(u) {
+      if (!W || !bw) return;
+      var c = ctx, cy = H / 2, dt = u - S.t0;
+      var pr = Math.max(4, R - 3);           /* radio de la pastilla: el del contenedor menos el relleno */
+      c.setTransform(D, 0, 0, D, 0, 0);
+      c.clearRect(0, 0, W, H);
+      c.save();
+      rr(c, 0, 0, W, H, R - 1); c.clip();
 
-    /* Pastilla */
-    var pw = bw * (1 - 0.06 * pk), ph = (H - 4) * (1 - 0.1 * pk);
-    var px0 = hx - pw / 2, py0 = cy - ph / 2;
-    c.save();
-    c.shadowColor = 'rgba(0,130,205,' + (0.3 + 0.35 * motion) + ')'; c.shadowBlur = 9;
-    var pg = c.createLinearGradient(0, py0, 0, py0 + ph);
-    pg.addColorStop(0, 'rgba(34,83,108,.68)'); pg.addColorStop(1, 'rgba(6,30,46,.9)');
-    c.fillStyle = pg; rr(c, px0, py0, pw, ph, 8); c.fill();
-    c.restore();
-    c.strokeStyle = 'rgba(177,213,229,' + (0.43 + 0.2 * motion) + ')'; c.lineWidth = 1;
-    rr(c, px0 + 0.5, py0 + 0.5, pw - 1, ph - 1, 7.5); c.stroke();
-    var hl = c.createLinearGradient(0, py0, 0, py0 + 6);
-    hl.addColorStop(0, 'rgba(225,245,255,.16)'); hl.addColorStop(1, 'rgba(225,245,255,0)');
-    c.fillStyle = hl; rr(c, px0 + 1, py0 + 1, pw - 2, 6, 6); c.fill();
+      var hx = X(u);
+      var pk = S.press ? ease((u - S.pressT) / 0.12) : 1 - ease((u - S.pressT) / 0.18);
+      var motion = clamp(1 - dt / 0.9);
+      var moving = dt < 1.4;                 /* pasado ese tiempo no hay estela ni chispas que calcular */
 
-    var j;
-    if (moving) {
-      /* Estela */
-      var N = 22, pts = [];
-      for (j = 0; j < N; j++) pts.push(X(u - j * 0.014));
-      c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-      for (j = N - 1; j > 0; j--) {
-        var a = pts[j], b = pts[j - 1];
-        if (Math.abs(a - b) < 0.15) continue;
-        var k = 1 - j / N;
-        c.globalAlpha = 0.75 * k; c.strokeStyle = mix(V, C, k); c.lineWidth = 1 + 9 * k * k;
-        c.beginPath(); c.moveTo(a, cy); c.lineTo(b, cy); c.stroke();
+      /* Pastilla */
+      var pw = bw * (1 - 0.06 * pk), ph = (H - 4) * (1 - 0.1 * pk);
+      var px0 = hx - pw / 2, py0 = cy - ph / 2;
+      c.save();
+      c.shadowColor = 'rgba(0,130,205,' + (0.3 + 0.35 * motion) + ')'; c.shadowBlur = 9;
+      var pg = c.createLinearGradient(0, py0, 0, py0 + ph);
+      pg.addColorStop(0, 'rgba(34,83,108,.68)'); pg.addColorStop(1, 'rgba(6,30,46,.9)');
+      c.fillStyle = pg; rr(c, px0, py0, pw, ph, pr); c.fill();
+      c.restore();
+      c.strokeStyle = 'rgba(177,213,229,' + (0.43 + 0.2 * motion) + ')'; c.lineWidth = 1;
+      rr(c, px0 + 0.5, py0 + 0.5, pw - 1, ph - 1, pr - 0.5); c.stroke();
+      var hl = c.createLinearGradient(0, py0, 0, py0 + 6);
+      hl.addColorStop(0, 'rgba(225,245,255,.16)'); hl.addColorStop(1, 'rgba(225,245,255,0)');
+      c.fillStyle = hl; rr(c, px0 + 1, py0 + 1, pw - 2, 6, 6); c.fill();
+
+      var j;
+      if (moving) {
+        /* Estela */
+        var N = 22, pts = [];
+        for (j = 0; j < N; j++) pts.push(X(u - j * 0.014));
+        c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+        for (j = N - 1; j > 0; j--) {
+          var a = pts[j], b = pts[j - 1];
+          if (Math.abs(a - b) < 0.15) continue;
+          var k = 1 - j / N;
+          c.globalAlpha = 0.75 * k; c.strokeStyle = mix(V, C, k); c.lineWidth = 1 + 9 * k * k;
+          c.beginPath(); c.moveTo(a, cy); c.lineTo(b, cy); c.stroke();
+        }
+        c.restore();
       }
+
+      /* Halo de la cabeza (suave en reposo para no tapar el texto) */
+      var hg = c.createRadialGradient(hx, cy, 1, hx, cy, 22);
+      hg.addColorStop(0, 'rgba(180,230,255,' + (0.1 + 0.7 * motion) + ')');
+      hg.addColorStop(0.3, 'rgba(56,198,255,' + (0.06 + 0.35 * motion) + ')');
+      hg.addColorStop(1, 'rgba(10,99,214,0)');
+      c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = hg; c.fillRect(hx - 22, 0, 44, H); c.restore();
+
+      if (moving) {
+        /* Chispas */
+        c.save(); c.globalCompositeOperation = 'lighter';
+        for (j = 0; j < 44; j++) {
+          var m = Math.floor(u * 60) - j, te = m / 60, age = u - te;
+          if (age > 0.5) break;
+          var xe = X(te);
+          if (Math.abs(xe - X(te - 0.012)) < 0.4) continue;
+          var h = hash(m), kk = age / 0.5;
+          c.globalAlpha = (1 - kk) * 0.9;
+          dot(c, xe + (h - 0.5) * 5 + Math.cos(h * 40) * age * 14,
+            cy + (hash(m + 1) - 0.5) * 8 - age * (5 + 16 * hash(m + 2)),
+            0.5 + 1.1 * (1 - kk) * hash(m + 3), 1 - kk);
+        }
+        c.restore();
+
+        /* Destello al llegar */
+        burst(c, cx[S.to], cy, dt - 0.3, 14, 31, 16, 0.45);
+      }
+
       c.restore();
     }
 
-    /* Halo de la cabeza (suave en reposo para no tapar el texto) */
-    var hg = c.createRadialGradient(hx, cy, 1, hx, cy, 22);
-    hg.addColorStop(0, 'rgba(180,230,255,' + (0.1 + 0.7 * motion) + ')');
-    hg.addColorStop(0.3, 'rgba(56,198,255,' + (0.06 + 0.35 * motion) + ')');
-    hg.addColorStop(1, 'rgba(10,99,214,0)');
-    c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = hg; c.fillRect(hx - 22, 0, 44, H); c.restore();
+    function running(u) { return S.press || u - S.pressT < 0.3 || u - S.t0 < 1.4; }
 
-    if (moving) {
-      /* Chispas */
-      c.save(); c.globalCompositeOperation = 'lighter';
-      for (j = 0; j < 44; j++) {
-        var m = Math.floor(u * 60) - j, te = m / 60, age = u - te;
-        if (age > 0.5) break;
-        var xe = X(te);
-        if (Math.abs(xe - X(te - 0.012)) < 0.4) continue;
-        var h = hash(m), kk = age / 0.5;
-        c.globalAlpha = (1 - kk) * 0.9;
-        dot(c, xe + (h - 0.5) * 5 + Math.cos(h * 40) * age * 14,
-          cy + (hash(m + 1) - 0.5) * 8 - age * (5 + 16 * hash(m + 2)),
-          0.5 + 1.1 * (1 - kk) * hash(m + 3), 1 - kk);
-      }
-      c.restore();
+    function frame() {
+      raf = 0;
+      var u = now();
+      draw(u);
+      if (running(u)) raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
-      /* Destello al llegar */
-      burst(c, cx[S.to], cy, dt - 0.3, 14, 31, 16, 0.45);
+    /* ---------- Eventos ---------- */
+    function setIndex(i) {
+      if (i === S.to) return;
+      var u = now();
+      /* Parte desde la posición actual de la pastilla: si se cambia de modo a mitad de animación
+         ya no "salta" al botón anterior. */
+      S.from = rm ? S.to : progressAt(u);
+      S.to = i;
+      S.t0 = rm ? -10 : u;
+      kick();
     }
 
-    c.restore();
+    new MutationObserver(function () { setIndex(activeIndex()); })
+      .observe(toggle, { attributes: true, attributeFilter: ['aria-pressed'], subtree: true });
+
+    toggle.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || !e.target.closest(btnSelector)) return;
+      S.press = true; S.pressT = now(); kick();
+    });
+    function release() { if (S.press) { S.press = false; S.pressT = now(); kick(); } }
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(toggle);
+    else window.addEventListener('resize', measure);
+
+    /* Estado inicial sin animación */
+    S.from = S.to = activeIndex();
+    measure();
   }
 
-  function running(u) { return S.press || u - S.pressT < 0.3 || u - S.t0 < 1.4; }
-
-  function frame() {
-    raf = 0;
-    var u = now();
-    draw(u);
-    if (running(u)) raf = requestAnimationFrame(frame);
-  }
-  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-
-  /* ---------- Eventos ---------- */
-  function setIndex(i) {
-    if (i === S.to) return;
-    var u = now();
-    /* Parte desde la posición actual de la pastilla: si se cambia de modo a mitad de animación
-       ya no "salta" al botón anterior. */
-    S.from = rm ? S.to : progressAt(u);
-    S.to = i;
-    S.t0 = rm ? -10 : u;
-    kick();
-  }
-
-  new MutationObserver(function () {
-    setIndex(indexOfMode(toggle.getAttribute('data-mode')));
-  }).observe(toggle, { attributes: true, attributeFilter: ['data-mode'] });
-
-  toggle.addEventListener('pointerdown', function (e) {
-    if (e.button > 0 || !e.target.closest('[data-search-mode]')) return;
-    S.press = true; S.pressT = now(); kick();
+  /* ---------- Instancias ---------- */
+  var searchToggle = document.getElementById('searchModeToggle');
+  if (searchToggle) initToggle(searchToggle, '[data-search-mode]');
+  Array.prototype.forEach.call(document.querySelectorAll('.species-sort-toggle'), function (el) {
+    initToggle(el, '[data-sort]');
   });
-  function release() { if (S.press) { S.press = false; S.pressT = now(); kick(); } }
-  window.addEventListener('pointerup', release);
-  window.addEventListener('pointercancel', release);
-
-  if (window.ResizeObserver) new ResizeObserver(measure).observe(toggle);
-  else window.addEventListener('resize', measure);
-
-  /* Estado inicial sin animación */
-  var start = indexOfMode(toggle.getAttribute('data-mode'));
-  S.from = S.to = start;
-  measure();
 })();

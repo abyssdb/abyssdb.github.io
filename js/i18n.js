@@ -218,20 +218,6 @@
       }
       entry.label = main;
 
-      /* Polvo luminoso abisal (solo se anima en hover vía CSS). */
-      var particleLayer = document.createElement('span');
-      particleLayer.className = 'suggestion-particles';
-      particleLayer.setAttribute('aria-hidden', 'true');
-      for (var p = 0; p < 8; p++) {
-        var particle = document.createElement('i');
-        particle.style.setProperty('--x', (7 + Math.random() * 86) + '%');
-        particle.style.setProperty('--size', (1 + Math.random() * 1.5) + 'px');
-        particle.style.setProperty('--delay', (-Math.random() * 4) + 's');
-        particle.style.setProperty('--duration', (3.2 + Math.random() * 2.2) + 's');
-        particle.style.setProperty('--drift', ((Math.random() - 0.5) * 22) + 'px');
-        particleLayer.appendChild(particle);
-      }
-
       /* textContent en lugar de innerHTML: los nombres nunca se interpretan como HTML. */
       var mainEl = document.createElement('span');
       mainEl.textContent = main;
@@ -239,7 +225,7 @@
       subEl.className = 's-latin';
       subEl.textContent = sub;
 
-      div.append(particleLayer, mainEl, subEl);
+      div.append(mainEl, subEl);
       return div;
     };
 
@@ -267,6 +253,30 @@
       searchSuggestions.appendChild(fragment);
       searchSuggestions.style.display = 'block';
     };
+
+    /* Polvo luminoso abisal: solo se crea la primera vez que el cursor pasa por una sugerencia
+       (antes se creaban 8 nodos por cada coincidencia, aunque nunca se mirara). */
+    var ensureParticles = function (div) {
+      if (div._particles) return;
+      div._particles = true;
+      var layer = document.createElement('span');
+      layer.className = 'suggestion-particles';
+      layer.setAttribute('aria-hidden', 'true');
+      for (var p = 0; p < 8; p++) {
+        var particle = document.createElement('i');
+        particle.style.setProperty('--x', (7 + Math.random() * 86) + '%');
+        particle.style.setProperty('--size', (1 + Math.random() * 1.5) + 'px');
+        particle.style.setProperty('--delay', (-Math.random() * 4) + 's');
+        particle.style.setProperty('--duration', (3.2 + Math.random() * 2.2) + 's');
+        particle.style.setProperty('--drift', ((Math.random() - 0.5) * 22) + 'px');
+        layer.appendChild(particle);
+      }
+      div.prepend(layer);
+    };
+    searchSuggestions.addEventListener('pointerover', function (event) {
+      var div = event.target.closest && event.target.closest('.search-suggestion-item');
+      if (div) ensureParticles(div);
+    }, { passive: true });
 
     /* Delegación: un único listener en lugar de varios por cada sugerencia. */
     var lastSuggDiv = null, lastSuggRect = null;

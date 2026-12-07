@@ -486,7 +486,6 @@
   pointer-events: none;
   border: 1px solid rgba(140, 205, 230, .25);
   background: rgba(2, 9, 14, .66);
-  backdrop-filter: blur(2px);
   font: 600 .54rem/1 var(--font-ui);
   letter-spacing: .1em;
   text-transform: uppercase;

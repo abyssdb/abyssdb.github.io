@@ -1,14 +1,18 @@
 /* ================================================================
-   Selector COMÚN / LATÍN — efecto Glow Trail
+   Selectores de dos opciones — efecto Glow Trail
+     · COMÚN / LATÍN del buscador        (.search-mode-toggle)
+     · Nombre común / en latín del índice (.species-sort-toggle)
    La pastilla, la estela y las chispas se dibujan en un canvas
    (js/search-toggle-fx.js). Aquí se desactivan la pastilla CSS y el
    borde neón del botón activo para que no se dupliquen.
    ================================================================ */
-.search-mode-toggle.has-glow-trail::before {
+.search-mode-toggle.has-glow-trail::before,
+.species-sort-toggle.has-glow-trail::before {
   display: none;
 }
 
-.search-mode-toggle .sm-fx {
+.search-mode-toggle .sm-fx,
+.species-sort-toggle .sm-fx {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -19,7 +23,9 @@
 }
 
 .search-mode-toggle.has-glow-trail button[aria-pressed="true"],
-.search-mode-toggle.has-glow-trail button[aria-pressed="true"]:hover {
+.search-mode-toggle.has-glow-trail button[aria-pressed="true"]:hover,
+.species-sort-toggle.has-glow-trail button[aria-pressed="true"],
+.species-sort-toggle.has-glow-trail button[aria-pressed="true"]:hover {
   border: 0;
   animation: none;
   box-shadow: none;
@@ -27,16 +33,19 @@
 }
 
 /* Al pulsar, el texto acompaña el "hundimiento" de la pastilla */
-.search-mode-toggle.has-glow-trail button {
+.search-mode-toggle.has-glow-trail button,
+.species-sort-toggle.has-glow-trail button {
   transition: color .25s ease, text-shadow .25s ease, transform .14s ease;
 }
 
-.search-mode-toggle.has-glow-trail button:active {
+.search-mode-toggle.has-glow-trail button:active,
+.species-sort-toggle.has-glow-trail button:active {
   transform: scale(.94);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .search-mode-toggle.has-glow-trail button {
+  .search-mode-toggle.has-glow-trail button,
+  .species-sort-toggle.has-glow-trail button {
     transition: none;
   }
 

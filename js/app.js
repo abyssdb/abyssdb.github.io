@@ -338,23 +338,55 @@
     }
   });
 
-  function layout() {
+  /* Al ocultar/mostrar el menú el panel central cambia de posición. Antes se animaba `left`, lo que
+     obligaba a recalcular el layout y repintar todo el panel en cada fotograma (y cada lectura de
+     getBoundingClientRect del fondo forzaba otro layout síncrono). Ahora el layout cambia UNA sola vez
+     y la transición es un deslizamiento con transform + opacity (técnica FLIP), que va en el compositor. */
+  var stageSlide = null;
+  function currentStageTx() {
+    try {
+      var t = window.getComputedStyle(stage).transform;
+      return (!t || t === 'none') ? 0 : new DOMMatrixReadOnly(t).m41;
+    } catch (e) { return 0; }
+  }
+  function layout(animate) {
     var hidden = menuWrap.classList.contains('hidden');
     var left = mq.matches ? 8 : (hidden ? 76 : 18 + menuWrap.offsetWidth + 16);
+    var prev = parseFloat(root.style.getPropertyValue('--stage-left'));
+    if (left === prev) return;
+    var canSlide = animate === true && !reducedMotion && !mq.matches && isFinite(prev) &&
+                   typeof stage.animate === 'function' &&
+                   !stage.classList.contains('is-dismissed') && !stage.classList.contains('is-dismissing');
+    if (!canSlide) { root.style.setProperty('--stage-left', left + 'px'); return; }
+
+    var carry = currentStageTx();                      // desplazamiento que aún le quedaba a una animación en curso
+    if (stageSlide) { stageSlide.cancel(); stageSlide = null; }
+    var before = stage.getBoundingClientRect().left;
     root.style.setProperty('--stage-left', left + 'px');
+    var after = stage.getBoundingClientRect().left;    // único layout síncrono de la transición
+    var from = (before + carry) - after;
+    if (Math.abs(from) < 1) return;
+    stageSlide = stage.animate(
+      [{ transform: 'translateX(' + from + 'px)', opacity: .35 },
+       { transform: 'translateX(0)', opacity: 1 }],
+      { duration: 460, easing: 'cubic-bezier(.3, .8, .2, 1)' }
+    );
+    var mine = stageSlide;
+    mine.onfinish = mine.oncancel = function () { if (stageSlide === mine) stageSlide = null; };
   }
+  function layoutPlain() { layout(false); }
   if (mq.matches) { menuWrap.classList.add('hidden'); openBtn.classList.add('visible') }
-  layout();
-  hideBtn.addEventListener('click', layout);
+  layout(false);
+  hideBtn.addEventListener('click', function () { layout(true); });
   openBtn.addEventListener('click', function () {
-    layout();
+    layout(true);
     if (stage.classList.contains('is-dismissed')) {
       restoreStage();
     }
   });
-  window.addEventListener('resize', layout);
-  if (mq.addEventListener) mq.addEventListener('change', layout);
-  if (window.ResizeObserver) new ResizeObserver(layout).observe(menuWrap);
+  window.addEventListener('resize', layoutPlain);
+  if (mq.addEventListener) mq.addEventListener('change', layoutPlain);
+  if (window.ResizeObserver) new ResizeObserver(layoutPlain).observe(menuWrap);
 
   var zoneGrid = document.getElementById('zoneSpeciesGrid');
   var zoneTitle = document.getElementById('zoneTitle');

@@ -18,6 +18,9 @@
   const collections = data.collections || {};
   const opened = new Set();
   let queued = false;
+  /* La descripción abierta solo se conserva al cambiar de idioma (la ficha se vuelve a pintar).
+     En cualquier otra salida de la ficha (volver, Esc, otra colección, otra vista) se cierra. */
+  let preserveOpen = false;
 
   const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const getLang = () => ((document.documentElement.lang || 'es').toLowerCase().startsWith('en') ? 'en' : 'es');
@@ -203,7 +206,18 @@
     if (heading) heading.after(block); else copy.prepend(block);
 
     fill(card, entry, false);
-    if (opened.has(key)) setOpen(true, false);
+    if (preserveOpen && opened.has(key)) setOpen(true, false);
+    else opened.delete(key);
+
+    /* Si la ficha deja de mostrarse (se vuelve atrás y la vista se oculta sin destruirla),
+       la descripción se cierra para que al volver a entrar esté cerrada. */
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(() => {
+        if (!card.isConnected) { io.disconnect(); return; }   // ficha destruida: la gestiona el repintado
+        if (!card.getClientRects().length && card.classList.contains('ci-desc-open')) setOpen(false, false);
+      });
+      io.observe(card);
+    }
   };
 
   const scan = () => {
@@ -250,7 +264,8 @@
      la tarjeta nueva aún no tiene su descripción. Se construye aquí mismo, de forma síncrona, y
      luego se anima: si esperáramos al MutationObserver, el texto ya aparecería sin efecto. */
   window.addEventListener('abyss:languagechange', (e) => {
-    scan();
+    preserveOpen = true;
+    try { scan(); } finally { preserveOpen = false; }
     relabel(!!(e.detail && e.detail.animate));
   });
   console.info('[collection-info] módulo cargado');

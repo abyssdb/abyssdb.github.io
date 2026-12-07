@@ -429,8 +429,6 @@
   border: 1px solid rgba(170, 198, 212, .3);
   background: linear-gradient(180deg, rgba(8, 20, 30, .9), rgba(2, 8, 14, .95));
   box-shadow: 0 8px 22px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(225, 242, 250, .07);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   opacity: 0;
   transform: translate(-50%, 16px);
   transition: opacity .35s ease, transform .5s cubic-bezier(.2, .7, .2, 1);

@@ -2,7 +2,7 @@
   "defaultLanguage": "es",
   "languages": {
     "es": {
-      "pageTitle": "Fondo abisal",
+      "pageTitle": "ABYSSDB",
       "mainMenu": "Menú principal",
       "showMenu": "Mostrar menú",
       "hideMenu": "Ocultar menú",
@@ -859,7 +859,7 @@
       "uiIucnEX": "Extinta"
     },
     "en": {
-      "pageTitle": "Abyssal Depths",
+      "pageTitle": "ABYSSDB",
       "mainMenu": "Main menu",
       "showMenu": "Show menu",
       "hideMenu": "Hide menu",

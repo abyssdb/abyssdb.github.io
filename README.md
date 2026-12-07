@@ -1,14 +1,14 @@
 <a id="español"></a>
 <div align="center">
-  <img src="public/logo/logos/logo.png" alt="ABYSS.DB Logo" width="100" height="100">
-  <h1>ABYSS.DB — Fondo Abisal</h1>
+  <img src="public/logo/logos/logo.png" alt="ABYSSDB Logo" width="100" height="100">
+  <h1>ABYSSDB — Fondo Abisal</h1>
   <p><strong>Enciclopedia visual interactiva dedicada a la vida en las profundidades oceánicas</strong></p>
   <p>
     <a href="#español"><img src="https://img.shields.io/badge/Idioma-Español-0284c7?style=for-the-badge" alt="Español"></a>
     <a href="#english"><img src="https://img.shields.io/badge/Language-English-1e293b?style=for-the-badge" alt="English"></a>
   </p>
   <p>
-    <a href="https://imc89.github.io/ABYSS.DB/">Explorar la web en vivo</a> ·
+    <a href="https://abyssdb.github.io">Explorar la web en vivo</a> ·
     <a href="#características">Características</a> ·
     <a href="#zonas-de-profundidad">Zonas de profundidad</a> ·
     <a href="#estructura-del-proyecto">Estructura</a>
@@ -19,7 +19,7 @@
 
 ## Acerca del proyecto
 
-**ABYSS.DB** (*Fondo Abisal*) es una guía de consulta visual y bilingüe (Español / Inglés) sobre las especies marinas que habitan las distintas capas del océano profundo. Diseñada como una aplicación web estática ligera, sin dependencias externas ni frameworks, ofrece una experiencia inmersiva con iluminación abisal, transiciones fluidas y navegación rápida.
+**ABYSSDB** (*Fondo Abisal*) es una guía de consulta visual y bilingüe (Español / Inglés) sobre las especies marinas que habitan las distintas capas del océano profundo. Diseñada como una aplicación web estática ligera, sin dependencias externas ni frameworks, ofrece una experiencia inmersiva con iluminación abisal, transiciones fluidas y navegación rápida.
 
 > *En memoria de **Grafish** (`www7a.biglobe.ne.jp/~grafish/index.html`, octubre de 2004 – noviembre de 2026), web de referencia sobre la vida abisal que inspiró este proyecto.*
 
@@ -77,7 +77,7 @@
 
 ## Despliegue
 
-El sitio se despliega automáticamente como página estática en **GitHub Pages** desde la rama principal del repositorio: [imc89.github.io/ABYSS.DB](https://imc89.github.io/ABYSS.DB/).
+El sitio se despliega automáticamente como página estática en **GitHub Pages** desde la rama principal del repositorio: [abyssdb.github.io](https://abyssdb.github.io).
 
 Para ejecutarlo localmente, basta con abrir `index.html` o servir la carpeta con cualquier servidor estático:
 
@@ -95,15 +95,15 @@ Desarrollado por **IMC89**.
 
 <a id="english"></a>
 <div align="center">
-  <img src="public/logo/logos/logo.png" alt="ABYSS.DB Logo" width="100" height="100">
-  <h1>ABYSS.DB — Abyssal Depth</h1>
+  <img src="public/logo/logos/logo.png" alt="ABYSSDB Logo" width="100" height="100">
+  <h1>ABYSSDB — Abyssal Depth</h1>
   <p><strong>Interactive visual encyclopedia dedicated to life in the ocean depths</strong></p>
   <p>
     <a href="#español"><img src="https://img.shields.io/badge/Idioma-Español-1e293b?style=for-the-badge" alt="Español"></a>
     <a href="#english"><img src="https://img.shields.io/badge/Language-English-0284c7?style=for-the-badge" alt="English"></a>
   </p>
   <p>
-    <a href="https://imc89.github.io/ABYSS.DB/">Explore Live Website</a> ·
+    <a href="https://abyssdb.github.io">Explore Live Website</a> ·
     <a href="#features">Features</a> ·
     <a href="#depth-zones">Depth Zones</a> ·
     <a href="#project-structure">Project Structure</a>
@@ -114,7 +114,7 @@ Desarrollado por **IMC89**.
 
 ## About the Project
 
-**ABYSS.DB** (*Fondo Abisal*) is a visual, bilingual (Spanish / English) reference guide to the marine species inhabiting the different layers of the deep ocean. Built as a lightweight static web application with no external dependencies or frameworks, it delivers an immersive experience with abyssal lighting, smooth transitions, and fast navigation.
+**ABYSSDB** (*Fondo Abisal*) is a visual, bilingual (Spanish / English) reference guide to the marine species inhabiting the different layers of the deep ocean. Built as a lightweight static web application with no external dependencies or frameworks, it delivers an immersive experience with abyssal lighting, smooth transitions, and fast navigation.
 
 > *In memory of **Grafish** (`www7a.biglobe.ne.jp/~grafish/index.html`, October 2004 – November 2026), a landmark website about deep-sea life that inspired this project.*
 
@@ -172,7 +172,7 @@ Desarrollado por **IMC89**.
 
 ## Deployment
 
-The site is automatically deployed as a static website on **GitHub Pages** from the `main` branch: [imc89.github.io/ABYSS.DB](https://imc89.github.io/ABYSS.DB/).
+The site is automatically deployed as a static website on **GitHub Pages** from the `main` branch: [abyssdb.github.io](https://abyssdb.github.io).
 
 To run it locally, open `index.html` or serve the directory with any static server:
 

@@ -11,6 +11,8 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var t0 = performance.now();
   var cachedMenuRect = null, cachedOpenBtnRect = null;
+  var openBtnSettled = false;   // false mientras el botón se desliza a su sitio (su transform aún cambia)
+  var openBtnSettleTimer = 0;
   var frameRaf = 0, spotRaf = 0;
   // Optimización: throttling de updateMenuLighting – solo se recalcula cuando el ratón se mueve
   var menuLightDirty = false;
@@ -214,11 +216,12 @@
     return v;
   }
 
+  var hintHidden = false;
   function move(e) {
     var p = e.touches ? e.touches[0] : e;
     mouse.tx = p.clientX; mouse.ty = p.clientY; mouse.ta = 1;
     if (mouse.a < .02) { mouse.x = mouse.tx; mouse.y = mouse.ty }
-    hint.classList.add('off');
+    if (!hintHidden) { hintHidden = true; hint.classList.add('off'); }
     menuLightDirty = true;
   }
   window.addEventListener('pointermove', move, { passive: true });
@@ -249,7 +252,11 @@
     var elapsed = nowSec - waterPulse.startedAt;
     if (elapsed < 0) return;
 
-    var rect = cachedOpenBtnRect || (cachedOpenBtnRect = openBtn.getBoundingClientRect());
+    /* Mientras el botón se desliza (transform .4s) su rect cambia en cada frame: se lee sin cachear
+       para que las ondas sigan siendo concéntricas con él. Una vez asentado, se cachea. */
+    var rect;
+    if (openBtnSettled) rect = cachedOpenBtnRect || (cachedOpenBtnRect = openBtn.getBoundingClientRect());
+    else rect = openBtn.getBoundingClientRect();
     var cx = rect.left + rect.width * .5;
     var cy = rect.top + rect.height * .5;
     var phase = elapsed % waterPulse.interval;
@@ -396,6 +403,15 @@
     return s;
   })();
 
+  // El pulso de ondas del botón solo "cuenta" como interacción mientras hay ondas visibles
+  // (≈2 s de cada 3,75 s); entre pulso y pulso el fondo vuelve al ritmo de reposo.
+  function pulseActiveAt(nowSec) {
+    if (waterPulse.startedAt === null) return false;
+    var e = nowSec - waterPulse.startedAt;
+    if (e < 0) return true;
+    return (e % waterPulse.interval) < waterPulse.duration + .45;
+  }
+
   function frame(now) {
     if (document.hidden) { frameRaf = 0; return; }
     if (viewerCovers(now)) {
@@ -408,7 +424,7 @@
     // ~15 FPS en reposo, cuando solo derivan las partículas (movimiento de décimas de píxel).
     var settled = Math.abs(mouse.tx - mouse.x) < .5 && Math.abs(mouse.ty - mouse.y) < .5 &&
                   Math.abs(mouse.ta - mouse.a) < .01;
-    var minGap = (settled && !bioEvent.active && waterPulse.startedAt === null) ? 60 : 27;
+    var minGap = (settled && !bioEvent.active && !pulseActiveAt(now / 1000)) ? 83 : 27;
     if (now - _lastFrameMs < minGap) { frameRaf = requestAnimationFrame(frame); return; }
     _k = Math.min(4, (now - _lastFrameMs) / 33.3);
     _lastFrameMs = now;
@@ -507,9 +523,21 @@
   var hideBtn = document.getElementById('hideMenuBtn');
   var menuBackdrop = document.getElementById('menuBackdrop');
 
+  function settleOpenBtn() {
+    clearTimeout(openBtnSettleTimer);
+    cachedOpenBtnRect = null;
+    openBtnSettled = true;
+  }
+  openBtn.addEventListener('transitionend', function (e) {
+    if (e.target === openBtn && e.propertyName === 'transform' && openBtn.classList.contains('visible')) settleOpenBtn();
+  });
+
   hideBtn.addEventListener('click', function () {
     cachedMenuRect = null; cachedOpenBtnRect = null;
     menuWrap.classList.add('hidden');
+    openBtnSettled = false;
+    clearTimeout(openBtnSettleTimer);
+    openBtnSettleTimer = setTimeout(settleOpenBtn, 650);   // respaldo si no llega transitionend
     openBtn.classList.add('visible');
     if (menuBackdrop) menuBackdrop.classList.remove('is-active');
     menuLightDirty = true;
@@ -519,6 +547,8 @@
   openBtn.addEventListener('click', function () {
     cachedMenuRect = null; cachedOpenBtnRect = null;
     openBtn.classList.remove('visible');
+    openBtnSettled = false;
+    clearTimeout(openBtnSettleTimer);
     waterPulse.startedAt = null;
     menuWrap.classList.remove('hidden');
     if (menuBackdrop) menuBackdrop.classList.add('is-active');
@@ -642,7 +672,9 @@
       return;
     }
     // Optimización: throttle spotlight a ~30 FPS (33 ms)
-    if (nowMs - _lastSpotMs < 33) { spotRaf = requestAnimationFrame(renderSpotlight); return; }
+    // En reposo (muelle asentado y sin ondas) solo se anima el polvo del haz: ~12 FPS bastan.
+    var spotGap = (spotState.initialized && !spotState.ripples.length && (nowMs / 1000 - spotState.t0) > 2.2) ? 80 : 33;
+    if (nowMs - _lastSpotMs < spotGap) { spotRaf = requestAnimationFrame(renderSpotlight); return; }
     _lastSpotMs = nowMs;
     if (menuWrap) {
       var mW = menu.clientWidth;
