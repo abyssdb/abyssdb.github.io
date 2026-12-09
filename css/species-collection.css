@@ -2020,3 +2020,23 @@ html[lang="en"] .species-collection-card.is-list-open .species-collection-headin
 .species-collection-detail-media {
   cursor: url('../public/cursor/cursor_hover.cur'), pointer;
 }
+
+/* ================================================================
+   COLECCIONES CON POCAS ESPECIES (5 o menos): sin scroll
+   Con 6 o más se mantiene la lista con scroll de siempre. Para cambiar
+   el umbral, cambia el 6 de :nth-child(6) (p. ej. 8 → «7 o menos»).
+   La columna de texto deja de ajustarse a la altura de la imagen y la
+   tarjeta crece lo necesario; la lista deja de tener altura máxima.
+   ================================================================ */
+.species-collection-detail-list:not(:has(> .species-list-item:nth-child(6))) {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+}
+
+@media (min-width: 769px) {
+  .species-collection-detail-copy:has(.species-collection-detail-list:not(:has(> .species-list-item:nth-child(6)))) {
+    height: auto;
+    min-height: 100%;
+  }
+}

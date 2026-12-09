@@ -446,6 +446,11 @@
   border-image: linear-gradient(90deg, rgba(var(--neon-bright), .5), rgba(var(--neon), .08), transparent) 1;
 }
 
+/* Espacio extra solo en fichas con notas: evita que el anillo y el brillo del botón se recorten */
+.species-detail-head.has-notes {
+  padding: 14px 14px 14px 0;
+}
+
 .species-detail-head .species-detail-latin {
   margin: 0;
   font-size: clamp(.95rem, 1.5vw, 1.2rem);
@@ -1683,4 +1688,188 @@
   .stage-body.species-detail-no-scroll .species-detail-copy > .species-iucn {
     flex: 1 1 auto;
   }
+}
+
+
+/* ---------- Icono y ventana de notas ---------- */
+.species-detail-notes-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: -6px;
+  padding: 0;
+  border: 1px solid rgba(104, 180, 211, .3);
+  border-radius: 10px;
+  background: rgba(2, 22, 36, .6);
+  color: rgba(160, 213, 233, .9);
+  cursor: url('../public/cursor/cursor_hover.cur'), pointer;
+  transition: border-color .2s, box-shadow .2s, color .2s;
+}
+
+.species-detail-notes-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Llamada de atención: pulso de neón + anillo que se expande */
+.species-detail-notes-btn {
+  position: relative;
+  animation: notesBtnPulse 2.6s ease-in-out infinite;
+}
+
+.species-detail-notes-btn::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid rgba(102, 224, 255, .75);
+  pointer-events: none;
+  animation: notesBtnRing 2.6s ease-out infinite;
+}
+
+.species-detail-notes-btn svg {
+  animation: notesBtnIcon 2.6s ease-in-out infinite;
+}
+
+.species-detail-notes-label {
+  animation: notesLabelGlow 2.6s ease-in-out infinite;
+}
+
+.species-detail-notes-btn:hover,
+.species-detail-notes-btn:focus-visible {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .species-detail-notes-btn,
+  .species-detail-notes-btn::after,
+  .species-detail-notes-btn svg,
+  .species-detail-notes-label {
+    animation: none;
+  }
+}
+
+.species-detail-notes-btn:hover,
+.species-detail-notes-btn:focus-visible {
+  color: #fff;
+  border-color: rgba(102, 220, 255, .65);
+  box-shadow: 0 0 12px rgba(0, 140, 220, .3);
+  outline: none;
+}
+
+.species-detail-notes-label {
+  margin-left: auto;
+  color: rgba(159, 211, 231, .86);
+  font: 500 .72rem/1 var(--font-ui);
+  letter-spacing: .03em;
+  white-space: nowrap;
+}
+
+/* Notas dentro de la cabecera: sustituyen al nombre en latín hasta pulsar la X */
+.species-detail-notes-panel {
+  display: none;
+  flex: 1 1 100%;
+  align-items: center;
+  min-height: 32px;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.species-detail-head.is-notes-open > :not(.species-detail-notes-panel) {
+  display: none;
+}
+
+.species-detail-head.is-notes-open > .species-detail-notes-panel {
+  display: flex;
+}
+
+/* Texto: las letras aparecen una a una al abrir y se desvanecen una a una al cerrar */
+.sdn-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.species-detail-head.is-notes-open .sdn-ch {
+  animation: notesCharIn .32s ease-out both;
+  animation-delay: calc(var(--k) * var(--step, 14ms));
+}
+
+.species-detail-head.is-notes-open.is-notes-closing .sdn-ch {
+  animation: notesCharOut .34s ease-in both;
+  /* orden inverso: la última letra se va primero (de derecha a izquierda) */
+  animation-delay: calc((var(--n, 1) - 1 - var(--k)) * var(--step, 14ms) * .5);
+}
+
+.species-detail-head.is-notes-open .species-detail-notes-close {
+  animation: notesPanelIn .4s ease-out .15s both;
+}
+
+.species-detail-head.is-notes-open.is-notes-closing .species-detail-notes-close {
+  animation: notesPanelOut .3s ease-in both;
+  pointer-events: none;
+}
+
+.species-detail-head.is-notes-returning > :not(.species-detail-notes-panel) {
+  animation: notesPanelIn .4s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .species-detail-head.is-notes-open .sdn-ch,
+  .species-detail-head.is-notes-open .species-detail-notes-close,
+  .species-detail-head.is-notes-returning > :not(.species-detail-notes-panel) {
+    animation: none;
+  }
+}
+
+.species-detail-notes-text {
+  margin: 0;
+  min-width: 0;
+  color: rgba(190, 220, 232, .92);
+  font-size: .86rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.species-detail-notes-text strong {
+  color: rgba(159, 211, 231, .95);
+  font-weight: 600;
+}
+
+.species-detail-notes-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(104, 180, 211, .3);
+  border-radius: 10px;
+  background: rgba(2, 22, 36, .6);
+  color: rgba(160, 213, 233, .9);
+  cursor: url('../public/cursor/cursor_hover.cur'), pointer;
+  transition: border-color .2s, box-shadow .2s, color .2s;
+}
+
+.species-detail-notes-close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.species-detail-notes-close:hover,
+.species-detail-notes-close:focus-visible {
+  color: #fff;
+  border-color: rgba(102, 220, 255, .65);
+  box-shadow: 0 0 12px rgba(0, 140, 220, .3);
+  outline: none;
 }

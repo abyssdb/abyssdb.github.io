@@ -723,7 +723,10 @@ window.TRANSLATIONS = {
       "ivNamesHide": "Ocultar los nombres de las especies",
       "ivMoreHint": "acerca para ver el resto",
       "uiIucnEW": "Extinta en estado silvestre",
-      "uiIucnEX": "Extinta"
+      "uiIucnEX": "Extinta",
+      "uiNotes": "Notas",
+      "uiNotesOpen": "Ver notas de la especie",
+      "uiNotesLabel": "Notas adicionales:",
     },
     en: {
       "pageTitle": "ABYSSDB",
@@ -1446,7 +1449,10 @@ window.TRANSLATIONS = {
       "ivNamesHide": "Hide the species names",
       "ivMoreHint": "zoom in to see the rest",
       "uiIucnEW": "Extinct in the wild",
-      "uiIucnEX": "Extinct"
+      "uiIucnEX": "Extinct",
+      "uiNotes": "Notes",
+      "uiNotesOpen": "View species notes",
+      "uiNotesLabel": "Additional notes:",
     }
   }
 };

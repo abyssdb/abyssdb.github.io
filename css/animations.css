@@ -269,3 +269,122 @@
     transform: translate(-50%, -50%) scale(3.6);
   }
 }
+
+@keyframes notesPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes notesPanelOut {
+  from {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+    filter: blur(4px);
+  }
+}
+
+
+@keyframes notesBtnPulse {
+
+  0%,
+  100% {
+    border-color: rgba(75, 165, 205, .5);
+    box-shadow:
+      0 0 6px rgba(0, 132, 205, .18),
+      inset 0 0 6px rgba(0, 143, 215, .12);
+  }
+
+  50% {
+    border-color: rgba(102, 224, 255, .95);
+    box-shadow:
+      0 0 14px rgba(0, 165, 240, .5),
+      0 0 26px rgba(0, 123, 220, .22),
+      inset 0 0 10px rgba(0, 165, 235, .25);
+  }
+}
+
+@keyframes notesBtnRing {
+  0% {
+    opacity: .8;
+    transform: scale(1);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes notesBtnIcon {
+
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: scale(1.14) rotate(-6deg);
+  }
+}
+
+@keyframes notesLabelGlow {
+
+  0%,
+  100% {
+    color: rgba(159, 211, 231, .78);
+    text-shadow: none;
+  }
+
+  50% {
+    color: rgba(205, 242, 255, 1);
+    text-shadow: 0 0 10px rgba(80, 200, 255, .55);
+  }
+}
+
+
+@keyframes notesCharIn {
+  0% {
+    opacity: 0;
+    filter: blur(3px);
+    text-shadow: 0 0 10px rgba(120, 220, 255, .9);
+  }
+
+  60% {
+    opacity: 1;
+    text-shadow: 0 0 8px rgba(120, 220, 255, .7);
+  }
+
+  100% {
+    opacity: 1;
+    filter: none;
+    text-shadow: none;
+  }
+}
+
+@keyframes notesCharOut {
+  0% {
+    opacity: 1;
+    filter: none;
+  }
+
+  100% {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}

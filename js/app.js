@@ -1701,6 +1701,16 @@
     });
   }
 
+  /* ---------- Notas de la especie (notes_es / notes_en) ---------- */
+  // Devuelve el texto de notas en el idioma activo, o '' si no hay ("-" o vacío = sin notas).
+  var speciesNotesOpenFor = null;   // especie cuyas notas están abiertas
+  var keepNotesOpen = false;        // true solo mientras se repinta la ficha por un cambio de idioma
+  function getSpeciesNotes(item, lang) {
+    function clean(v) { v = v == null ? '' : String(v).trim(); return v === '-' ? '' : v; }
+    var es = clean(item.notes_es), en = clean(item.notes_en);
+    return lang === 'en' ? (en || es) : (es || en);
+  }
+
   function renderSpeciesDetail(item) {
     if (!item || !detailContent) return;
     var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
@@ -1804,6 +1814,92 @@
       var status = document.createElement('span'); status.className = 'species-detail-status';
       status.textContent = fallbackStatus;
       head.appendChild(status);
+    }
+    // Notas (a la derecha): solo si la especie tiene notes_es / notes_en distintas de "-" o vacío.
+    // Al pulsar el icono, la cabecera pasa a mostrar las notas con una X para volver a lo anterior.
+    var speciesNotes = getSpeciesNotes(item, lang);
+    var restoreNotes = keepNotesOpen && speciesNotesOpenFor === item;
+    if (!restoreNotes) speciesNotesOpenFor = null;
+    if (speciesNotes) {
+      var notesLabel = document.createElement('span'); notesLabel.className = 'species-detail-notes-label';
+      notesLabel.textContent = tx('uiNotesLabel');
+      var notesBtn = document.createElement('button'); notesBtn.type = 'button'; notesBtn.className = 'species-detail-notes-btn';
+      notesBtn.title = tx('uiNotesOpen');
+      notesBtn.setAttribute('aria-label', tx('uiNotesOpen'));
+      notesBtn.setAttribute('aria-expanded', 'false');
+      notesBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+
+      var notesPanel = document.createElement('div'); notesPanel.className = 'species-detail-notes-panel';
+      notesPanel.setAttribute('role', 'region'); notesPanel.setAttribute('aria-label', tx('uiNotes'));
+      var notesText = document.createElement('p'); notesText.className = 'species-detail-notes-text';
+      var notesTitle = document.createElement('strong'); notesTitle.textContent = tx('uiNotesLabel');
+      notesText.appendChild(notesTitle); notesText.appendChild(document.createTextNode(' ' + speciesNotes));
+      // Cada letra va en su propio <span> para poder aparecer y desvanecerse de una en una.
+      var letterCount = 0;
+      var splitLetters = function (node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+          if (child.nodeType === 1) { splitLetters(child); return; }
+          var frag = document.createDocumentFragment();
+          child.nodeValue.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            var word = document.createElement('span'); word.className = 'sdn-word';
+            Array.from(part).forEach(function (ch) {
+              var l = document.createElement('span'); l.className = 'sdn-ch'; l.textContent = ch;
+              l.style.setProperty('--k', letterCount++);
+              word.appendChild(l);
+            });
+            frag.appendChild(word);
+          });
+          child.parentNode.replaceChild(frag, child);
+        });
+      };
+      splitLetters(notesText);
+      var letterStep = Math.max(6, Math.min(24, 900 / Math.max(letterCount, 1)));   // ms entre letras (tope ~0,9 s)
+      notesText.style.setProperty('--step', letterStep + 'ms');
+      notesText.style.setProperty('--n', letterCount);
+      var notesClose = document.createElement('button'); notesClose.type = 'button'; notesClose.className = 'species-detail-notes-close';
+      notesClose.title = tx('uiClose'); notesClose.setAttribute('aria-label', tx('uiClose'));
+      notesClose.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      notesPanel.appendChild(notesText); notesPanel.appendChild(notesClose);
+
+      var notesOpen = false, notesTimer = 0;
+      var notesReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var setNotesOpen = function (open) {
+        if (open === notesOpen) return;
+        notesOpen = open;
+        speciesNotesOpenFor = open ? item : null;
+        clearTimeout(notesTimer);
+        notesBtn.setAttribute('aria-expanded', String(open));
+        if (open) {
+          head.classList.remove('is-notes-closing', 'is-notes-returning');
+          head.classList.add('is-notes-open');
+          notesClose.focus({ preventScroll: true });
+        } else {
+          notesBtn.focus({ preventScroll: true });
+          if (notesReduce) { head.classList.remove('is-notes-open', 'is-notes-closing'); return; }
+          // Salida animada; al terminar vuelve la cabecera de antes, también con animación.
+          head.classList.add('is-notes-closing');
+          notesTimer = setTimeout(function () {
+            head.classList.remove('is-notes-open', 'is-notes-closing');
+            head.classList.add('is-notes-returning');
+            notesTimer = setTimeout(function () { head.classList.remove('is-notes-returning'); }, 450);
+          }, letterCount * letterStep * .5 + 340);
+        }
+      };
+      // Repintado por cambio de idioma con las notas abiertas: se mantienen abiertas (las letras reaparecen ya traducidas).
+      if (restoreNotes) {
+        notesOpen = true;
+        head.classList.add('is-notes-open');
+        notesBtn.setAttribute('aria-expanded', 'true');
+      }
+      notesBtn.addEventListener('click', function () { setNotesOpen(true) });
+      notesClose.addEventListener('click', function () { setNotesOpen(false) });
+      notesPanel.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') { event.stopPropagation(); setNotesOpen(false); }   // Esc cierra las notas, no sale de la ficha
+      });
+      head.classList.add('has-notes');
+      head.appendChild(notesLabel); head.appendChild(notesBtn); head.appendChild(notesPanel);
     }
     if (head.children.length) copy.appendChild(reveal(head));
 
@@ -2612,7 +2708,7 @@
     var nodes = [], walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), node;
     while ((node = walker.nextNode())) {
       if (!node.nodeValue.trim()) continue;
-      if (node.parentElement && node.parentElement.closest('.species-collection-list')) continue;
+      if (node.parentElement && node.parentElement.closest('.species-collection-list, .species-detail-notes-panel')) continue;
       nodes.push(node);
     }
     return nodes;
@@ -2639,7 +2735,7 @@
     detailRevealEnabled = false;
     if (activeZone) renderZone(activeZone);
     if (selectedCollection.length) renderCollectionDetail(selectedCollection, selectedCollectionRepresentative);
-    if (selectedSpecies) renderSpeciesDetail(selectedSpecies);
+    if (selectedSpecies) { keepNotesOpen = true; try { renderSpeciesDetail(selectedSpecies); } finally { keepNotesOpen = false; } }
     detailRevealEnabled = true;
     if (speciesIndexView && speciesIndexView.classList.contains('active')) renderSpeciesIndex();
     if (root) scrambleChanged(root, before);
