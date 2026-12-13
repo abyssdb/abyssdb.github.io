@@ -1,0 +1,565 @@
+/* Archivo (blog): pinta la lista de entradas y la entrada abierta a partir de
+   window.ARCHIVE_DATA (public/data/archive.js).
+   · Lista: búsqueda de texto, filtro por temas, tiempo de lectura, contador.
+   · Entrada: barra de progreso de lectura, imágenes y vídeos
+     ({ video: 'ruta.mp4' | ['a.webm','a.mp4'] | enlace de YouTube/Vimeo,
+        poster, caption, alt, autoplay, controls, loop, align, captionAlign }).
+   Los textos de la interfaz salen de translations.json; el contenido, de archive.js. */
+(function () {
+  'use strict';
+
+  console.info('[archive-view] versión con vídeo cargada');
+
+  var view = document.querySelector('.view[data-view="archive"]');
+  var list = document.getElementById('archiveList');
+  var article = document.getElementById('archiveArticle');
+  if (!view || !list || !article) return;
+
+  var articleBody = article.querySelector('.arc-article-body');
+  var backBtn = article.querySelector('.arc-back');
+  var progressEl = article.querySelector('.arc-progress');
+  var emptyEl = document.getElementById('archiveEmpty');
+  var noResultsEl = document.getElementById('archiveNoResults');
+  var searchEl = document.getElementById('archiveSearch');
+  var tagsEl = document.getElementById('archiveTags');
+  var countEl = document.getElementById('archiveCount');
+  var sortBtn = document.getElementById('archiveSort');
+  var sortLabel = document.getElementById('archiveSortLabel');
+  var scroller = document.getElementById('stageBody');
+  var data = window.ARCHIVE_DATA || {};
+  var entries = (data.entries || []).slice();
+  var tagDefs = data.tags || {};
+
+  var currentId = null;
+  var listScroll = 0;
+  var query = '';
+  var activeTag = '';
+  var sortDir = 'asc';                   /* por defecto: más antiguas primero · 'desc': más nuevas primero */
+  try { if (window.localStorage.getItem('abyssal-archive-order') === 'desc') sortDir = 'desc'; } catch (e) { }
+  var TR = null;
+  var blobCache = {};
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.8L18.4 12l-9.8 6.2z"/></svg>';
+  var ICON_FISH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><path d="M8 11h.01"/></svg>';
+
+  /* ---------- Idioma y textos ---------- */
+  function lang() { return document.documentElement.lang === 'en' ? 'en' : 'es'; }
+  function tr(key, vars) {
+    if (!TR) {
+      try { TR = JSON.parse(document.getElementById('translation-data').textContent).languages || {}; }
+      catch (e) { TR = {}; }
+    }
+    var s = (TR[lang()] || {})[key];
+    if (s == null) s = (TR.es || {})[key];
+    s = s == null ? '' : String(s);
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  }
+
+  /* ---------- Datos ---------- */
+  /* Fecha: se escribe como DD/MM/AAAA (también vale D/M/AAAA, con "/" o "-"; AAAA-MM-DD sigue admitido). */
+  function parseDate(str) {
+    str = String(str || '').trim();
+    var m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(str);
+    if (m) return { d: +m[1], m: +m[2], y: +m[3] };
+    m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(str);
+    return m ? { d: +m[3], m: +m[2], y: +m[1] } : null;
+  }
+  function dateKey(str) { var p = parseDate(str); return p ? p.y * 10000 + p.m * 100 + p.d : 0; }
+
+  var fileOrder = {};                    /* posición de cada entrada en archive.js (desempata fechas iguales) */
+  entries.forEach(function (e, i) { if (!e.id) e.id = 'entry-' + (i + 1); fileOrder[e.id] = i; });
+  entries.sort(function (a, b) { return dateKey(b.date) - dateKey(a.date); });
+
+  function text(entry) { return entry[lang()] || entry.es || entry.en || {}; }
+  function byId(id) { return entries.filter(function (e) { return e.id === id; })[0] || null; }
+  function norm(s) {
+    s = String(s || '').toLowerCase();
+    return s.normalize ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s;
+  }
+
+  function tagLabel(key) {
+    var d = tagDefs[key];
+    return (d && (d[lang()] || d.es || d.en)) || key;
+  }
+
+  function formatDate(str) {
+    var p = parseDate(str);
+    if (!p) return { label: String(str || ''), iso: '' };
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    /* Español: DD/MM/AAAA · Inglés: MM/DD/YYYY */
+    var label = lang() === 'en' ? two(p.m) + '/' + two(p.d) + '/' + p.y : two(p.d) + '/' + two(p.m) + '/' + p.y;
+    return { label: label, iso: p.y + '-' + two(p.m) + '-' + two(p.d) };
+  }
+
+  function bodyStrings(t) {
+    var out = [];
+    (t.body || []).forEach(function (b) {
+      if (typeof b === 'string') out.push(b);
+      else if (b && b.heading) out.push(b.heading);
+    });
+    return out;
+  }
+
+  function excerptOf(t) {
+    if (t.excerpt) return t.excerpt;
+    var first = (t.body || []).filter(function (b) { return typeof b === 'string'; })[0] || '';
+    return first.length > 170 ? first.slice(0, 167).replace(/\s+\S*$/, '') + '…' : first;
+  }
+
+  function readMinutes(t) {
+    var words = bodyStrings(t).join(' ').split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.round(words / 200));
+  }
+
+  function blobOf(entry) {
+    var key = entry.id + '|' + lang();
+    if (blobCache[key] == null) {
+      var t = text(entry), parts = [t.title, t.excerpt].concat(bodyStrings(t));
+      (t.body || []).forEach(function (b) { if (b && b.caption) parts.push(b.caption); });
+      (entry.tags || []).forEach(function (k) { parts.push(tagLabel(k)); });
+      blobCache[key] = norm(parts.join(' '));
+    }
+    return blobCache[key];
+  }
+
+  function visibleEntries() {
+    var q = norm(query).trim().split(/\s+/).filter(Boolean);
+    var found = entries.filter(function (e) {
+      if (activeTag && (e.tags || []).indexOf(activeTag) === -1) return false;
+      if (!q.length) return true;
+      var blob = blobOf(e);
+      return q.every(function (w) { return blob.indexOf(w) !== -1; });
+    });
+    /* «entries» está ordenado de más nueva a más antigua; para el otro sentido se invierte. */
+    return sortDir === 'asc' ? found.reverse() : found;
+  }
+
+  function updateSort() {
+    if (!sortBtn) return;
+    var label = tr(sortDir === 'asc' ? 'archiveSortAsc' : 'archiveSortDesc');
+    if (sortLabel) sortLabel.textContent = label;
+    sortBtn.classList.toggle('is-asc', sortDir === 'asc');
+    var title = tr('archiveSortTitle');
+    sortBtn.setAttribute('aria-label', title + ': ' + label);
+    sortBtn.title = title + ': ' + label;
+    sortBtn.hidden = entries.length < 2;
+  }
+
+  /* ---------- Utilidades DOM ---------- */
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+
+  function coverFigure(entry, cls) {
+    var fig = el('div', cls);
+    if (entry.cover) {
+      /* Dos copias: una desenfocada de fondo (rellena huecos) y la portada entera encima. */
+      var bg = document.createElement('img');
+      bg.className = 'arc-cover-bg';
+      bg.alt = '';
+      bg.setAttribute('aria-hidden', 'true');
+      bg.decoding = 'async';
+      bg.loading = 'lazy';
+      var img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      img.addEventListener('error', function () { fig.classList.add('is-broken'); img.remove(); bg.remove(); });
+      bg.src = entry.cover;
+      img.src = entry.cover;
+      fig.appendChild(bg);
+      fig.appendChild(img);
+    } else {
+      fig.classList.add('is-broken');
+    }
+    var ph = el('span', 'arc-cover-ph');
+    ph.innerHTML = ICON_FISH;
+    fig.appendChild(ph);
+    return fig;
+  }
+
+  function metaRow(entry, t) {
+    var row = el('div', 'arc-meta');
+    var f = formatDate(entry.date);
+    var time = el('time', 'arc-date', f.label);
+    if (f.iso) time.setAttribute('datetime', f.iso);
+    row.appendChild(time);
+    row.appendChild(el('span', 'arc-read', tr('archiveMinRead', { n: readMinutes(t) })));
+    return row;
+  }
+
+  function tagChips(entry) {
+    if (!(entry.tags || []).length) return null;
+    var wrap = el('span', 'arc-chips');
+    entry.tags.forEach(function (k) { wrap.appendChild(el('span', 'arc-chip', tagLabel(k))); });
+    return wrap;
+  }
+
+  /* ---------- Barra de búsqueda y temas ---------- */
+  /* Temas en el orden en que se introdujeron: se recorren las entradas de la más antigua a la
+     más nueva (a igual fecha, en el orden de archive.js) y cada tema entra la primera vez que aparece.
+     No depende del botón de orden de la lista. «Todos» se añade siempre delante. */
+  function tagsByIntroduction() {
+    var used = [];
+    entries.slice().sort(function (a, b) {
+      return (dateKey(a.date) - dateKey(b.date)) || (fileOrder[a.id] - fileOrder[b.id]);
+    }).forEach(function (e) {
+      (e.tags || []).forEach(function (k) { if (k && used.indexOf(k) === -1) used.push(k); });
+    });
+    return used;
+  }
+
+  function renderToolbar() {
+    var used = tagsByIntroduction();
+    if (used.indexOf(activeTag) === -1) activeTag = '';
+
+    if (tagsEl) {
+      tagsEl.textContent = '';
+      tagsEl.hidden = used.length < 2;
+      if (used.length > 1) {
+        [''].concat(used).forEach(function (k) {
+          var b = el('button', 'arc-tag' + (k === activeTag ? ' is-active' : ''), k ? tagLabel(k) : tr('archiveAll'));
+          b.type = 'button';
+          b.setAttribute('data-tag', k);
+          b.setAttribute('aria-pressed', k === activeTag ? 'true' : 'false');
+          tagsEl.appendChild(b);
+        });
+      }
+    }
+    if (searchEl && searchEl.parentNode) searchEl.parentNode.hidden = entries.length < 2;
+  }
+
+  /* ---------- Lista ---------- */
+  function renderList() {
+    var shown = visibleEntries();
+    list.textContent = '';
+    if (emptyEl) emptyEl.hidden = entries.length > 0;
+    if (noResultsEl) noResultsEl.hidden = !entries.length || shown.length > 0;
+    if (countEl) {
+      countEl.textContent = entries.length ? tr(shown.length === 1 ? 'archiveCountOne' : 'archiveCountMany', { n: shown.length }) : '';
+    }
+
+    var frag = document.createDocumentFragment();
+    shown.forEach(function (entry, i) {
+      var t = text(entry);
+      var card = el('article', 'arc-card');
+      card.setAttribute('data-id', entry.id);
+      card.style.setProperty('--i', Math.min(i, 8));
+      card.appendChild(coverFigure(entry, 'arc-cover'));
+      var body = el('div', 'arc-card-body');
+      var meta = metaRow(entry, t);
+      var chips = tagChips(entry);
+      if (chips) meta.appendChild(chips);
+      body.appendChild(meta);
+      body.appendChild(el('h2', 'arc-card-title', t.title || ''));
+      body.appendChild(el('p', 'arc-card-text', excerptOf(t)));
+      var more = el('button', 'arc-more', tr('archiveRead'));
+      more.type = 'button';
+      body.appendChild(more);
+      card.appendChild(body);
+      frag.appendChild(card);
+    });
+    list.appendChild(frag);
+  }
+
+  function refreshList() { renderToolbar(); updateSort(); renderList(); }
+
+  /* ---------- Entrada abierta ---------- */
+  function renderArticle(entry) {
+    var t = text(entry);
+    articleBody.textContent = '';
+
+    /* Cabecera propia (imagen o vídeo) arriba del todo, antes de la fecha y el título.
+       Solo si la entrada define "header"; la portada de la tarjeta no se repite aquí. */
+    var hero = headerFigure(entry, t);
+    if (hero) articleBody.appendChild(hero);
+
+    var head = metaRow(entry, t);
+    var chips = tagChips(entry);
+    if (chips) head.appendChild(chips);
+    articleBody.appendChild(head);
+    articleBody.appendChild(el('h1', 'arc-article-title', t.title || ''));
+
+    var prose = el('div', 'arc-prose');
+    (t.body || []).forEach(function (item) {
+      if (typeof item === 'string') {
+        prose.appendChild(el('p', null, item));
+      } else if (item && item.heading) {
+        var h2 = el('h2', null, item.heading);
+        var ha = normAlign(item.align);
+        if (ha) h2.classList.add('arc-h-' + ha);
+        prose.appendChild(h2);
+      } else if (item && item.img) {
+        var fig = el('figure', 'arc-figure');
+        var img = document.createElement('img');
+        img.alt = item.alt || item.caption || '';
+        img.decoding = 'async';
+        img.loading = 'lazy';
+        img.addEventListener('error', function () { fig.classList.add('is-broken'); });
+        img.src = item.img;
+        fig.appendChild(img);
+        if (item.caption) fig.appendChild(el('figcaption', null, item.caption));
+        prose.appendChild(placeFigure(fig, item));
+      } else if (item && item.video) {
+        prose.appendChild(placeFigure(videoFigure(item), item));
+      }
+    });
+    articleBody.appendChild(prose);
+
+    updateProgress();
+  }
+
+  /* ---------- Cabecera de la entrada ----------
+     header: 'ruta.jpg'                        → imagen
+     header: 'ruta.mp4' / enlace YouTube/Vimeo → vídeo (se detecta por la extensión o el enlace)
+     header: { video: 'ruta.mp4', poster: 'img.jpg', autoplay: true } → vídeo con opciones
+     header: { img: 'ruta.jpg' }               → imagen (forma larga)
+     Cada idioma puede tener su propia cabecera poniendo "header" dentro de es / en. */
+  var VIDEO_EXT = /\.(mp4|m4v|webm|ogv|ogg|mov)(?:[?#]|$)/i;
+
+  function headerFigure(entry, t) {
+    var h = t.header || entry.header;
+    if (!h) return null;
+    var cfg = typeof h === 'string' ? (VIDEO_EXT.test(h) || embedUrl(h) ? { video: h } : { img: h }) : h;
+    var caption = t.headerCaption || cfg.caption || '';
+
+    if (cfg.video) {
+      var vfig = videoFigure({
+        video: cfg.video, poster: cfg.poster, autoplay: cfg.autoplay, loop: cfg.loop,
+        controls: cfg.controls, alt: cfg.alt || caption, caption: caption
+      });
+      vfig.className = 'arc-article-cover arc-video';
+      return placeFigure(vfig, cfg);
+    }
+    if (!cfg.img) return null;
+
+    var fig = el('figure', 'arc-article-cover');
+    var img = document.createElement('img');
+    img.alt = cfg.alt || caption;
+    img.decoding = 'async';
+    img.addEventListener('error', function () { fig.remove(); });
+    img.src = cfg.img;
+    fig.appendChild(img);
+    if (caption) fig.appendChild(el('figcaption', null, caption));
+    return placeFigure(fig, cfg);
+  }
+
+  /* Alineación: 'left' | 'right' | 'center' (también 'izquierda' | 'derecha' | 'centro').
+     · align        → imagen o vídeo (y width opcional). En el texto, left/right flotan y el
+                      texto los rodea; en la cabecera solo se alinean. Sin align ocupa todo el ancho.
+     · captionAlign → alineación del pie (caption) respecto al contenido. */
+  function normAlign(v) {
+    v = String(v || '').toLowerCase().trim();
+    if (v === 'izquierda') return 'left';
+    if (v === 'derecha') return 'right';
+    if (v === 'centro') return 'center';
+    return (v === 'left' || v === 'right' || v === 'center') ? v : '';
+  }
+
+  function placeFigure(fig, cfg) {
+    cfg = cfg || {};
+    var ca = normAlign(cfg.captionAlign);
+    if (ca) fig.classList.add('arc-cap-' + ca);
+    var al = normAlign(cfg.align);
+    if (!al) return fig;
+    fig.classList.add('arc-align-' + al);
+    var w = cfg.width;
+    if (typeof w === 'number') w = w + '%';
+    if (w && /^\d+(\.\d+)?(%|px|rem|em|vw)$/.test(String(w).trim())) fig.style.setProperty('--arc-w', String(w).trim());
+    return fig;
+  }
+
+  /* ---------- Vídeo ---------- */
+  function embedUrl(src) {
+    var m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(src);
+    if (m) return 'https://www.youtube-nocookie.com/embed/' + m[1];
+    m = /vimeo\.com\/(?:video\/)?(\d+)/.exec(src);
+    if (m) return 'https://player.vimeo.com/video/' + m[1];
+    return '';
+  }
+
+  function videoFigure(item) {
+    var fig = el('figure', 'arc-figure arc-video');
+    var label = item.alt || item.caption || '';
+    var sources = [].concat(item.video).filter(Boolean).map(String);
+    var embed = sources.length === 1 ? embedUrl(sources[0]) : '';
+
+    if (embed) {
+      var frame = document.createElement('iframe');
+      frame.src = embed;
+      frame.title = label || 'Video';
+      frame.loading = 'lazy';
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      fig.appendChild(frame);
+    } else {
+      var v = document.createElement('video');
+      var auto = !!item.autoplay && !reduceMotion;   /* autoplay = clip tipo GIF: silenciado y en bucle */
+      var custom = item.controls === false;   /* sin barra de controles: botón de play en el centro */
+      v.controls = !custom;
+      v.preload = 'metadata';
+      v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      /* El navegador solo deja autoplay en silencio; con controls:false no se fuerza el bucle. */
+      if (auto) { v.muted = true; v.autoplay = true; if (!custom) v.loop = true; }
+      if (item.loop) v.loop = true;
+      if (item.poster) v.poster = item.poster;
+      if (label) v.setAttribute('aria-label', label);
+      var fails = 0;
+      var failed = function (why) {
+        if (fig.classList.contains('is-broken')) return;
+        fig.classList.add('is-broken');
+        var abs = sources.map(function (src) { try { return new URL(src, location.href).href; } catch (e) { return src; } });
+        console.warn('[archive] No se pudo reproducir el vídeo (' + why + '):', abs.join(' | '));
+        var box = el('div', 'arc-video-error');
+        box.appendChild(el('strong', null, lang() === 'en' ? 'The video could not be loaded' : 'No se pudo cargar el vídeo'));
+        box.appendChild(el('code', null, sources.join(' · ')));
+        v.parentNode.insertBefore(box, v);
+      };
+      v.addEventListener('error', function () { failed('formato o códec no compatible'); });
+      sources.forEach(function (src) {
+        var s = document.createElement('source');
+        s.src = src;
+        var ext = (src.split(/[?#]/)[0].split('.').pop() || '').toLowerCase();
+        if (ext === 'mp4' || ext === 'm4v') s.type = 'video/mp4';
+        else if (ext === 'webm') s.type = 'video/webm';
+        else if (ext === 'ogv' || ext === 'ogg') s.type = 'video/ogg';
+        else if (ext === 'mov') s.type = 'video/quicktime';
+        s.addEventListener('error', function () { if (++fails >= sources.length) failed('archivo no encontrado o formato no admitido'); });
+        v.appendChild(s);
+      });
+      if (custom) {
+        var wrap = el('div', 'arc-video-box');
+        var btn = el('button', 'arc-video-play');
+        btn.type = 'button';
+        btn.innerHTML = ICON_PLAY;
+        var playLabel = tr('archiveVideoPlay');
+        if (playLabel) { btn.setAttribute('aria-label', playLabel); btn.title = playLabel; }
+        var toggle = function () {
+          if (v.paused || v.ended) { var p = v.play(); if (p && p.catch) p.catch(function () { }); }
+          else v.pause();
+        };
+        var sync = function () { wrap.classList.toggle('is-playing', !v.paused && !v.ended); };
+        btn.addEventListener('click', toggle);
+        v.addEventListener('click', toggle);
+        v.tabIndex = 0;
+        v.addEventListener('keydown', function (e) {
+          if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
+        });
+        ['play', 'playing', 'pause', 'ended'].forEach(function (ev) { v.addEventListener(ev, sync); });
+        wrap.appendChild(v);
+        wrap.appendChild(btn);
+        fig.appendChild(wrap);
+        sync();
+      } else {
+        fig.appendChild(v);
+      }
+    }
+    if (item.caption) fig.appendChild(el('figcaption', null, item.caption));
+    return fig;
+  }
+
+  /* Para la reproducción al salir de la entrada o de la vista. */
+  function stopMedia() {
+    articleBody.querySelectorAll('video').forEach(function (v) { try { v.pause(); } catch (e) { } });
+    articleBody.querySelectorAll('.arc-video iframe').forEach(function (f) { var s = f.src; f.src = 'about:blank'; f.src = s; });
+  }
+
+  function updateProgress() {
+    if (!progressEl || !scroller || currentId === null) return;
+    var max = scroller.scrollHeight - scroller.clientHeight;
+    progressEl.style.setProperty('--p', max > 1 ? Math.min(1, Math.max(0, scroller.scrollTop / max)).toFixed(3) : 0);
+  }
+
+  /* ---------- Navegación lista ↔ entrada ---------- */
+  function openEntry(id) {
+    var entry = byId(id);
+    if (!entry) return;
+    if (currentId === null) listScroll = scroller ? scroller.scrollTop : 0;
+    currentId = id;
+    renderArticle(entry);
+    view.classList.add('is-reading');
+    list.hidden = true;
+    article.hidden = false;
+    if (scroller) scroller.scrollTop = 0;
+    updateProgress();
+    if (backBtn) backBtn.focus({ preventScroll: true });
+  }
+
+  function closeEntry(restore) {
+    if (currentId === null) return;
+    var id = currentId;
+    currentId = null;
+    stopMedia();
+    view.classList.remove('is-reading');
+    article.hidden = true;
+    list.hidden = false;
+    if (progressEl) progressEl.style.setProperty('--p', 0);
+    if (restore && scroller) scroller.scrollTop = listScroll;
+    var card = list.querySelector('.arc-card[data-id="' + id + '"]');
+    var again = card && card.querySelector('.arc-more');
+    if (again && restore) again.focus({ preventScroll: true });
+  }
+
+  list.addEventListener('click', function (e) {
+    var card = e.target.closest && e.target.closest('.arc-card');
+    if (card) openEntry(card.getAttribute('data-id'));
+  });
+  if (backBtn) backBtn.addEventListener('click', function () { closeEntry(true); });
+  if (scroller) scroller.addEventListener('scroll', function () { if (currentId !== null) updateProgress(); }, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+
+  if (tagsEl) tagsEl.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.arc-tag');
+    if (!b) return;
+    activeTag = b.getAttribute('data-tag') || '';
+    refreshList();
+    var again = tagsEl.querySelector('.arc-tag[data-tag="' + activeTag + '"]');
+    if (again) again.focus({ preventScroll: true });
+  });
+
+  if (sortBtn) sortBtn.addEventListener('click', function () {
+    sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    try { window.localStorage.setItem('abyssal-archive-order', sortDir); } catch (e) { }
+    updateSort();
+    renderList();
+  });
+
+  if (searchEl) searchEl.addEventListener('input', function () {
+    query = searchEl.value;
+    renderList();
+  });
+
+  /* Esc: vuelve a la lista. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (currentId !== null && view.classList.contains('active')) closeEntry(true);
+  }, true);
+
+  /* Al pulsar «Archivo» en el menú se vuelve siempre a la lista. */
+  var menuBtn = document.querySelector('.menu button[data-view="archive"]');
+  if (menuBtn) menuBtn.addEventListener('click', function () { closeEntry(false); });
+
+  /* Si la vista Archivo deja de estar activa (se cambia de sección), se paran los vídeos. */
+  new MutationObserver(function () {
+    if (!view.classList.contains('active') && currentId !== null) stopMedia();
+  }).observe(view, { attributes: true, attributeFilter: ['class'] });
+
+  /* Al cambiar de idioma se vuelve a pintar con los textos del idioma nuevo. */
+  window.addEventListener('abyss:languagechange', function () {
+    blobCache = {};
+    refreshList();
+    if (currentId !== null) {
+      var entry = byId(currentId), keep = scroller ? scroller.scrollTop : 0;
+      if (entry) { renderArticle(entry); if (scroller) scroller.scrollTop = keep; }
+    }
+  });
+
+  refreshList();
+})();

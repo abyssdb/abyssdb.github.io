@@ -264,7 +264,7 @@
   }
 
   .stage-body {
-    padding: 16px 14px calc(120px + env(safe-area-inset-bottom, 0px));
+    padding: 16px 14px calc(40px + env(safe-area-inset-bottom, 0px));
     scrollbar-width: thin;
     scrollbar-color: rgba(90, 185, 230, 0.35) transparent;
   }
@@ -584,7 +584,7 @@
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
     overscroll-behavior: contain !important;
-    padding: 16px 14px calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 16px 14px calc(40px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   .stage-body.species-detail-no-scroll .species-detail-view.active {
@@ -740,6 +740,10 @@
 
   .species-detail-nav .species-back-button {
     margin-bottom: 0 !important;
+  }
+
+  .species-detail-nav .nav-esc-hint {
+    display: none !important;
   }
 
   .species-back-button[hidden],
@@ -1083,6 +1087,33 @@
     color: #93b4c2;
   }
 
+  .species-detail-nav {
+    gap: 8px !important;
+  }
+
+  .species-detail-nav .species-back-button {
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    padding: 7px 12px !important;
+    font-size: 0.7rem !important;
+  }
+
+  .species-detail-nav .species-pager {
+    flex: 1 0 100%;
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+    padding: 4px;
+    border: 1px solid rgba(104, 180, 211, .16);
+    border-radius: 12px;
+    background: rgba(2, 12, 20, .55);
+  }
+
+  .species-detail-nav .species-pager[hidden] {
+    display: none;
+  }
+
 }
 
 @media (max-width: 400px) {
@@ -1138,7 +1169,7 @@
   }
 
   .stage-body {
-    padding: 14px 10px calc(110px + env(safe-area-inset-bottom, 0px));
+    padding: 14px 10px calc(36px + env(safe-area-inset-bottom, 0px));
   }
 
   .grid {
@@ -1254,7 +1285,7 @@
 
   .stage-body {
     padding-top: 12px;
-    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   .stage-body.species-detail-no-scroll .species-detail-card,
@@ -1575,4 +1606,754 @@
   .stage-body {
     padding-top: 28px;
   }
+}
+
+/* ================================================================
+   Botón de menú en responsive: hamburguesa, justo debajo del botón de idioma y con su misma forma.
+   La posición y el tamaño los calcula app.js a partir de #languageToggle (--lt-top, --lt-right,
+   --lt-w, --lt-h). Va al final del archivo para ganar a las reglas anteriores del FAB.
+   ================================================================ */
+@media (max-width: 900px), (max-height: 560px) {
+  .menu-open-btn {
+    position: fixed !important;
+    top: var(--lt-top, calc(50px + env(safe-area-inset-top, 0px))) !important;
+    right: var(--lt-right, calc(8px + env(safe-area-inset-right, 0px))) !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: var(--lt-w, 54px) !important;
+    height: var(--lt-h, 38px) !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border-radius: 13px !important;
+    border: 1px solid rgba(100, 195, 240, 0.35) !important;
+    background: linear-gradient(180deg, rgba(8, 24, 36, 0.92), rgba(2, 10, 18, 0.96)) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(225, 245, 255, 0.12) !important;
+    transform: translate(16px, 0) !important;
+    animation: none !important;
+    filter: none !important;
+    z-index: 95 !important;
+  }
+
+  .menu-open-btn.visible,
+  .menu-open-btn.visible:hover {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: translate(0, 0) !important;
+    animation: none !important;
+    filter: none !important;
+  }
+
+  .menu-open-btn:hover {
+    border-color: rgba(120, 215, 250, 0.7) !important;
+  }
+
+  .menu-open-btn:active {
+    transform: scale(0.94) !important;
+  }
+
+  .menu-open-btn polyline {
+    display: none;
+  }
+
+  .menu-open-btn .icon-burger {
+    display: block;
+  }
+
+  .menu-open-btn svg,
+  .menu-open-btn:hover svg {
+    width: 16px !important;
+    height: 16px !important;
+    stroke: #76d0f6 !important;
+    stroke-width: 2 !important;
+    filter: none !important;
+  }
+}
+
+/* ================================================================
+   CABECERA RESPONSIVE ALINEADA
+   El botón de menú va debajo del de idioma (app.js: top = bottom del idioma + 4px,
+   mismo ancho y alto). Aquí:
+     · el buscador mide lo mismo que idioma + 4px + menú, así los tres acaban a la misma altura;
+     · el escenario empieza 12px por debajo del botón de menú (antes lo tocaba).
+   --tb-btn = alto del botón de idioma (y del de menú), --tb-gap = hueco entre ambos.
+   ================================================================ */
+@media (max-width: 768px) and (min-height: 561px) {
+  :root {
+    --tb-btn: 38px;
+    --tb-gap: 4px;
+    --tb-h: calc(var(--tb-btn) * 2 + var(--tb-gap));
+    --stage-top: calc(8px + var(--tb-h) + 12px);
+  }
+
+  .topbar {
+    height: var(--tb-h);
+  }
+
+  .search-shell {
+    height: var(--tb-h);
+  }
+
+  .language-toggle {
+    height: var(--tb-btn);
+  }
+
+  /* Interior del buscador repartido en el nuevo alto: texto arriba, COMÚN/LATÍN abajo */
+  .future-search {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 36px);
+  }
+
+  .search-icon {
+    top: calc((var(--tb-h) - 36px - 15px) / 2);
+  }
+
+  .search-mode-toggle {
+    top: auto;
+    bottom: 6px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 400px) and (min-height: 561px) {
+  :root {
+    --tb-btn: 36px;
+  }
+
+  .search-icon {
+    top: calc((var(--tb-h) - 36px - 14px) / 2);
+  }
+}
+
+/* Tablet (769–900px) con el menú lateral cerrado: el botón de menú baja hasta ~99px */
+@media (min-width: 769px) and (max-width: 900px) and (min-height: 561px) {
+  :root:has(#openMenuBtn.visible) {
+    --stage-top: 111px;
+  }
+}
+
+/* Horizontal (pantallas bajas): no hay sitio para apilar, así que buscador, menú e idioma
+   van en una sola fila con el mismo alto (40px). El menú se coloca a la izquierda del idioma. */
+@media (max-height: 560px) and (max-width: 960px) {
+  :root {
+    --stage-top: 56px;
+  }
+
+  .topbar {
+    top: calc(6px + env(safe-area-inset-top, 0px));
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .search-shell {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    transform: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    height: 40px;
+  }
+
+  .search-icon {
+    top: 13px;
+  }
+
+  .language-toggle {
+    position: relative;
+    top: auto;
+    right: auto;
+    transform: none;
+    flex: 0 0 auto;
+    height: 40px;
+    margin-left: 46px;   /* hueco para el botón de menú (40px + 6px) */
+  }
+
+  .menu-open-btn {
+    top: calc(var(--lt-top, 50px) - var(--lt-h, 40px) - 4px) !important;
+    right: calc(var(--lt-right, 8px) + var(--lt-w, 54px) + 6px) !important;
+    width: var(--lt-h, 40px) !important;
+    height: var(--lt-h, 40px) !important;
+  }
+}
+
+
+/* ================================================================
+   MEJORAS DE USABILIDAD EN RESPONSIVE
+   (táctil, mapa FAO, desplegables, fecha UICN, accesibilidad)
+   Va al final: gana a species-detail.css y fao-presence.css, que se cargan antes.
+   ================================================================ */
+
+/* ---------- A. Base táctil y accesibilidad ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Foco visible con teclado (tablets con teclado, lectores): con :where() no pisa los estilos propios */
+:where(button, summary, a, [role="button"]):focus-visible {
+  outline: 2px solid rgba(120, 205, 245, .85);
+  outline-offset: 2px;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 900px) {
+
+  /* Sin retardo de toque ni zoom por doble toque en los controles */
+  button,
+  [role="button"],
+  summary,
+  label,
+  select,
+  input,
+  a {
+    touch-action: manipulation;
+  }
+
+  /* Sin selección de texto ni menú de pulsación larga en controles */
+  button,
+  summary,
+  .fp-switch,
+  .fp-row {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+
+  /* iOS amplía la página al enfocar un campo con menos de 16 px */
+  .search-shell .future-search {
+    font-size: 16px;
+  }
+}
+
+/* ---------- B. Zonas de pulsación de al menos 40-44 px ---------- */
+@media (pointer: coarse) {
+  .sd-head-actions {
+    gap: 8px;
+  }
+
+  .sd-more,
+  .sd-copy {
+    width: 40px;
+    height: 40px;
+  }
+
+  .sd-more::before,
+  .sd-more::after {
+    bottom: 6px;
+  }
+
+  .species-detail-notes-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  /* Interruptor «registros aislados» más grande */
+  .fp-switch {
+    min-height: 40px;
+    gap: 10px;
+    font-size: .76rem;
+  }
+
+  .fp-knob {
+    width: 42px;
+    height: 24px;
+  }
+
+  .fp-knob::after {
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .fp-switch input:checked+.fp-knob::after {
+    transform: translateX(18px);
+  }
+
+  /* Casillas desplegables y filas de las listas */
+  .fp-acc-sum {
+    min-height: 48px;
+  }
+
+  .fp-row {
+    min-height: 44px;
+    align-items: center;
+    padding-top: 9px;
+    padding-bottom: 11px;
+  }
+
+  .fp-row-name {
+    font-size: .84rem;
+  }
+
+  /* Controles del mapa (zoom y pantalla completa) */
+  .fp-map .maplibregl-ctrl-group button {
+    width: 38px;
+    height: 38px;
+  }
+
+  .fp-map .fp-fs-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* ---------- C. Sin estados «hover» pegados al tocar ---------- */
+@media (hover: none) {
+
+  .fp-acc:not([open]) .fp-acc-sum:hover {
+    border-color: rgba(132, 182, 204, .12);
+    background: rgba(3, 14, 22, .58);
+    box-shadow: none;
+  }
+
+  .fp-acc.is-iso:not([open]) .fp-acc-sum:hover {
+    border-color: rgba(132, 182, 204, .12);
+    background: rgba(3, 14, 22, .58);
+    box-shadow: none;
+  }
+
+  .fp-row:not(.is-selected):hover {
+    border-color: rgba(132, 182, 204, .1);
+    background: rgba(2, 12, 19, .6);
+    box-shadow: none;
+  }
+
+  .fp-list.is-iso .fp-row:not(.is-selected):hover {
+    border-color: rgba(154, 168, 182, .18);
+    background: rgba(2, 12, 19, .6);
+    box-shadow: none;
+  }
+
+  .sd-more:hover svg,
+  .sd-more[aria-expanded="true"]:hover svg {
+    transform: translateY(-3px);
+  }
+
+  .sd-more[aria-expanded="false"]:hover,
+  .sd-copy:not(.is-copied):hover {
+    color: rgba(160, 213, 233, .9);
+    border-color: rgba(104, 180, 211, .3);
+    box-shadow: none;
+  }
+}
+
+/* ---------- D. Móvil en vertical: el mapa manda ---------- */
+@media (max-width: 768px) {
+
+  /* Mapa grande (antes 170-240 px) y fijo bajo el borde difuminado del panel */
+  .fp-map {
+    height: clamp(230px, 46vh, 440px);
+    height: clamp(230px, 46dvh, 440px);
+    top: 14px;
+  }
+
+  /* La lista flotante ocupa como mucho el 40 % de la pantalla y se desplaza por dentro */
+  .fp-acc-body {
+    max-height: min(40vh, 300px);
+    max-height: min(40dvh, 300px);
+  }
+
+  .fp-head {
+    row-gap: 6px;
+  }
+
+  /* Pantalla completa del mapa respetando muescas y barras del sistema */
+  .fp-fs-overlay {
+    padding: max(10px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* Teléfonos muy estrechos: casillas desplegables más compactas */
+@media (max-width: 360px) {
+  .fp-acc-sum {
+    padding: 7px 8px;
+  }
+
+  .fp-acc-name {
+    font-size: .56rem;
+    letter-spacing: .06em;
+  }
+
+  .fp-legend-bar {
+    width: 48px;
+  }
+}
+
+/* ---------- E. Horizontal (pantallas bajas) ---------- */
+@media (max-height: 560px) {
+  .fp-map {
+    flex: none;
+    min-height: 150px;
+    height: clamp(150px, 56vh, 300px);
+    top: 10px;
+  }
+
+  .fp-acc-body {
+    max-height: clamp(90px, 42vh, 190px);
+    max-height: clamp(90px, 42dvh, 190px);
+  }
+
+  .fp-fs-overlay {
+    padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* ---------- F. Menos movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+
+  .fp-acc-sum,
+  .fp-acc-chev,
+  .fp-row {
+    transition: none !important;
+  }
+}
+
+/* ---------- G. Fecha de revisión UICN: en responsive va al lado del estado (en escritorio, debajo) ---------- */
+@media (max-width: 768px) {
+  .species-iucn-status {
+    flex-direction: row;
+    flex-wrap: wrap;       /* en pantallas muy estrechas baja a la línea siguiente en vez de recortarse */
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+}
+
+/* ---------- H. Taxonomía junto al título: la disposición (a la derecha / debajo) está en species-detail.css ---------- */
+@media (max-width: 768px) {
+  .species-taxonomy {
+    font-size: .66rem;
+  }
+
+  .sd-tax-family {
+    min-height: 28px;
+    align-items: center;
+  }
+}
+
+/* ---------- I. Cabecera de la ficha: nombre, botón «Taxonomía» y navegación ---------- */
+
+/* El nombre ocupa solo el hueco libre y baja de línea (antes: flex 0 0 auto y se salía) */
+.species-detail-titlebar > #speciesDetailTitle {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  /* El botón sube a la línea de «Ficha de especie»: el nombre tiene todo el ancho
+     y el botón no se mueve al abrir o cerrar */
+  .species-detail-titlebar {
+    column-gap: 0;
+  }
+
+  .species-detail-titlebar > .sd-tax-toggle {
+    position: absolute;
+    top: -31px;
+    right: 0;
+    height: 28px;
+    min-height: 0;
+    margin: 0;
+    padding: 0 11px;
+    font-size: .62rem;
+  }
+
+  /* zona táctil más amplia sin agrandar el botón */
+  .species-detail-titlebar > .sd-tax-toggle::before {
+    content: "";
+    position: absolute;
+    inset: -7px -4px;
+  }
+
+  .species-detail-titlebar > #speciesDetailTitle {
+    grid-column: 1 / -1;
+    font-size: clamp(1.25rem, 5.6vw, 1.9rem);
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+
+  .species-detail-titlebar > .species-taxonomy:not([hidden]) {
+    grid-column: 1 / -1;
+    margin: 0 0 14px;
+    font-size: .72rem;
+    line-height: 1.6;
+  }
+
+  .species-detail-titlebar .sd-tax-family {
+    min-height: 0;
+  }
+}
+
+/* Móvil en vertical: los dos «volver» en una fila y el paginador debajo */
+@media (max-width: 600px) {
+  .species-detail-view > .species-detail-nav {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px !important;
+  }
+
+  .species-detail-view > .species-detail-nav > .species-back-button:not([hidden]) {
+    justify-content: center !important;
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    font-size: .66rem !important;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .species-detail-view > .species-detail-nav > .species-pager:not([hidden]) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Un poco más de aire sobre los botones de la ficha (todas las pantallas) */
+.species-detail-view > .species-detail-nav {
+  padding-top: 6px;
+}
+
+/* ---------- J. Móvil en horizontal: poca altura, mucho ancho ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stage-body {
+    padding: 10px 14px 14px !important;
+  }
+
+  .stage-body .view .v-kicker { margin-bottom: 4px; }
+
+  .stage-body .view .v-title {
+    margin-bottom: 8px;
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+
+  .stage-body .view .v-title::after { margin-top: 5px; }
+
+  .stage-body .view .v-lead {
+    max-width: 90ch;
+    margin-bottom: 10px;
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+
+  /* Ficha de especie: navegación baja y nombre + botón «Taxonomía» en una fila */
+  .stage-body .species-detail-view > .species-detail-nav {
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+    padding-top: 0;
+  }
+
+  .stage-body .species-detail-view .species-back-button {
+    min-height: 32px !important;
+    margin: 0 !important;
+    padding: 6px 11px !important;
+    font-size: .66rem !important;
+  }
+
+  .stage-body .species-detail-view .species-pager-btn {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+
+  .stage-body .species-detail-view > .v-kicker { display: none; }
+
+  .stage-body .species-detail-view .species-detail-titlebar {
+    column-gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .stage-body .species-detail-titlebar > .v-title,
+  .stage-body .species-detail-titlebar > .species-taxonomy:not([hidden]) {
+    grid-column: 1;
+    margin-bottom: 0;
+  }
+
+  .stage-body .species-detail-titlebar > .sd-tax-toggle {
+    position: relative;
+    top: 0;
+    grid-area: 1 / 2;
+  }
+
+
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .species-detail-titlebar > #speciesDetailTitle {
+    grid-column: 1;
+    font-size: 1.2rem;
+    margin-bottom: 0;
+  }
+
+
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+
+  /* La ficha se desplaza entera, sin un segundo scroll diminuto dentro */
+  .stage-body.species-detail-no-scroll { overflow-y: auto !important; }
+
+  .stage-body.species-detail-no-scroll .species-detail-view.active,
+  .stage-body.species-detail-no-scroll .species-detail-card,
+  .stage-body.species-detail-no-scroll .species-detail-copy {
+    flex: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .stage-body.species-detail-no-scroll .species-detail-card { align-items: start; }
+}
+
+
+/* ---------- K. Menú en horizontal: pantalla completa con fichas en 3 columnas ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .menu-wrap:not(.hidden) {
+    position: fixed;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    transform: none !important;
+    display: flex !important;
+    padding: max(10px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px))
+             max(10px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)) !important;
+    overflow-y: auto;
+    background: rgba(0, 4, 9, .96);
+    z-index: 130;
+  }
+
+  .menu-wrap .menu-logo,
+  .menu-wrap .menu-backlight,
+  .menu-wrap .spotlight-cv,
+  .menu-wrap > .menu::before,
+  .menu-wrap > .menu::after { display: none !important; }
+
+  .menu-wrap > nav.menu {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-content: start;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 700px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .menu-wrap nav.menu > .menu-top { grid-column: 1 / -1; order: 0; margin: 0; padding: 0; }
+  .menu-wrap nav.menu .toggle-btn { width: 40px !important; min-height: 36px !important; justify-content: center; opacity: 1; }
+
+  /* «Zonas» ocupa su casilla; sus zonas se abren debajo, a todo el ancho */
+  .menu-wrap nav.menu > .group { display: contents; }
+  .menu-wrap nav.menu > button,
+  .menu-wrap nav.menu .parent { order: 1; }
+
+  .menu-wrap nav.menu > button,
+  .menu-wrap nav.menu .parent {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 84px !important;
+    margin: 0 !important;
+    padding: 10px !important;
+    text-align: center;
+    border: 1px solid rgba(120, 190, 225, .2) !important;
+    border-radius: 18px !important;
+    background: linear-gradient(180deg, rgba(12, 34, 50, .7), rgba(3, 12, 21, .9)) !important;
+  }
+
+  .menu-wrap nav.menu button svg { width: 24px; height: 24px; }
+  .menu-wrap nav.menu .parent .chev { position: absolute; top: 12px; right: 14px; margin: 0; }
+
+  .menu-wrap nav.menu > button[aria-current="true"],
+  .menu-wrap nav.menu .group.has-active .parent,
+  .menu-wrap nav.menu .group.open .parent {
+    border-color: rgba(102, 220, 255, .8) !important;
+    background: linear-gradient(180deg, rgba(0, 105, 180, .45), rgba(0, 40, 80, .55)) !important;
+    box-shadow: 0 0 16px rgba(0, 140, 230, .3) !important;
+  }
+
+  .menu-wrap nav.menu .sub { grid-column: 1 / -1; order: 2; }
+  .menu-wrap nav.menu .group:not(.open) .sub { display: none; }
+
+  .menu-wrap nav.menu .sub-inner {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .menu-wrap nav.menu .sub button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 58px !important;
+    margin: 0 !important;
+    padding: 6px 4px !important;
+    font-size: .72rem;
+    line-height: 1.25;
+    text-align: center;
+    border: 1px solid rgba(120, 190, 225, .18);
+    border-radius: 14px;
+  }
+
+  .menu-wrap nav.menu .sub button[aria-current="true"] { border-color: rgba(102, 220, 255, .8); }
+}
+
+/* El botón de cerrar el menú siempre visible en horizontal */
+@media (orientation: landscape) and (max-height: 500px) {
+  .menu-wrap nav.menu > .menu-top { display: flex !important; justify-content: flex-end; }
+  .menu-wrap nav.menu > .menu-top .toggle-btn { display: flex !important; visibility: visible; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .menu-wrap nav.menu > .menu-top { position: static !important; inset: auto !important; transform: none !important; }
+  .menu-wrap nav.menu > .menu-top .toggle-btn { position: static !important; transform: none !important; }
+  .menu-wrap:not(.hidden) { background: rgb(1, 6, 12) !important; }
+}
+
+/* Cierre arriba a la derecha, con las fichas siempre por debajo */
+@media (orientation: landscape) and (max-height: 500px) {
+  .menu-wrap:not(.hidden) { padding-top: calc(58px + env(safe-area-inset-top, 0px)) !important; }
+  .menu-wrap nav.menu > .menu-top { display: contents !important; }
+  .menu-wrap #hideMenuBtn {
+    position: fixed !important;
+    top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+    right: calc(14px + env(safe-area-inset-right, 0px)) !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+}
+
+/* Más aire sobre los antetítulos (.v-kicker) en horizontal */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stage-body .view .v-kicker { margin-top: 8px; }
 }

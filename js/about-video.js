@@ -39,7 +39,7 @@
       frame.classList.remove('is-playing');
       if (video) {
         video.pause();
-        try { video.currentTime = 0; } catch (e) {}
+        try { video.currentTime = 0; } catch (e) { }
       }
     }
 
@@ -47,7 +47,7 @@
       if (playing) return;
       if (!video) video = createVideo();
       playing = true;
-      try { video.currentTime = 0; } catch (e) {}
+      try { video.currentTime = 0; } catch (e) { }
       frame.classList.add('is-playing');
       var p = video.play();
       if (p && typeof p.catch === 'function') p.catch(stop);

@@ -437,10 +437,11 @@
 /* ---------- Cabecera ---------- */
 .species-detail-head {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;                      /* una sola fila: nada baja a otra línea */
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
+  min-width: 0;
   padding-bottom: 10px;
   border-bottom: 1px solid transparent;
   border-image: linear-gradient(90deg, rgba(var(--neon-bright), .5), rgba(var(--neon), .08), transparent) 1;
@@ -947,7 +948,7 @@
    ================================================================ */
 .nav-esc-hint {
   color: rgba(124, 174, 194, .62);
-  font: 500 .62rem/1 var(--font-ui);
+  font: 500 .62rem/1.35 var(--font-ui);
   letter-spacing: .14em;
   text-transform: uppercase;
 }
@@ -956,7 +957,14 @@
   display: none;
 }
 
-@media (hover: none) {
+@media (max-width: 1024px) {
+  .nav-esc-hint {
+    order: 3;
+    flex: 1 0 100%;
+  }
+}
+
+@media (hover: none), (max-width: 768px) {
   .nav-esc-hint {
     display: none;
   }
@@ -1026,6 +1034,23 @@
 
 .species-iucn-head .species-detail-section-title {
   margin: 0;
+}
+
+/* Estado UICN con el año de la última revisión siempre debajo */
+.species-iucn-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.species-iucn-date {
+  color: rgba(150, 185, 198, .72);
+  font-size: .66rem;
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .species-iucn-head strong {
@@ -1212,7 +1237,7 @@
 
 @media (min-width: 769px) {
   /* Datos clave en 3 columnas (2 si la columna es estrecha) */
-  .stage-body.species-detail-no-scroll .species-detail-copy > .species-detail-meta {
+  .stage-body.species-detail-no-scroll .sd-view-main > .species-detail-meta {
     grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
     grid-auto-rows: 1fr;
   }
@@ -1229,7 +1254,7 @@
     flex: 0 0 auto;
   }
 
-  .stage-body.species-detail-no-scroll .species-detail-copy > .species-detail-meta {
+  .stage-body.species-detail-no-scroll .sd-view-main > .species-detail-meta {
     flex: 2 1 auto;
   }
 
@@ -1237,44 +1262,44 @@
     margin-top: auto;
   }
 
-  .stage-body.species-detail-no-scroll .species-detail-copy > .species-depth {
+  .stage-body.species-detail-no-scroll .sd-view-main > .species-depth {
     flex: 1.2 1 auto;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
 
-  .stage-body.species-detail-no-scroll .species-detail-copy > .species-detail-pair {
+  .stage-body.species-detail-no-scroll .sd-view-main > .species-detail-pair {
     flex: 1.8 1 auto;
   }
 }
 
 /* Longitud y peso: siempre una fila de dos casillas iguales */
 .species-detail-meta.species-detail-sizes,
-.stage-body.species-detail-no-scroll .species-detail-copy > .species-detail-meta.species-detail-sizes {
+.stage-body.species-detail-no-scroll .sd-view-main > .species-detail-meta.species-detail-sizes {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: 1fr;
 }
 
 @media (min-width: 769px) {
-  .stage-body.species-detail-no-scroll .species-detail-copy > .species-detail-meta.species-detail-sizes {
+  .stage-body.species-detail-no-scroll .sd-view-main > .species-detail-meta.species-detail-sizes {
     flex: 1.2 1 auto;
   }
 }
 
 /* Distribución y Conservación: cada una con su propia fila a todo el ancho */
-.species-detail-copy > .species-detail-geo {
+.sd-view-main > .species-detail-geo {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.species-detail-copy > .species-iucn {
+.sd-view-main > .species-iucn {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 14px;
 }
 
-.species-detail-copy > .species-iucn .species-iucn-head {
+.sd-view-main > .species-iucn .species-iucn-head {
   flex: 0 1 34%;
   flex-direction: column;
   align-items: flex-start;
@@ -1282,28 +1307,28 @@
   margin: 0;
 }
 
-.species-detail-copy > .species-iucn .species-iucn-scale {
+.sd-view-main > .species-iucn .species-iucn-scale {
   flex: 1 1 0;
   min-width: 0;
 }
 
 @media (min-width: 769px) {
-  .stage-body.species-detail-no-scroll .species-detail-copy > .species-detail-geo {
+  .stage-body.species-detail-no-scroll .sd-view-main > .species-detail-geo {
     flex: 1 1 auto;
   }
 
-  .stage-body.species-detail-no-scroll .species-detail-copy > .species-iucn {
+  .stage-body.species-detail-no-scroll .sd-view-main > .species-iucn {
     flex: 1.2 1 auto;
   }
 }
 
 @media (max-width: 480px) {
-  .species-detail-copy > .species-iucn {
+  .sd-view-main > .species-iucn {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .species-detail-copy > .species-iucn .species-iucn-head {
+  .sd-view-main > .species-iucn .species-iucn-head {
     flex-basis: auto;
   }
 }
@@ -1388,7 +1413,7 @@
 
 @media (min-width: 769px) {
   /* Si falta altura, esta casilla es la que cede (con su scroll) y no la ficha entera */
-  .stage-body.species-detail-no-scroll .species-detail-copy > .species-detail-geo {
+  .stage-body.species-detail-no-scroll .sd-view-main > .species-detail-geo {
     min-height: 78px;
     grid-template-rows: minmax(0, 1fr);
     grid-auto-rows: minmax(0, 1fr);
@@ -1660,32 +1685,32 @@
    Si falta altura, solo cede la distribución (con su propio scroll).
    ================================================================ */
 @media (min-width: 769px) {
-  .stage-body.species-detail-no-scroll .species-detail-copy > .species-detail-meta:not(.species-detail-geo) {
+  .stage-body.species-detail-no-scroll .sd-view-main > .species-detail-meta:not(.species-detail-geo) {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
-  .species-detail-copy > .species-detail-meta:not(.species-detail-geo) > .species-meta-item:nth-child(-n+3) {
+  .sd-view-main > .species-detail-meta:not(.species-detail-geo) > .species-meta-item:nth-child(-n+3) {
     grid-column: span 4;
   }
 
-  .species-detail-copy > .species-detail-meta:not(.species-detail-geo) > .species-meta-item:nth-child(4) {
+  .sd-view-main > .species-detail-meta:not(.species-detail-geo) > .species-meta-item:nth-child(4) {
     grid-column: span 6;
   }
 
-  .species-detail-copy > .species-detail-meta:not(.species-detail-geo) > .species-meta-item:nth-child(5),
-  .species-detail-copy > .species-detail-meta:not(.species-detail-geo) > .species-meta-item:nth-child(6) {
+  .sd-view-main > .species-detail-meta:not(.species-detail-geo) > .species-meta-item:nth-child(5),
+  .sd-view-main > .species-detail-meta:not(.species-detail-geo) > .species-meta-item:nth-child(6) {
     grid-column: span 3;
   }
 
-  .species-detail-copy > .species-detail-meta:not(.species-detail-geo) > .species-meta-item:nth-child(n+7) {
+  .sd-view-main > .species-detail-meta:not(.species-detail-geo) > .species-meta-item:nth-child(n+7) {
     grid-column: 1 / -1;
   }
 
-  .stage-body.species-detail-no-scroll .species-detail-copy > .species-detail-geo {
+  .stage-body.species-detail-no-scroll .sd-view-main > .species-detail-geo {
     min-height: 58px;
   }
 
-  .stage-body.species-detail-no-scroll .species-detail-copy > .species-iucn {
+  .stage-body.species-detail-no-scroll .sd-view-main > .species-iucn {
     flex: 1 1 auto;
   }
 }
@@ -1698,7 +1723,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  margin-left: -6px;
+  margin-left: 0;
   padding: 0;
   border: 1px solid rgba(104, 180, 211, .3);
   border-radius: 10px;
@@ -1873,3 +1898,565 @@
   box-shadow: 0 0 12px rgba(0, 140, 220, .3);
   outline: none;
 }
+
+/* ---------- Fila del nombre en latín (nombre + copiar + flecha) ---------- */
+.species-detail-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+/* ================================================================
+   Cabecera de la ficha — responsive
+   Siempre en UNA fila y sin saltos de línea:
+     [latín][copiar][flecha] ··········· [Notas adicionales:][📄]
+   Se adapta al ancho real de la cabecera (container query), no al de la ventana,
+   porque la columna de texto cambia de tamaño según el layout de la ficha.
+   El nombre en latín escala con el ancho de la cabecera (cqi) y es lo único
+   que cede espacio (con «…» como último recurso); el resto no se parte ni se encoge.
+   · ≤ 520px: se oculta el texto «Notas adicionales:» (el botón mantiene su aria-label).
+   · La bioluminiscencia ya no va en la cabecera: está en la vista de datos extra que alterna la flecha junto al nombre.
+   ================================================================ */
+.species-detail-head {
+  container: sdhead / inline-size;
+}
+
+.species-detail-title-row {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-width: 0;
+  gap: 6px 8px;
+}
+
+/* Nombre en latín: una línea y escala con la cabecera. NUNCA se recorta con «…»:
+   js/species-head-more.js va cediendo espacio a otros elementos y, si hace falta, reduce
+   la letra y, como último recurso, lo parte en dos líneas (género / especie). */
+.species-detail-head .species-detail-latin,
+.stage-body.species-detail-no-scroll .species-detail-head .species-detail-latin {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  white-space: nowrap;
+  text-overflow: clip;
+  padding-inline-end: .15em;              /* evita recortar el voladizo de la cursiva */
+  font-size: clamp(.8rem, 1rem, 1.2rem);  /* respaldo si no hay unidades de contenedor */
+  font-size: clamp(.8rem, 3.4cqi, 1.2rem);
+}
+
+/* Elementos de la cabecera que nunca se parten ni se encogen */
+.species-detail-head .species-detail-notes-btn,
+.species-detail-head .species-detail-notes-label {
+  flex: none;
+}
+
+.stage-body .species-detail-head .species-detail-status {
+  flex: none;
+  max-width: none;
+  white-space: nowrap;
+}
+
+@container sdhead (max-width: 520px) {
+  .species-detail-notes-label {
+    display: none;
+  }
+}
+
+@container sdhead (max-width: 420px) {
+  .stage-body .species-detail-head .species-detail-status {
+    padding: 4px 8px;
+    font-size: .6rem;
+  }
+}
+
+/* ================================================================
+   Botones de cabecera (lo crea js/species-head-more.js):
+     [nombre en latín]  ···  [copiar] [flecha] [notas (si hay)]
+   · Copiar: copia el nombre en latín (icono; pasa a ✓ al copiar).
+   · Flecha: alterna el contenedor general .species-detail-panels entre
+     .sd-view-main (datos clave, profundidad, distribución, UICN) y
+     .sd-view-info (datos extra: temperatura + mapa FAO).
+   ================================================================ */
+.sd-head-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.sd-more,
+.sd-copy {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(104, 180, 211, .3);
+  border-radius: 10px;
+  background: rgba(2, 22, 36, .6);
+  color: rgba(160, 213, 233, .9);
+  cursor: url('../public/cursor/cursor_hover.cur'), pointer;
+  transition: border-color .2s, box-shadow .2s, color .2s, background-color .2s;
+}
+
+.sd-more svg,
+.sd-copy svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sd-more svg {
+  width: 13px;
+  height: 13px;
+  transform: translateY(-3px);
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+
+/* Indicador de vista: dos puntos bajo las flechas; se ilumina el de la vista visible */
+.sd-more::before,
+.sd-more::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .28;
+  transition: opacity .25s, box-shadow .25s;
+}
+
+.sd-more::before { left: calc(50% - 4.5px); }
+.sd-more::after { left: calc(50% + 1.5px); }
+
+.sd-more[aria-expanded="false"]::before,
+.sd-more[aria-expanded="true"]::after {
+  opacity: 1;
+  box-shadow: 0 0 4px rgba(102, 220, 255, .9);
+}
+
+.sd-copy svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 1.9;
+}
+
+.sd-more:hover,
+.sd-more:focus-visible,
+.sd-more[aria-expanded="true"],
+.sd-copy:hover,
+.sd-copy:focus-visible {
+  color: #fff;
+  border-color: rgba(102, 220, 255, .65);
+  box-shadow: 0 0 12px rgba(0, 140, 220, .3);
+  outline: none;
+}
+
+.sd-more[aria-expanded="true"] {
+  background: rgba(0, 90, 150, .28);
+}
+
+.sd-more[aria-expanded="true"] svg {
+  transform: translateY(-3px);
+}
+
+.sd-more:hover svg,
+.sd-more[aria-expanded="true"]:hover svg {
+  transform: translateY(-3px) scale(1.08);
+}
+
+.sd-copy .ic-check { display: none; }
+.sd-copy.is-copied .ic-copy { display: none; }
+.sd-copy.is-copied .ic-check { display: block; }
+
+.sd-copy.is-copied {
+  color: #a8fbe6;
+  border-color: rgba(61, 240, 200, .6);
+  box-shadow: 0 0 10px rgba(61, 240, 200, .25);
+}
+
+/* ---------- Contenedor general de datos y sus dos vistas ---------- */
+.species-detail-panels {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sd-view {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sd-view[hidden] {
+  display: none;
+}
+
+/* Vista de datos extra: casillas con el mismo formato que las de datos clave */
+.species-detail-copy .sd-view-info > .sd-info-meta.species-detail-meta {
+  order: -1;
+  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+}
+
+@media (min-width: 769px) {
+  .species-detail-copy .sd-view-info > .sd-info-meta.species-detail-meta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Bioluminiscencia ----------
+   Misma casilla que el resto de datos (etiqueta + valor). En lugar del icono lleva un
+   punto de luz: encendido (verde-azulado, late y suelta una onda) o apagado (vidrio oscuro).
+   Encendida, la casilla toma el borde y el brillo verde-azulado de la luz abisal. */
+.species-meta-item.is-biolum {
+  border-color: rgba(61, 240, 200, .3);
+  animation: sdBioItem 3.2s ease-in-out infinite;
+}
+
+.species-meta-item.is-biolum span {
+  color: rgba(168, 251, 230, .85);
+}
+
+.species-meta-item.is-biolum strong {
+  color: #e4fff7;
+  text-shadow: 0 0 8px rgba(61, 240, 200, .35);
+}
+
+@keyframes sdBioItem {
+  0%, 100% { box-shadow: 0 0 6px rgba(61, 240, 200, .08), inset 0 0 6px rgba(61, 240, 200, .04); }
+  50% { box-shadow: 0 0 14px rgba(61, 240, 200, .24), inset 0 0 10px rgba(61, 240, 200, .1); }
+}
+
+/* Punto de luz (mismo hueco que .species-meta-icon: 12px) */
+.sd-orb {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 0 1px 0 .5px;
+  border-radius: 50%;
+}
+
+.sd-orb::after {
+  content: "";
+  position: absolute;
+  top: 15%;
+  left: 21%;
+  width: 40%;
+  height: 28%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 72%);
+  transform: rotate(-28deg);
+}
+
+.is-biolum .sd-orb {
+  background: radial-gradient(circle at 38% 34%, #fff 0, #c9fff2 16%, #5df2d2 42%, #13b597 72%, #04574a 100%);
+  animation: sdOrbPulse 3.2s ease-in-out infinite;
+}
+
+/* Onda suave que sale del punto */
+.is-biolum .sd-orb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(130, 255, 230, .7);
+  animation: sdOrbRipple 3.2s ease-out infinite;
+}
+
+.is-dark .sd-orb {
+  background: radial-gradient(circle at 38% 34%, #3a5562 0, #162a34 40%, #050d12 100%);
+  box-shadow: 0 0 0 1px rgba(120, 170, 190, .25), inset -1px -1px 3px rgba(0, 0, 0, .7);
+}
+
+.is-dark .sd-orb::after {
+  opacity: .25;
+}
+
+@keyframes sdOrbPulse {
+  0%, 100% {
+    filter: brightness(1);
+    box-shadow: 0 0 4px 1px rgba(110, 255, 225, .7), 0 0 9px 2px rgba(61, 240, 200, .25);
+  }
+  50% {
+    filter: brightness(1.15);
+    box-shadow: 0 0 6px 1px rgba(150, 255, 235, .95), 0 0 14px 4px rgba(61, 240, 200, .42);
+  }
+}
+
+@keyframes sdOrbRipple {
+  0% { opacity: .7; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2.3); }
+}
+
+/* ---------- Ajuste: el nombre en latín manda ----------
+   js/species-head-more.js mide la cabecera y, mientras el nombre no quepa entero, va sumando
+   pasos en data-sd-fit (lista separada por espacios):
+     small → latin2
+   small    letra del nombre más pequeña
+   latin2   el nombre se parte en dos líneas (género / especie) en vez de recortarse */
+.species-detail-head[data-sd-fit~="small"] .species-detail-latin,
+.stage-body.species-detail-no-scroll .species-detail-head[data-sd-fit~="small"] .species-detail-latin {
+  font-size: clamp(.7rem, 2.6cqi, .9rem);
+}
+
+/* latin2: último recurso, dos líneas (se parte solo en el espacio, nunca dentro de una palabra) */
+.species-detail-head[data-sd-fit~="latin2"] .species-detail-latin,
+.stage-body.species-detail-no-scroll .species-detail-head[data-sd-fit~="latin2"] .species-detail-latin {
+  flex: 0 1 auto;
+  min-width: min-content;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-wrap: balance;
+  line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-more,
+  .sd-more svg,
+  .sd-more::before,
+  .sd-more::after,
+  .sd-copy { transition: none; }
+  .species-meta-item.is-biolum,
+  .is-biolum .sd-orb { animation: none; }
+  .is-biolum .sd-orb::before { animation: none; opacity: 0; }
+}
+
+
+/* ================================================================
+   Taxonomía a la derecha del título: Reino › Filo › Clase › Orden › Familia › Género
+   (js/app.js → renderTaxonomy; datos: species.js "taxonomy").
+   Fila flex SIN salto de línea: el nombre a la izquierda y la taxonomía a la derecha. Si no caben
+   las dos, ceden las dos a la vez (el nombre baja a 2 líneas y la taxonomía se reparte en 2 líneas,
+   alineada a la derecha), sin recortar nada. En pantallas estrechas la taxonomía pasa debajo.
+   La familia es un botón: abre las especies que la comparten.
+   ================================================================ */
+.species-detail-titlebar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 28px;
+  width: 100%;
+  min-width: 0;
+}
+
+.stage-body.species-detail-no-scroll .species-detail-titlebar {
+  flex: 0 0 auto;
+}
+
+/* El nombre puede bajar a una segunda línea; nunca se corta con «…» */
+.species-detail-titlebar .v-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.species-taxonomy {
+  display: flex;
+  flex: 0 .5 auto;          /* cede menos que el nombre */
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 1px 0;
+  min-width: min(200px, 100%);
+  margin: 0 0 0 auto;       /* pegada al borde derecho del contenedor general */
+  color: rgba(150, 185, 198, .78);
+  font-size: .68rem;
+  letter-spacing: .04em;
+  line-height: 1.55;
+  text-align: right;
+}
+
+.species-taxonomy[hidden] {
+  display: none;
+}
+
+/* Cada nivel es indivisible; el separador va detrás (así una línea nunca empieza por «›») */
+.sd-tax-item {
+  white-space: nowrap;
+}
+
+.sd-tax-item:not(:last-child)::after {
+  content: "›";
+  margin: 0 .5em;
+  color: rgba(102, 220, 255, .55);
+}
+
+/* El género va en cursiva (convención de nomenclatura) y algo más claro */
+.sd-tax-item.is-genus {
+  color: #c4e5f1;
+  font-style: italic;
+}
+
+.sd-tax-family {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: rgba(170, 225, 245, .95);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: url('../public/cursor/cursor_hover.cur'), pointer;
+  transition: color .2s, text-shadow .2s;
+}
+
+.sd-tax-family:hover,
+.sd-tax-family:focus-visible {
+  color: #e8f8ff;
+  text-shadow: 0 0 10px rgba(80, 200, 255, .55);
+  outline: none;
+}
+
+.sd-tax-family:focus-visible {
+  box-shadow: 0 0 0 2px rgba(120, 205, 245, .85);
+}
+
+.sd-tax-count {
+  min-width: 1.5em;
+  padding: 0 .4em;
+  border: 1px solid rgba(100, 190, 230, .4);
+  border-radius: 999px;
+  color: rgba(150, 215, 240, .92);
+  font-size: .86em;
+  line-height: 1.5;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tablets y móviles: no hay sitio para las dos columnas → la taxonomía baja bajo el título,
+   a la izquierda, en una sola fila que se parte por niveles si hace falta */
+@media (max-width: 900px) {
+  .species-detail-titlebar {
+    display: block;
+  }
+
+  .species-taxonomy {
+    justify-content: flex-start;
+    min-width: 0;
+    margin: -2px 0 12px;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-tax-family {
+    transition: none;
+  }
+}
+
+/* ---------- Botón «Taxonomía»: nombre y taxonomía comparten la misma celda ----------
+   Las dos están siempre maquetadas y solo cambia cuál se ve: la fila mide igual abierta o
+   cerrada y nada de lo que hay debajo se mueve. */
+.species-detail-titlebar {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 12px;
+}
+
+.species-detail-titlebar > .v-title {
+  grid-area: 1 / 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;   /* la barra de separación queda siempre abajo */
+}
+
+.species-detail-titlebar > .species-taxonomy:not([hidden]) {
+  grid-area: 1 / 1;
+  display: flex;
+  justify-content: flex-start;
+  align-content: flex-start;
+  min-width: 0;
+  margin: 4px 0 0;
+  padding-bottom: 12px;
+  font-size: .8rem;
+  text-align: left;
+  visibility: hidden;
+}
+
+.species-detail-titlebar.is-tax-open > .species-taxonomy {
+  visibility: visible;
+}
+
+/* El texto del nombre se vuelve transparente (la barra y los lectores de pantalla siguen) */
+.species-detail-titlebar.is-tax-open > .v-title {
+  color: transparent;
+  text-shadow: none;
+  user-select: none;
+}
+
+.sd-tax-toggle {
+  grid-area: 1 / 2;
+  align-self: start;
+  margin: 4px 0 0 auto;      /* misma posición abierto y cerrado */
+  padding: 8px 12px;
+  border: 1px solid rgba(104, 180, 211, .3);
+  border-radius: 11px;
+  background: rgba(2, 15, 24, .76);
+  color: rgba(160, 213, 233, .92);
+  font: 600 .66rem/1 var(--font-ui);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: url('../public/cursor/cursor_hover.cur'), pointer;
+  transition: color .2s, border-color .2s, background .2s, box-shadow .2s;
+}
+
+.sd-tax-toggle[hidden] {
+  display: none;
+}
+
+.sd-tax-toggle:hover,
+.sd-tax-toggle[aria-pressed="true"] {
+  color: #fff;
+  border-color: rgba(102, 220, 255, .7);
+  background: rgba(5, 35, 52, .92);
+  box-shadow: 0 0 12px rgba(0, 140, 220, .25);
+}
+
+.sd-tax-toggle:focus-visible {
+  outline: 2px solid rgba(120, 205, 245, .88);
+  outline-offset: 2px;
+}
+
+/* ---------- Ficha compacta: evita el scroll cuando faltan pocos píxeles (species-head-more.js) ---------- */
+.species-detail-copy[data-sd-compact] .species-detail-geo .species-meta-item strong { max-height: none; line-height: 1.38; }
+.stage-body.species-detail-no-scroll .species-detail-copy[data-sd-compact],
+.species-detail-copy[data-sd-compact] .sd-view { gap: 8px; }
+.species-detail-copy[data-sd-compact] .species-detail-meta { gap: 6px; }
+.stage-body.species-detail-no-scroll .species-detail-copy[data-sd-compact] .species-meta-item { padding: 6px 9px; }
+.species-detail-copy[data-sd-compact] .species-depth { padding: 7px 10px 21px; }
+.species-detail-copy[data-sd-compact] .species-depth-track { margin-top: 7px; }
+.species-detail-copy[data-sd-compact] .species-iucn { padding: 7px 10px 8px; gap: 6px; }
+.stage-body.species-detail-no-scroll .species-detail-copy[data-sd-compact~="2"],
+.species-detail-copy[data-sd-compact~="2"] .sd-view { gap: 5px; }
+.species-detail-copy[data-sd-compact~="2"] .species-detail-meta { gap: 5px; }
+.stage-body.species-detail-no-scroll .species-detail-copy[data-sd-compact~="2"] .species-meta-item { padding: 4px 8px; }
+.stage-body.species-detail-no-scroll .species-detail-copy[data-sd-compact~="2"] .species-meta-item span { margin-bottom: 2px; }
+.species-detail-copy[data-sd-compact~="2"] .species-detail-head { padding-bottom: 6px; }
+.species-detail-copy[data-sd-compact~="2"] .species-depth { padding-top: 5px; }

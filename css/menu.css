@@ -441,3 +441,8 @@ a,
   pointer-events: none;
   z-index: 0;
 }
+
+/* Icono de hamburguesa: solo se muestra en responsive (ver responsive.css) */
+.menu-open-btn .icon-burger {
+  display: none;
+}

@@ -1,0 +1,639 @@
+/* ================================================================
+   Presencia por zona FAO (js/fao-presence.js) — vista de datos extra de la ficha.
+   Mismo lenguaje que las casillas de datos: borde fino, fondo oscuro translúcido,
+   etiquetas pequeñas en mayúsculas y acentos azul neón. Los registros aislados en ámbar.
+   ================================================================ */
+.fp {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid rgba(132, 182, 204, .12);
+  border-radius: 10px;
+  background: rgba(3, 14, 22, .58);
+}
+
+/* En escritorio (ficha sin scroll) la sección ocupa el alto que queda y el mapa crece.
+   Orden vertical: cabecera · MAPA (flexible) · leyenda · desplegables (alto propio). */
+.stage-body.species-detail-no-scroll .sd-view-info>.fp {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.fp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.fp-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(124, 174, 194, .75);
+  font-size: .6rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.fp-title b {
+  font-weight: 500;
+}
+
+/* ---------- Interruptor «Mostrar los registros aislados» ---------- */
+.fp-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(170, 205, 218, .82);
+  font-size: .72rem;
+  line-height: 1.3;
+  cursor: url('../public/cursor/cursor_hover.cur'), pointer;
+  user-select: none;
+}
+
+.fp-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.fp-knob {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border: 1px solid rgba(120, 170, 190, .35);
+  border-radius: 999px;
+  background: rgba(2, 12, 20, .9);
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+
+.fp-knob::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(150, 185, 200, .7);
+  transition: transform .25s cubic-bezier(.3, .8, .2, 1), background-color .2s, box-shadow .2s;
+}
+
+.fp-switch input:checked+.fp-knob {
+  border-color: rgba(175, 195, 210, .75);
+  background: rgba(65, 78, 92, .75);
+  box-shadow: 0 0 10px rgba(140, 165, 185, .25);
+}
+
+.fp-switch input:checked+.fp-knob::after {
+  transform: translateX(12px);
+  background: #e2e8f0;
+  box-shadow: 0 0 6px rgba(255, 255, 255, .75);
+}
+
+.fp-switch input:focus-visible+.fp-knob {
+  outline: 2px solid rgba(120, 205, 245, .85);
+  outline-offset: 2px;
+}
+
+/* ---------- Mapa ---------- */
+.fp-map {
+  position: sticky;      /* el mapa se queda fijo arriba si la ficha hace scroll */
+  top: 0;
+  z-index: 3;
+  flex: 1 1 230px;
+  min-height: 200px;
+  overflow: hidden;
+  border: 1px solid rgba(132, 182, 204, .22);
+  border-radius: 9px;
+  background: #5BA8D6;
+  box-shadow: inset 0 0 16px rgba(10, 35, 55, .18);
+}
+
+/* Mientras carga: un barrido de luz */
+.fp-map::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .18) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: fpSweep 1.6s linear infinite;
+  pointer-events: none;
+}
+
+.fp-map.is-ready::before,
+.fp-map.is-error::before {
+  display: none;
+}
+
+.fp-map-msg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  padding: 16px;
+  background: rgba(2, 10, 16, .82);
+  color: rgba(200, 225, 238, .88);
+  font-size: .8rem;
+  text-align: center;
+}
+
+.fp-map.is-error .fp-map-msg {
+  display: grid;
+}
+
+@keyframes fpSweep {
+  from {
+    background-position: 120% 0;
+  }
+
+  to {
+    background-position: -120% 0;
+  }
+}
+
+/* Controles de MapLibre en el estilo limpio de Halios */
+.fp-map .maplibregl-ctrl-group {
+  border: 1px solid rgba(20, 50, 70, .14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 2px 8px rgba(10, 28, 40, .18);
+}
+
+.fp-map .maplibregl-ctrl-group button {
+  width: 28px;
+  height: 28px;
+}
+
+.fp-map .maplibregl-ctrl-group button+button {
+  border-top-color: rgba(20, 50, 70, .12);
+}
+
+.fp-map .fp-fs-btn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #143246;
+}
+
+.fp-map .fp-fs-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fp-map .fp-fs-btn svg:last-child {
+  display: none;
+}
+
+.fp-map.is-fs .fp-fs-btn svg:first-child {
+  display: none;
+}
+
+.fp-map.is-fs .fp-fs-btn svg:last-child {
+  display: block;
+}
+
+.fp-map:fullscreen,
+.fp-map:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.fp-fs-slot {
+  flex: 1 1 230px;
+  min-height: 220px;
+  border-radius: 9px;
+  background: rgba(2, 10, 16, .45);
+}
+
+.fp-fs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  padding: 16px;
+  background: rgba(1, 6, 12, .82);
+  backdrop-filter: blur(6px);
+}
+
+.fp-fs-overlay>.fp-map {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.fp-map .maplibregl-ctrl-attrib {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .58);
+  color: rgba(20, 50, 70, .82);
+  font-size: .58rem;
+}
+
+.fp-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  margin: 6px;
+  min-height: 20px;
+  padding: 0 20px 0 0;
+  background: transparent;
+}
+
+.fp-map .maplibregl-ctrl-attrib.maplibregl-compact-show {
+  padding: 2px 24px 2px 8px;
+  background: rgba(255, 255, 255, .74);
+}
+
+.fp-map .maplibregl-ctrl-attrib-button {
+  width: 20px;
+  height: 20px;
+  background-color: transparent !important;
+  background-size: 15px 15px;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: .42;
+  transition: opacity .2s ease;
+}
+
+.fp-map .maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button,
+.fp-map .maplibregl-ctrl-attrib-button:hover,
+.fp-map .maplibregl-ctrl-attrib-button:focus-visible {
+  opacity: .85;
+}
+
+.fp-map .maplibregl-ctrl-attrib a {
+  color: #0D5678;
+}
+
+.fp-map .maplibregl-cooperative-gesture-screen {
+  background: rgba(1, 8, 14, .72);
+  color: #d9f3fc;
+  font-family: var(--font-ui);
+  font-size: .85rem;
+}
+
+.fp-pop .maplibregl-popup-content {
+  display: grid;
+  gap: 2px;
+  padding: 7px 10px;
+  border: 1px solid rgba(100, 195, 240, .4);
+  border-radius: 8px;
+  background: rgba(2, 14, 22, .95);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .6), 0 0 10px rgba(0, 140, 220, .2);
+  color: #cfeaf4;
+  font-family: var(--font-ui);
+  font-size: .72rem;
+}
+
+.fp-pop .maplibregl-popup-content b {
+  color: #e8f8ff;
+  font-weight: 600;
+}
+
+.fp-pop .maplibregl-popup-tip {
+  display: none;
+}
+
+/* ---------- Leyenda (bajo el mapa) ---------- */
+.fp-foot {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-top: -4px;
+}
+
+.fp-foot[hidden] {
+  display: none;
+}
+
+.fp-body {
+  min-width: 0;
+}
+
+.fp-body:empty {
+  display: none;
+}
+
+.fp-empty {
+  margin: 0;
+  padding: 6px 0 2px;
+  color: rgba(150, 185, 198, .7);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.fp-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(150, 185, 198, .7);
+  font-size: .62rem;
+  letter-spacing: .06em;
+}
+
+.fp-legend-bar {
+  width: 64px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #e4f2fa, #3F9C7A, #0D5678, #0A1C28);
+  box-shadow: 0 0 6px rgba(63, 156, 122, .35);
+}
+
+/* ---------- Desplegables a la derecha de Temperatura ----------
+   Viven dentro de .sd-info-meta (rejilla de casillas): la casilla de temperatura ocupa la
+   primera columna y .fp-dock el resto de la misma fila. La lista flota bajo la fila, sobre el
+   mapa, así que el mapa no se desplaza ni se achica al abrirla. */
+.fp-anchor {
+  position: relative;
+  z-index: 6;
+}
+
+.fp-dock {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: inherit;
+  min-width: 0;
+}
+
+.fp-dock[hidden] {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .fp-dock {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+.fp-acc {
+  min-width: 0;
+}
+
+.fp-acc-sum {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  list-style: none;
+  border: 1px solid rgba(132, 182, 204, .12);
+  border-radius: 10px;
+  background: rgba(3, 14, 22, .58);
+  cursor: url('../public/cursor/cursor_hover.cur'), pointer;
+  user-select: none;
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+
+.fp-acc-sum::-webkit-details-marker {
+  display: none;
+}
+
+.fp-acc-sum:hover,
+.fp-acc[open] .fp-acc-sum {
+  border-color: rgba(102, 220, 255, .5);
+  background: rgba(4, 28, 44, .75);
+  box-shadow: 0 0 10px rgba(0, 140, 220, .18);
+}
+
+.fp-acc-sum:focus-visible {
+  outline: 2px solid rgba(120, 205, 245, .85);
+  outline-offset: 2px;
+}
+
+/* Misma etiqueta y mismo valor que el resto de casillas */
+.fp-acc-name {
+  margin-bottom: 4px;
+  color: rgba(124, 174, 194, .65);
+  font-size: .6rem;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.fp-acc-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #c4e5f1;
+  font-size: .78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.fp-acc-chev {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px 3px 0;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .25s;
+}
+
+.fp-acc[open] .fp-acc-chev {
+  transform: rotate(-135deg);
+  margin: 3px 3px 0 0;
+}
+
+/* La lista flota sobre el mapa, ocupando el ancho de la fila, con scroll propio */
+.fp-acc-body {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 7;
+  display: grid;
+  gap: 6px;
+  max-height: clamp(120px, 34vh, 260px);
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(102, 220, 255, .4);
+  border-radius: 10px;
+  background: rgba(2, 12, 19, .97);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .7), 0 0 14px rgba(0, 140, 220, .18);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 165, 185, .4) transparent;
+}
+
+.fp-acc-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.fp-acc-body::-webkit-scrollbar-thumb {
+  background: rgba(120, 165, 185, .35);
+  border-radius: 5px;
+}
+
+.fp-acc.is-iso .fp-acc-sum:hover,
+.fp-acc.is-iso[open] .fp-acc-sum {
+  border-color: rgba(203, 213, 225, .55);
+  background: rgba(30, 41, 52, .62);
+  box-shadow: 0 0 10px rgba(148, 163, 184, .18);
+}
+
+.fp-acc.is-iso .fp-acc-count {
+  color: #cbd5e1;
+}
+
+.fp-acc.is-iso .fp-acc-body {
+  border-color: rgba(203, 213, 225, .45);
+}
+
+/* ---------- Listas de zonas ---------- */
+.fp-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px 9px;
+  overflow: hidden;
+  border: 1px solid rgba(132, 182, 204, .1);
+  border-radius: 8px;
+  background: rgba(2, 12, 19, .6);
+  color: #c4e5f1;
+  font: inherit;
+  text-align: left;
+  cursor: url('../public/cursor/cursor_hover.cur'), pointer;
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+
+/* Barra de proporción de registros */
+.fp-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--p, 0) * 100%);
+  min-width: 3px;
+  height: 2px;
+  background: linear-gradient(90deg, #139fd0, #a6f4ff);
+  box-shadow: 0 0 6px rgba(40, 190, 250, .7);
+}
+
+.fp-row:hover,
+.fp-row:focus-visible,
+.fp-row.is-selected {
+  border-color: rgba(102, 220, 255, .5);
+  background: rgba(4, 28, 44, .75);
+  box-shadow: 0 0 10px rgba(0, 140, 220, .18);
+  outline: none;
+}
+
+.fp-row-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: .8rem;
+  font-weight: 500;
+}
+
+.fp-row-code {
+  padding: 1px 6px;
+  border: 1px solid rgba(100, 190, 230, .3);
+  border-radius: 999px;
+  color: rgba(150, 215, 240, .85);
+  font-size: .6rem;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.fp-row-n {
+  color: rgba(170, 205, 218, .85);
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Registros aislados ---------- */
+.fp-iso-note {
+  margin: 0 0 2px;
+  color: rgba(180, 195, 210, .7);
+  font-size: .72rem;
+  line-height: 1.45;
+}
+
+.fp-list.is-iso .fp-row {
+  border-color: rgba(154, 168, 182, .18);
+}
+
+.fp-list.is-iso .fp-row::after {
+  background: linear-gradient(90deg, #5d6a78, #cbd5e1);
+  box-shadow: 0 0 6px rgba(154, 168, 182, .45);
+}
+
+.fp-list.is-iso .fp-row-code {
+  border-color: rgba(154, 168, 182, .32);
+  color: rgba(203, 213, 225, .85);
+}
+
+.fp-list.is-iso .fp-row:hover,
+.fp-list.is-iso .fp-row:focus-visible,
+.fp-list.is-iso .fp-row.is-selected {
+  border-color: rgba(203, 213, 225, .55);
+  background: rgba(30, 41, 52, .62);
+  box-shadow: 0 0 10px rgba(148, 163, 184, .18);
+}
+
+@media (max-width: 768px) {
+  .fp-map {
+    flex-basis: auto;
+    height: clamp(170px, 32vh, 240px);
+  }
+
+  .fp-acc-body {
+    max-height: 32vh;
+  }
+
+  .fp-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .fp-row-n {
+    grid-column: 1 / -1;
+    margin-top: -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-map::before {
+    animation: none;
+  }
+
+  .fp-knob,
+  .fp-knob::after,
+  .fp-row {
+    transition: none;
+  }
+}

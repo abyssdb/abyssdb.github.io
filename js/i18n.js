@@ -95,6 +95,15 @@
     return true;
   }
 
+  /* Lector de textos para los demás scripts (fao-presence.js…): devuelve la clave en el idioma
+     actual, o en el idioma por defecto si falta. Lee siempre el diccionario vigente. */
+  window.abyssT = function (key) {
+    var langs = dictionaries.languages;
+    var s = (langs[currentLanguage] || {})[key];
+    if (s == null) s = (langs[dictionaries.defaultLanguage] || {})[key];
+    return s == null ? '' : String(s);
+  };
+
   window.abyssScramble = scrambleText;
   window.abyssScrambleCancel = function (element) { active.delete(element); };
 
@@ -241,7 +250,7 @@
           hit = normalizeSearchText(item.latin).indexOf(q) !== -1;
         } else {
           hit = normalizeSearchText(item.nombre).indexOf(q) !== -1 ||
-                normalizeSearchText(item.name).indexOf(q) !== -1;
+            normalizeSearchText(item.name).indexOf(q) !== -1;
         }
         if (hit) shown.push({ item: item, label: '' });
       });
@@ -301,9 +310,9 @@
       if (!div) return;
       var entry = shown[Number(div.dataset.index)];
       if (!entry) return;
-      futureSearch.value = entry.label;
+      futureSearch.value = '';
       futureSearch.blur();
-      hideSuggestions();
+      filterAndShowSuggestions('');
       window.dispatchEvent(new CustomEvent('abyss:open-species', { detail: { item: entry.item } }));
     });
 
