@@ -70,7 +70,7 @@
     └── logo/
         ├── aboutme/            # Imagen de la sección "Acerca de"
         ├── grafish/            # Imágenes del homenaje a Grafish
-        └── logos/              # Logotipos del proyecto (logo.png, logo1.png)
+        └── logos/              # Logotipos del proyecto (logo.png, logo_square.png)
 ```
 
 ---
@@ -165,7 +165,7 @@ Desarrollado por **IMC89**.
     └── logo/
         ├── aboutme/            # "About" section image
         ├── grafish/            # Grafish tribute images
-        └── logos/              # Project logos (logo.png, logo1.png)
+        └── logos/              # Project logos (logo.png, logo_square.png)
 ```
 
 ---

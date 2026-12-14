@@ -2033,3 +2033,21 @@ window.ABYSS_DATA.species = [
     "id": "75"
   }
 ];
+/*
+ * Rangos de temperatura (°C) por categoría. Solo números: el texto («a», «°C», etc.)
+ * se compone en translations.json (clave tempRange). La clave es el valor del campo
+ * "temperature" de cada especie, en minúsculas.
+ */
+window.ABYSS_DATA.temperatureRanges = {
+  /* c = [color inicial, color final] del tramo; cada categoría tiene su propio color */
+  "ártico":          { min: -2, max: 5,  c: ["#e6f8ff", "#8fdcff"] },   /* hielo */
+  "polar":           { min: -2, max: 5,  c: ["#7a6bff", "#c08cff"] },   /* violeta */
+  "aguas profundas": { min: -1, max: 4,  c: ["#1747d6", "#2f9bff"] },   /* azul profundo */
+  "boreal":          { min: 0,  max: 10, c: ["#14a88f", "#5be3a8"] },   /* verde azulado */
+  "templado":        { min: 8,  max: 20, c: ["#8fdc3a", "#e4ea3c"] },   /* verde lima */
+  "subtropical":     { min: 18, max: 25, c: ["#ffb02e", "#ff8a2e"] },   /* naranja */
+  "tropical":        { min: 20, max: 30, c: ["#ff3d5a", "#ff3da0"] }    /* rojo-magenta */
+};
+
+/* Escala (°C) del termómetro de la ficha: de extremo a extremo del tubo. */
+window.ABYSS_DATA.temperatureScale = { min: -2, max: 30 };

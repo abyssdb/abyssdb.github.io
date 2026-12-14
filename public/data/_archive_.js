@@ -78,7 +78,7 @@ window.ARCHIVE_DATA = {
     {
       id: 'sobre-abyssdb',
       date: '1/11/2026',
-      cover: 'public/logo/logos/logo1.png',
+      cover: 'public/logo/logos/logo_square.png',
       tags: ['web'],
 
       es: {
@@ -236,7 +236,7 @@ window.ARCHIVE_DATA = {
 
     /* ═══════════════════════════════════════════════════════════════════════
        EJEMPLOS DE PRUEBA (tema «Ejemplos»). Muestran todas las opciones usando
-       solo public/logo/logos/logo1.png y public/download.mp4.
+       solo public/logo/logos/logo_square.png y public/download.mp4.
        Cuando ya no los necesites, borra desde aquí hasta «FIN DE EJEMPLOS».
        ═══════════════════════════════════════════════════════════════════════ */
 
@@ -244,8 +244,8 @@ window.ARCHIVE_DATA = {
     {
       id: 'ejemplo-cabecera-imagen',
       date: '01/12/2026',
-      cover: 'public/logo/logos/logo1.png',
-      header: 'public/logo/logos/logo1.png',               // ← imagen: basta con la ruta
+      cover: 'public/logo/logos/logo_square.png',
+      header: 'public/logo/logos/logo_square.png',               // ← imagen: basta con la ruta
       tags: ['ejemplos'],
 
       es: {
@@ -255,15 +255,15 @@ window.ARCHIVE_DATA = {
         body: [
           'Esta entrada abre con una imagen de cabecera indicada con su ruta. El texto de debajo de la cabecera sale de headerCaption.',
           { heading: 'Imagen con pie y texto alternativo' },
-          { img: 'public/logo/logos/logo1.png', caption: 'Imagen con pie (caption) y descripción accesible (alt).', alt: 'Logotipo de ABYSSDB' },
+          { img: 'public/logo/logos/logo_square.png', caption: 'Imagen con pie (caption) y descripción accesible (alt).', alt: 'Logotipo de ABYSSDB' },
           { heading: 'Imagen sin pie' },
-          { img: 'public/logo/logos/logo1.png', alt: 'Logotipo de ABYSSDB' },
+          { img: 'public/logo/logos/logo_square.png', alt: 'Logotipo de ABYSSDB' },
           'Si falta caption no aparece pie; alt sigue sirviendo a los lectores de pantalla.',
           { heading: 'Imagen a la izquierda' },
-          { img: 'public/logo/logos/logo1.png', caption: "position: 'left'", alt: 'Logotipo de ABYSSDB', position: 'left' },
+          { img: 'public/logo/logos/logo_square.png', caption: "position: 'left'", alt: 'Logotipo de ABYSSDB', position: 'left' },
           'Con position: left la imagen se coloca a la izquierda y este texto la rodea por la derecha. Es útil para ilustraciones pequeñas junto a un párrafo largo. En móvil la imagen pasa a ocupar todo el ancho para que el texto no quede apretado.',
           { heading: 'Imagen a la derecha y más estrecha' },
-          { img: 'public/logo/logos/logo1.png', caption: "position: 'right', width: '30%'", alt: 'Logotipo de ABYSSDB', position: 'right', width: '30%' },
+          { img: 'public/logo/logos/logo_square.png', caption: "position: 'right', width: '30%'", alt: 'Logotipo de ABYSSDB', position: 'right', width: '30%' },
           'Con position: right la imagen va a la derecha y el texto fluye por la izquierda. Con width se ajusta el ancho: aquí, el 30 % de la columna. Un subtítulo o una imagen sin posición cortan el flujo y empiezan debajo.'
         ]
       },
@@ -275,15 +275,15 @@ window.ARCHIVE_DATA = {
         body: [
           'This entry opens with an image header given by its path. The text under the header comes from headerCaption.',
           { heading: 'Image with caption and alt text' },
-          { img: 'public/logo/logos/logo1.png', caption: 'Image with a caption and an accessible description (alt).', alt: 'ABYSSDB logo' },
+          { img: 'public/logo/logos/logo_square.png', caption: 'Image with a caption and an accessible description (alt).', alt: 'ABYSSDB logo' },
           { heading: 'Image without caption' },
-          { img: 'public/logo/logos/logo1.png', alt: 'ABYSSDB logo' },
+          { img: 'public/logo/logos/logo_square.png', alt: 'ABYSSDB logo' },
           'Without a caption no text is shown; alt is still read by screen readers.',
           { heading: 'Image on the left' },
-          { img: 'public/logo/logos/logo1.png', caption: "position: 'left'", alt: 'ABYSSDB logo', position: 'left' },
+          { img: 'public/logo/logos/logo_square.png', caption: "position: 'left'", alt: 'ABYSSDB logo', position: 'left' },
           'With position: left the image sits on the left and this text wraps around it on the right. It works well for small illustrations next to a long paragraph. On mobile the image takes the full width so the text is not squeezed.',
           { heading: 'Narrower image on the right' },
-          { img: 'public/logo/logos/logo1.png', caption: "position: 'right', width: '30%'", alt: 'ABYSSDB logo', position: 'right', width: '30%' },
+          { img: 'public/logo/logos/logo_square.png', caption: "position: 'right', width: '30%'", alt: 'ABYSSDB logo', position: 'right', width: '30%' },
           'With position: right the image goes on the right and the text flows on the left. width sets the size: here, 30% of the column. A subheading or an image without a position breaks the flow and starts below.'
         ]
       }
@@ -293,7 +293,7 @@ window.ARCHIVE_DATA = {
     {
       id: 'ejemplo-cabecera-video',
       date: '02/12/2026',
-      cover: 'public/logo/logos/logo1.png',
+      cover: 'public/logo/logos/logo_square.png',
       header: { video: 'public/download.mp4', position: 'right' },   // ← vídeo centrado (70 %)
       tags: ['ejemplos'],
 
@@ -306,7 +306,7 @@ window.ARCHIVE_DATA = {
           { heading: 'Vídeo con pie' },
           { video: 'public/download.mp4', caption: 'Vídeo normal: el visitante lo reproduce con los controles.', position: 'center' },
           { heading: 'Vídeo con imagen previa' },
-          { video: 'public/download.mp4', poster: 'public/logo/logos/logo1.png', caption: 'Antes de reproducirse muestra la imagen de poster.' },
+          { video: 'public/download.mp4', poster: 'public/logo/logos/logo_square.png', caption: 'Antes de reproducirse muestra la imagen de poster.' },
           'Los vídeos se detienen al volver a la lista o al cambiar de sección.',
           { heading: 'Vídeo a la derecha' },
           { video: 'public/download.mp4', caption: "position: 'right'", position: 'right' },
@@ -323,7 +323,7 @@ window.ARCHIVE_DATA = {
           { heading: 'Video with caption' },
           { video: 'public/download.mp4', caption: 'Standard video: the visitor plays it with the controls.', position: 'center' },
           { heading: 'Video with preview image' },
-          { video: 'public/download.mp4', poster: 'public/logo/logos/logo1.png', caption: 'Before playing it shows the poster image.' },
+          { video: 'public/download.mp4', poster: 'public/logo/logos/logo_square.png', caption: 'Before playing it shows the poster image.' },
           'Videos stop when you go back to the list or switch section.',
           { heading: 'Video on the right' },
           { video: 'public/download.mp4', caption: "position: 'right'", position: 'right' },
@@ -336,10 +336,10 @@ window.ARCHIVE_DATA = {
     {
       id: 'ejemplo-cabecera-video-autoplay',
       date: '03/12/2026',
-      cover: 'public/logo/logos/logo1.png',
+      cover: 'public/logo/logos/logo_square.png',
       header: {                                            // ← forma larga con opciones
         video: 'public/download.mp4',
-        poster: 'public/logo/logos/logo1.png',
+        poster: 'public/logo/logos/logo_square.png',
         autoplay: true                                     // sin sonido, en bucle, arranca solo
       },
       tags: ['ejemplos'],
@@ -377,11 +377,11 @@ window.ARCHIVE_DATA = {
     {
       id: 'ejemplo-cabecera-por-idioma',
       date: '04/12/2026',
-      cover: 'public/logo/logos/logo1.png',
+      cover: 'public/logo/logos/logo_square.png',
       tags: ['ejemplos'],                                  // sin "header" aquí: va dentro de es / en
 
       es: {
-        header: { img: 'public/logo/logos/logo1.png', alt: 'Logotipo de ABYSSDB', position: 'left', width: '40%' },   // ← en español, imagen a la izquierda
+        header: { img: 'public/logo/logos/logo_square.png', alt: 'Logotipo de ABYSSDB', position: 'left', width: '40%' },   // ← en español, imagen a la izquierda
         title: 'Ejemplo 4: una cabecera por idioma',
         excerpt: 'En español la cabecera es una imagen; en inglés, un vídeo.',
         headerCaption: 'En español la cabecera es una imagen.',
@@ -392,7 +392,7 @@ window.ARCHIVE_DATA = {
       },
 
       en: {
-        header: { video: 'public/download.mp4', poster: 'public/logo/logos/logo1.png', position: 'right' },  // ← in English, video on the right
+        header: { video: 'public/download.mp4', poster: 'public/logo/logos/logo_square.png', position: 'right' },  // ← in English, video on the right
         title: 'Example 4: one header per language',
         excerpt: 'In Spanish the header is an image; in English, a video.',
         headerCaption: 'In English the header is a video.',

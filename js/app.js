@@ -609,6 +609,52 @@
     item.appendChild(labelNode); item.appendChild(valueNode); container.appendChild(item);
   }
 
+  /* ---------- Termómetro de temperatura (rango de la categoría sobre una escala fija) ---------- */
+
+  function createThermometer(range) {
+    var scale = (window.ABYSS_DATA && window.ABYSS_DATA.temperatureScale) || { min: -2, max: 30 };
+    var span = scale.max - scale.min;
+    var pct = function (v) { return Math.max(0, Math.min(100, (v - scale.min) / span * 100)); };
+    // La columna parte siempre del bulbo (0 %) y sube recta hasta la temperatura máxima de la categoría
+    var width = Math.max(2, pct(range.max));
+    var label = tx('uiTempRange', { min: range.min, max: range.max });
+
+    var wrap = document.createElement('div'); wrap.className = 'sd-thermo';
+    var colors = range.c || ['#3aa8ff', '#66e0ff'];
+    wrap.style.setProperty('--t1', colors[0]); wrap.style.setProperty('--t2', colors[1]);
+    wrap.setAttribute('role', 'img'); wrap.setAttribute('aria-label', label);
+
+    var gauge = document.createElement('div'); gauge.className = 'sd-thermo-gauge';
+    var bulb = document.createElement('i'); bulb.className = 'sd-thermo-bulb'; bulb.setAttribute('aria-hidden', 'true');
+    var tube = document.createElement('i'); tube.className = 'sd-thermo-tube'; tube.setAttribute('aria-hidden', 'true');
+
+    // Marcas cada 10 °C (solo trazos, sin texto)
+    for (var t = Math.ceil(scale.min / 10) * 10; t <= scale.max; t += 10) {
+      var tick = document.createElement('b'); tick.className = 'sd-thermo-tick';
+      tick.style.left = pct(t) + '%';
+      tube.appendChild(tick);
+    }
+    // Columna recta desde el bulbo hasta el nivel máximo, atravesando todo el espectro
+    // (azul → cian → verde → amarillo → naranja → rojo). El degradado se ancla a la escala
+    // completa (background-size), así cada color corresponde siempre a la misma temperatura.
+    var fill = document.createElement('u'); fill.className = 'sd-thermo-fill';
+    fill.style.left = '0';
+    fill.style.width = width + '%';
+    fill.style.borderRadius = '0';
+    fill.style.background = 'linear-gradient(90deg, #2f6bff 0%, #2fc7ff 25%, #3ddc97 45%, #e4ea3c 62%, #ff8a2e 80%, #ff3d5a 100%)';
+    fill.style.backgroundSize = (10000 / width) + '% 100%';
+    fill.style.backgroundPosition = 'left center';
+    fill.style.backgroundRepeat = 'no-repeat';
+    fill.style.boxShadow = 'none';
+    tube.appendChild(fill);
+
+    gauge.appendChild(bulb); gauge.appendChild(tube);
+    var text = document.createElement('div'); text.className = 'sd-thermo-text';
+    text.textContent = label;
+    wrap.appendChild(gauge); wrap.appendChild(text);
+    return wrap;
+  }
+
   /* ---------- Profundidad: medidor 0 – 11.000 m ---------- */
 
   function parseDepthRange(raw) {
@@ -2095,11 +2141,24 @@
       ? (item.temperature_en || item.temperature)
       : (item.temperature || item.temperature_en);
 
-    temperatureText = temperatureText
+    // Categoría de temperatura: el nombre sale de translations.json (uiTemp…); si no hay clave se usa el texto de species.js.
+    var TEMP_KEYS = {
+      'ártico': 'uiTempArctic', 'polar': 'uiTempPolar', 'aguas profundas': 'uiTempDeepSea', 'boreal': 'uiTempBoreal',
+      'templado': 'uiTempTemperate', 'subtropical': 'uiTempSubtropical', 'tropical': 'uiTempTropical'
+    };
+    var tempCategory = TEMP_KEYS[String(item.temperature || '').trim().toLowerCase()];
+    temperatureText = (tempCategory && tx(tempCategory)) || (temperatureText
       ? temperatureText.charAt(0).toUpperCase() + temperatureText.slice(1)
-      : temperatureText;
+      : temperatureText);
 
     addMeta(infoMeta, tx('uiTemperature'), temperatureText, 'temperature', false, noData);
+    // Grados de la categoría: termómetro bajo el nombre (species.js: ABYSS_DATA.temperatureRanges
+    // y temperatureScale; el texto sale de uiTempRange en translations.json).
+    var tempKey = String(item.temperature || '').trim().toLowerCase();
+    var tempRanges = (window.ABYSS_DATA && window.ABYSS_DATA.temperatureRanges) || {};
+    var tempRange = tempRanges[tempKey];
+    var tempValueNode = infoMeta.lastChild && infoMeta.lastChild.querySelector('strong');
+    if (tempRange && tempValueNode) tempValueNode.appendChild(createThermometer(tempRange));
     viewInfo.appendChild(infoMeta);
 
     // Orden de la ficha tras los datos clave: profundidad, distribución y conservación UICN.

@@ -343,10 +343,6 @@
     max-width: 150px !important;
     margin: 8px auto 22px !important;
     flex-shrink: 0 !important;
-    border-radius: 20px !important;
-    border: 1.5px solid rgba(80, 195, 255, 0.5) !important;
-    box-shadow: 0 0 24px rgba(0, 140, 240, 0.35), inset 0 0 12px rgba(0, 180, 255, 0.2) !important;
-    background: linear-gradient(180deg, rgba(3, 17, 29, 0.9), rgba(1, 6, 12, 0.96)) !important;
   }
 
   .menu-wrap.has-zones-open .menu-logo,
@@ -2036,7 +2032,7 @@ html {
 /* ---------- H. Taxonomía junto al título: la disposición (a la derecha / debajo) está en species-detail.css ---------- */
 @media (max-width: 768px) {
   .species-taxonomy {
-    font-size: .66rem;
+    font-size: .8rem;
   }
 
   .sd-tax-family {
@@ -2089,7 +2085,7 @@ html {
   .species-detail-titlebar > .species-taxonomy:not([hidden]) {
     grid-column: 1 / -1;
     margin: 0 0 14px;
-    font-size: .72rem;
+    font-size: .88rem;
     line-height: 1.6;
   }
 
@@ -2356,4 +2352,268 @@ html {
 /* Más aire sobre los antetítulos (.v-kicker) en horizontal */
 @media (orientation: landscape) and (max-height: 500px) {
   .stage-body .view .v-kicker { margin-top: 8px; }
+}
+
+/* ---------- L. Menú en vertical: las opciones llenan el alto ---------- */
+@media (orientation: portrait) and (max-width: 900px) {
+  .menu-wrap:not(.hidden) {
+    position: fixed;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    transform: none !important;
+    display: flex !important;
+    padding: calc(64px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    background: rgb(1, 6, 12) !important;
+    z-index: 130;
+  }
+
+  .menu-wrap .menu-logo,
+  .menu-wrap .menu-backlight,
+  .menu-wrap .spotlight-cv,
+  .menu-wrap > .menu::before,
+  .menu-wrap > .menu::after { display: none !important; }
+
+  .menu-wrap > nav.menu {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px !important;   /* única separación: igual entre todos los botones */
+    width: 100% !important;
+    max-width: 520px !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow-y: auto !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .menu-wrap nav.menu > .menu-top,
+  .menu-wrap nav.menu > .group { display: contents !important; }
+
+  .menu-wrap nav.menu > button,
+  .menu-wrap nav.menu .parent {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    justify-content: flex-start !important;
+    align-items: center;
+    gap: 16px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+    padding: 0 22px !important;
+    font-size: 1.05rem;
+    border: 1px solid rgba(120, 190, 225, .2) !important;
+    border-radius: 18px !important;
+    background: linear-gradient(180deg, rgba(12, 34, 50, .7), rgba(3, 12, 21, .9)) !important;
+  }
+
+  .menu-wrap nav.menu > button svg,
+  .menu-wrap nav.menu .parent svg { width: 23px; height: 23px; }
+  .menu-wrap nav.menu .parent .chev { margin: 0 4px 0 auto; }
+
+  .menu-wrap nav.menu > button[aria-current="true"],
+  .menu-wrap nav.menu .group.has-active .parent,
+  .menu-wrap nav.menu .group.open .parent {
+    border-color: rgba(102, 220, 255, .8) !important;
+    background: linear-gradient(180deg, rgba(0, 105, 180, .45), rgba(0, 40, 80, .55)) !important;
+    box-shadow: 0 0 16px rgba(0, 140, 230, .3) !important;
+  }
+
+  .menu-wrap nav.menu .sub { flex: none; margin: 0 !important; padding: 0 !important; }
+  .menu-wrap nav.menu .group:not(.open) .sub { display: none !important; }
+
+  .menu-wrap nav.menu .sub-inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .menu-wrap nav.menu .sub button {
+    width: 100%;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 6px 12px !important;
+    font-size: .8rem;
+    border: 1px solid rgba(120, 190, 225, .18);
+    border-radius: 14px;
+  }
+
+  .menu-wrap nav.menu .sub button[aria-current="true"] { border-color: rgba(102, 220, 255, .8); }
+
+  .menu-wrap #hideMenuBtn {
+    position: fixed !important;
+    top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+    right: 16px !important;
+    display: flex !important;
+    justify-content: center;
+    width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    opacity: 1;
+  }
+}
+
+/* ---------- M. Logotipo del menú, proporcionado al resto ---------- */
+@media (orientation: portrait) and (max-width: 900px), (orientation: landscape) and (max-height: 500px) {
+  .menu-wrap:not(.hidden) > .menu-logo {
+    display: block !important;
+    order: -1;
+    position: static !important;
+    flex: none;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 6px !important;
+    transform: none !important;
+    object-fit: contain;
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* Vertical: logo grande arriba (bajo el botón de cerrar) y las opciones llenan el resto */
+@media (orientation: portrait) and (max-width: 900px) {
+  .menu-wrap:not(.hidden) {
+    flex-direction: column !important;
+    align-items: center;
+    gap: 18px;
+    padding-top: calc(62px + env(safe-area-inset-top, 0px)) !important;
+  }
+
+  .menu-wrap:not(.hidden) > .menu-logo {
+    width: min(78%, 360px) !important;
+    max-width: 100% !important;
+    max-height: 24dvh;
+  }
+
+  .menu-wrap:not(.hidden) > nav.menu {
+    flex: 1 1 0 !important;
+    align-self: center;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+}
+
+/* Horizontal: logo a la izquierda y opciones a la derecha */
+@media (orientation: landscape) and (max-height: 500px) {
+  .menu-wrap:not(.hidden) {
+    flex-direction: row !important;
+    align-items: center;
+    gap: 22px;
+    padding: 12px calc(68px + env(safe-area-inset-right, 0px)) 12px calc(18px + env(safe-area-inset-left, 0px)) !important;
+  }
+
+  .menu-wrap:not(.hidden) > .menu-logo {
+    width: 34% !important;
+    max-width: 320px !important;
+    max-height: 70dvh;
+  }
+
+  .menu-wrap:not(.hidden) > nav.menu {
+    flex: 1 1 0 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    max-width: 520px !important;
+    margin: auto 0 !important;
+  }
+
+  .menu-wrap nav.menu > button,
+  .menu-wrap nav.menu .parent {
+    flex-direction: row;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    min-height: 68px !important;
+    padding: 8px 18px !important;
+  }
+
+  .menu-wrap nav.menu .parent .chev { position: static; margin-left: auto; }
+  .menu-wrap nav.menu .sub-inner { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .menu-wrap nav.menu .sub button { min-height: 44px !important; }
+}
+
+/* Con «Zonas» abierto en vertical, filas algo más bajas para que quepa hasta «Apoyar» */
+@media (orientation: portrait) and (max-width: 900px) {
+  .menu-wrap nav.menu .sub-inner { gap: 8px; }
+  .menu-wrap nav.menu .sub button { min-height: 38px !important; }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .menu-wrap nav.menu:has(.group.open) > button,
+  .menu-wrap nav.menu:has(.group.open) .parent { min-height: 40px !important; }
+}
+
+/* Logotipo del menú móvil: mismo marco y brillo que en escritorio, ajustado al tamaño real de la imagen */
+@media (orientation: portrait) and (max-width: 900px), (orientation: landscape) and (max-height: 500px) {
+  .menu-wrap:not(.hidden) > .menu-logo {
+    box-sizing: border-box;
+    width: auto !important;
+    height: auto !important;
+    padding: 4px !important;
+    border: 1px solid rgb(51, 114, 153) !important;
+    border-radius: 22px !important;
+    background: linear-gradient(180deg, rgba(3, 17, 29, .88), rgba(1, 6, 12, .94)) !important;
+    animation: menuLogoBlueGlow 12s ease-in-out infinite alternate;
+    filter: none;
+  }
+}
+
+/* Transición común: al abrir/cerrar «Zonas» el logo cambia de tamaño con animación.
+   Ancho siempre en longitud (no "auto") para que pueda animarse; el alto sigue al ancho
+   (height:auto), así el borde se mantiene ajustado a la imagen durante toda la animación.
+   --logo-ratio = ancho / alto de logo.png (ajústalo a la proporción real, p. ej. 1.6). */
+.menu-wrap { --logo-ratio: 1; }
+
+@media (orientation: portrait) and (max-width: 900px), (orientation: landscape) and (max-height: 500px) {
+  .menu-wrap:not(.hidden) > .menu-logo {
+    transition:
+      width .45s cubic-bezier(.3, .8, .2, 1),
+      max-width .45s cubic-bezier(.3, .8, .2, 1),
+      padding .45s cubic-bezier(.3, .8, .2, 1),
+      border-radius .45s cubic-bezier(.3, .8, .2, 1),
+      margin .45s cubic-bezier(.3, .8, .2, 1) !important;
+  }
+}
+
+/* Vertical */
+@media (orientation: portrait) and (max-width: 900px) {
+  .menu-wrap:not(.hidden) > .menu-logo {
+    width: min(78%, 360px, calc(24dvh * var(--logo-ratio))) !important;
+    max-width: 100% !important;
+    max-height: none !important;
+  }
+
+  .menu-wrap.has-zones-open:not(.hidden) > .menu-logo,
+  .menu-wrap:not(.hidden):has(.group.open) > .menu-logo {
+    width: min(45%, 200px, calc(11dvh * var(--logo-ratio))) !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    border-radius: 18px !important;
+  }
+}
+
+/* Horizontal */
+@media (orientation: landscape) and (max-height: 500px) {
+  .menu-wrap:not(.hidden) > .menu-logo {
+    width: min(34%, 320px, calc(70dvh * var(--logo-ratio))) !important;
+    max-width: 100% !important;
+    max-height: none !important;
+  }
+
+  .menu-wrap.has-zones-open:not(.hidden) > .menu-logo,
+  .menu-wrap:not(.hidden):has(.group.open) > .menu-logo {
+    width: min(22%, 200px, calc(40dvh * var(--logo-ratio))) !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    border-radius: 18px !important;
+  }
 }
