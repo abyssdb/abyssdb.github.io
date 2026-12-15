@@ -20,12 +20,12 @@
   <meta name="color-scheme" content="dark">
 
   <!-- Favicons -->
-  <link rel="icon" href="public/logo/favicon/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="public/logo/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="public/logo/favicon/favicon-16x16.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="public/logo/favicon/android-chrome-192x192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="public/logo/favicon/apple-touch-icon.png">
-  <link rel="manifest" href="public/logo/favicon/site.webmanifest">
+  <link rel="icon" href="/public/logo/favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/public/logo/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/public/logo/favicon/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/public/logo/favicon/android-chrome-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/public/logo/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/public/logo/favicon/site.webmanifest">
 
   <!-- Open Graph / Twitter (al compartir el enlace) -->
   <meta property="og:type" content="website">
@@ -168,7 +168,9 @@
           <circle cx="12" cy="12" r="9" />
           <circle cx="12" cy="12" r="2.5" />
         </svg><span data-i18n="about">Acerca de</span></button>
-      <button type="button" data-view="support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.8-8-10.6A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z"/></svg><span data-i18n="support">Apoyar</span></button>
+      <button type="button" data-view="support"><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20s-8-4.8-8-10.6A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z" />
+        </svg><span data-i18n="support">Apoyar</span></button>
     </nav>
   </div>
   <main class="stage" id="stage" aria-label="Ventana principal" data-i18n-aria-label="stageLabel">
@@ -2825,15 +2827,24 @@
         </aside>
       </section>
       <section class="view" data-view="support">
-        <p class="v-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.8-8-10.6A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z"/></svg><span data-i18n="support">Apoyar</span></p>
+        <p class="v-kicker"><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 20s-8-4.8-8-10.6A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z" />
+          </svg><span data-i18n="support">Apoyar</span></p>
         <h1 class="v-title" data-i18n="supportTitle">Apoya el proyecto</h1>
-        <p class="v-lead" data-i18n="supportLead">Si esta guía te resulta útil, puedes hacer una aportación voluntaria a su creador.</p>
+        <p class="v-lead" data-i18n="supportLead">Si esta guía te resulta útil, puedes hacer una aportación voluntaria a
+          su creador.</p>
         <div class="support-box">
           <h3 data-i18n="supportSecureTitle">Pago seguro</h3>
-          <p data-i18n="supportSecureText">El pago se completa fuera de esta web, en Ko-fi, mediante PayPal o Stripe. Aquí no se piden ni se guardan datos bancarios.</p>
-          <a class="support-btn" id="supportLink" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.8-8-10.6A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z"/></svg><span data-i18n="supportButton">Aportar en Ko-fi</span></a>
-          <p class="support-note" id="supportNote" data-i18n="supportNote" hidden>Se abre en una pestaña nueva. Comprueba que la dirección empiece por ko-fi.com.</p>
-          <p class="support-soon" id="supportSoon" data-i18n="supportSoon">Las aportaciones estarán disponibles muy pronto.</p>
+          <p data-i18n="supportSecureText">El pago se completa fuera de esta web, en Ko-fi, mediante PayPal o Stripe.
+            Aquí no se piden ni se guardan datos bancarios.</p>
+          <a class="support-btn" id="supportLink" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
+            hidden><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20s-8-4.8-8-10.6A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z" />
+            </svg><span data-i18n="supportButton">Aportar en Ko-fi</span></a>
+          <p class="support-note" id="supportNote" data-i18n="supportNote" hidden>Se abre en una pestaña nueva.
+            Comprueba que la dirección empiece por ko-fi.com.</p>
+          <p class="support-soon" id="supportSoon" data-i18n="supportSoon">Las aportaciones estarán disponibles muy
+            pronto.</p>
         </div>
       </section>
 
