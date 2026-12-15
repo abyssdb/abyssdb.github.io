@@ -448,6 +448,22 @@
   };
   var activeZone = null;
 
+  /* Nombres comunes vacíos: en species.js algunas especies traen "-" (o "—") en nombre/name.
+     Se tratan como «sin nombre» (cadena vacía) para que los respaldos `nombre || name || latin`
+     de toda la web nunca muestren un guion como título. */
+  var NONAME_LETTER = '-';      // grupo del índice para las especies sin nombre común en el idioma activo
+  function isBlankName(v) {
+    var t = String(v == null ? '' : v).trim();
+    return !t || /^[-\u2010-\u2015\u2212]+$/.test(t);
+  }
+  (function cleanSpeciesNames() {
+    var list = (window.ABYSS_DATA && Array.isArray(window.ABYSS_DATA.species)) ? window.ABYSS_DATA.species : [];
+    list.forEach(function (item) {
+      if (isBlankName(item.nombre)) item.nombre = '';
+      if (isBlankName(item.name)) item.name = '';
+    });
+  })();
+
   /* Índice alfabético de especies (vista "Especies") */
   var speciesIndexView = document.getElementById('speciesIndexView');
   var indexList = document.getElementById('speciesIndexList');
@@ -2347,6 +2363,16 @@
       : (item.nombre || item.name || item.latin || '')).trim();
   }
 
+  // Nombre común SOLO del idioma activo ('' si no tiene) y del otro idioma.
+  function ownCommonName(item, lang) {
+    var v = lang === 'en' ? item.name : item.nombre;
+    return isBlankName(v) ? '' : String(v).trim();
+  }
+  function otherCommonName(item, lang) {
+    var v = lang === 'en' ? item.nombre : item.name;
+    return isBlankName(v) ? '' : String(v).trim();
+  }
+
   function capitalizeFirst(text) {
     var s = String(text || '').trim();
     if (!s) return '';
@@ -2520,19 +2546,29 @@
     var entries = pool.map(function (item) {
       var rawCommon = speciesCommonName(item, lang);
       var rawLatin = String(item.latin || '').trim();
+      var rawOwn = ownCommonName(item, lang);
       var common = capitalizeFirst(rawCommon);
       var latin = capitalizeFirst(rawLatin);
+      // Sin nombre común en el idioma activo (solo se agrupa así al ordenar por nombre común).
+      var noName = !byLatin && !rawOwn && !!rawLatin;
       return {
         item: item,
         common: common,
+        alt: capitalizeFirst(rawOwn || otherCommonName(item, lang)),   // nombre común real (sin caer al latín)
         latin: latin,
+        noName: noName,
         commonUpper: rawCommon.toUpperCase(),
         latinUpper: rawLatin.toUpperCase(),
         key: byLatin ? (latin || common) : (common || latin)
       };
     });
     var collator = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
-    entries.sort(function (a, b) { return collator.compare(a.key, b.key) || collator.compare(a.latin, b.latin) });
+    entries.sort(function (a, b) {
+      if (a.noName !== b.noName) return a.noName ? 1 : -1;           // «sin nombre» siempre al final
+      if (a.noName) return collator.compare(a.latin, b.latin);       // y entre ellas, por nombre en latín
+      return collator.compare(a.key, b.key) || collator.compare(a.latin, b.latin);
+    });
+    var noNameLabel = words.speciesNoName || (lang === 'en' ? 'No common name' : 'Sin nombre común');
 
     speciesIndexView.setAttribute('data-sort', speciesIndexSort);
     indexSortButtons.forEach(function (button) {
@@ -2559,7 +2595,7 @@
 
     var groups = [], groupMap = {};
     entries.forEach(function (entry) {
-      var letter = indexLetterOf(entry.key);
+      var letter = entry.noName ? NONAME_LETTER : indexLetterOf(entry.key);
       if (!groupMap[letter]) { groupMap[letter] = { letter: letter, entries: [] }; groups.push(groupMap[letter]) }
       groupMap[letter].entries.push(entry);
     });
@@ -2578,7 +2614,9 @@
       section.setAttribute('data-letter', group.letter);
       var heading = document.createElement('h2');
       heading.className = 'species-index-letter';
-      var letterNode = document.createElement('span'); letterNode.textContent = group.letter;
+      var letterNode = document.createElement('span');
+      if (group.letter === NONAME_LETTER) { heading.classList.add('is-noname'); letterNode.textContent = noNameLabel; }
+      else letterNode.textContent = group.letter;
       var line = document.createElement('i'); line.setAttribute('aria-hidden', 'true');
       var total = document.createElement('small'); total.textContent = String(group.entries.length);
       heading.appendChild(letterNode); heading.appendChild(line); heading.appendChild(total);
@@ -2591,19 +2629,20 @@
         });
         var nameNode = row.querySelector('.species-list-name');
         var subNode = row.querySelector('.species-list-latin');
-        if (byLatin) {
-          // Ordenado por latín: el nombre científico en MAYÚSCULAS, común secundario.
+        if (byLatin || entry.noName) {
+          // Ordenado por latín (o especie sin nombre común): el nombre científico en MAYÚSCULAS,
+          // y debajo el nombre común real (del otro idioma si el activo no lo tiene), si existe.
           if (nameNode) {
             nameNode.textContent = entry.latinUpper || entry.commonUpper;
             nameNode.classList.add('is-latin');
           }
-          if (entry.common) {
+          if (entry.alt) {
             if (!subNode) {
               subNode = document.createElement('span');
               subNode.className = 'species-list-latin';
               row.querySelector('.species-list-copy').appendChild(subNode);
             }
-            subNode.textContent = entry.common;
+            subNode.textContent = entry.alt;
             subNode.classList.add('is-common');
           } else if (subNode) subNode.remove();
         } else {
@@ -2631,7 +2670,7 @@
     if (listOnly) return;
 
     // Barra de letras: '#' (todas) al inicio; solo están activas las letras que tienen especies.
-    var alphabet = ['#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
+    var alphabet = ['#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), [NONAME_LETTER]);   // «-» = sin nombre común, al final
     if (letterTravel) { clearInterval(letterTravel); letterTravel = 0 }
     letterLock = false;
     lettersThumb = document.createElement('span');
@@ -2643,7 +2682,12 @@
     alphabet.forEach(function (letter) {
       var button = document.createElement('button');
       button.type = 'button'; button.textContent = letter; button.setAttribute('data-letter', letter);
-      if (letter === '#') button.setAttribute('aria-label', (words.familyAll || '#') + ' · ' + entries.length);
+      if (letter === NONAME_LETTER) {
+        button.classList.add('is-noname');
+        button.title = noNameLabel;
+        if (groupMap[letter]) button.setAttribute('aria-label', noNameLabel + ' · ' + groupMap[letter].entries.length);
+        else button.disabled = true;
+      } else if (letter === '#') button.setAttribute('aria-label', (words.familyAll || '#') + ' · ' + entries.length);
       else if (groupMap[letter]) button.setAttribute('aria-label', letter + ' · ' + groupMap[letter].entries.length);
       else button.disabled = true;
       letterBtns[letter] = button;

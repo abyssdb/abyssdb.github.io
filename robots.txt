@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abyssdb.github.io/sitemap.xml

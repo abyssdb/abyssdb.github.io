@@ -121,6 +121,8 @@
     currentLanguage = safeLanguage;
     document.documentElement.lang = safeLanguage;
     document.title = words.pageTitle;
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && words.metaDescription) metaDesc.setAttribute('content', words.metaDescription);
 
     /* Lectura (sin escribir) y escritura por separado: evita layout forzado. */
     var pending = [];

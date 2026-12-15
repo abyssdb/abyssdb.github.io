@@ -473,18 +473,100 @@
 
 .arc-card .arc-chips { margin-top: 2px; }
 
-/* Barra de progreso de lectura */
+/* ── Lectura de una entrada: tres zonas separadas ──
+   1) «Archivo» (kicker)  2) barra de progreso + «Volver»  3) artículo.
+   Las dos primeras no se mueven; solo el artículo tiene su propio scroll, así que no pueden
+   solaparse. Mientras se lee, el scroll del panel pasa del #stageBody a .arc-article-body. */
+.stage-body:has(.view.active[data-view="archive"].is-reading) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.view.active[data-view="archive"].is-reading {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.view[data-view="archive"].is-reading > .v-kicker {
+  flex: 0 0 auto;
+}
+
+.view[data-view="archive"].is-reading .arc-article {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.view[data-view="archive"].is-reading .arc-article[hidden] { display: none; }
+
+.view[data-view="archive"].is-reading .arc-progress,
+.view[data-view="archive"].is-reading .arc-back {
+  flex: 0 0 auto;
+}
+
+/* Minutos de lectura, a la derecha de «Archivo» */
+.arc-kicker-min {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-weight: 500;
+  letter-spacing: .14em;
+  color: rgba(159, 211, 231, .78);
+}
+
+.arc-kicker-min[hidden] { display: none; }
+
+.arc-kicker-min::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(var(--neon-bright), .9);
+  box-shadow: 0 0 6px rgba(var(--neon-bright), .8);
+}
+
+/* Zona 3: el artículo, con su propio scroll */
+.view[data-view="archive"].is-reading .arc-article-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: 760px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 10px 28px 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 165, 185, .4) transparent;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+}
+
+@media (max-width: 768px) {
+  .view[data-view="archive"].is-reading .arc-article-body {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Barra de progreso de lectura (zona fija) */
 .arc-progress {
-  position: sticky;
-  top: 0;
-  z-index: 4;
+  --arc-spark: 120, 205, 255;
+  position: relative;
   height: 3px;
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   border-radius: 3px;
   background: rgba(80, 160, 210, .14);
 }
 
 .arc-progress i {
+  position: relative;
+  z-index: 1;
   display: block;
   width: calc(var(--p, 0) * 100%);
   height: 100%;
@@ -493,8 +575,58 @@
   box-shadow: 0 0 10px rgba(80, 195, 255, .7);
 }
 
+/* Remate: al terminar, la barra acaba en un pequeño círculo brillante */
+.arc-progress i::after {
+  content: "";
+  position: absolute;
+  right: -4.5px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: #eafaff;
+  box-shadow: 0 0 6px 2px rgba(150, 230, 255, .95), 0 0 16px 5px rgba(0, 150, 255, .65);
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity .35s ease, transform .5s cubic-bezier(.3, 1.5, .5, 1);
+}
+
+.arc-progress.is-done i::after {
+  opacity: 1;
+  transform: scale(1);
+  animation: arcDotPulse 2.6s ease-in-out .6s infinite;
+}
+
+/* Chispas azules sutiles (las crea archive-view.js al llegar al final) */
+.arc-sparks {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.arc-sparks span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  opacity: 0;
+  background: rgba(215, 246, 255, .98);
+  box-shadow: 0 0 4px 1px rgba(var(--arc-spark), .85), 0 0 9px 2px rgba(0, 140, 235, .5);
+  animation: arcSpark var(--dur) cubic-bezier(.15, .7, .3, 1) var(--delay) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .arc-tag { transition: none; }
+  .arc-progress i::after { transition: none; animation: none !important; }
+  .arc-sparks { display: none; }
 }
 
 /* Botón de orden por fecha: flecha + una palabra (Recientes / Antiguas) */

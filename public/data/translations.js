@@ -3,7 +3,8 @@ window.TRANSLATIONS = {
   defaultLanguage: "es",
   languages: {
     es: {
-      "pageTitle": "ABYSSDB",
+      "pageTitle": "ABYSSDB | Enciclopedia visual de peces abisales",
+      "metaDescription": "ABYSSDB: enciclopedia visual de peces abisales. Explora especies, imágenes, nombre científico, distribución y curiosidades de la fauna de las profundidades oceánicas.",
       "mainMenu": "Menú principal",
       "showMenu": "Mostrar menú",
       "hideMenu": "Ocultar menú",
@@ -41,6 +42,7 @@ window.TRANSLATIONS = {
       "archiveAll": "Todos",
       "archiveNoResults": "No hay entradas que coincidan con tu búsqueda.",
       "archiveMinRead": "{n} min de lectura",
+      "archiveMin": "{n} min",
       "archiveCountOne": "1 entrada",
       "archiveCountMany": "{n} entradas",
       "hint": "Desciende y mueve el cursor para explorar",
@@ -822,7 +824,8 @@ window.TRANSLATIONS = {
       "fpArea88": "Pacífico, Antártico"
     },
     en: {
-      "pageTitle": "ABYSSDB",
+      "pageTitle": "ABYSSDB | Visual encyclopedia of deep-sea fish",
+      "metaDescription": "ABYSSDB: a visual encyclopedia of deep-sea fish. Explore species, images, scientific names, distribution and curiosities of life in the ocean depths.",
       "mainMenu": "Main menu",
       "showMenu": "Show menu",
       "hideMenu": "Hide menu",
@@ -860,6 +863,7 @@ window.TRANSLATIONS = {
       "archiveAll": "All",
       "archiveNoResults": "No entries match your search.",
       "archiveMinRead": "{n} min read",
+      "archiveMin": "{n} min",
       "archiveCountOne": "1 entry",
       "archiveCountMany": "{n} entries",
       "hint": "Move your cursor to explore the deep sea",

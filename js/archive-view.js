@@ -270,8 +270,22 @@
   function refreshList() { renderToolbar(); updateSort(); renderList(); }
 
   /* ---------- Entrada abierta ---------- */
+  /* Minutos de lectura junto a «Archivo» (kicker). Solo visible con una entrada abierta. */
+  var kickerEl = view.querySelector(':scope > .v-kicker');
+  var kickerMin = null;
+  function setKickerMinutes(t) {
+    if (!kickerEl) return;
+    if (!kickerMin) {
+      kickerMin = el('span', 'arc-kicker-min');
+      kickerEl.appendChild(kickerMin);
+    }
+    if (t) { kickerMin.textContent = tr('archiveMin', { n: readMinutes(t) }); kickerMin.hidden = false; }
+    else { kickerMin.hidden = true; }
+  }
+
   function renderArticle(entry) {
     var t = text(entry);
+    setKickerMinutes(t);
     articleBody.textContent = '';
 
     /* Cabecera propia (imagen o vídeo) arriba del todo, antes de la fecha y el título.
@@ -471,10 +485,44 @@
     articleBody.querySelectorAll('.arc-video iframe').forEach(function (f) { var s = f.src; f.src = 'about:blank'; f.src = s; });
   }
 
+  /* Chispas azules: ráfaga sutil al terminar el artículo. */
+  var sparksEl = null;
+  function burstSparks() {
+    if (!progressEl || reduceMotion) return;
+    if (sparksEl) sparksEl.remove();
+    sparksEl = el('span', 'arc-sparks');
+    sparksEl.setAttribute('aria-hidden', 'true');
+    var n = 16;
+    for (var k = 0; k < n; k++) {
+      var s = document.createElement('span');
+      var angle = (Math.random() * 2 - 1) * Math.PI * 0.85 - Math.PI / 2;   /* abanico hacia arriba y los lados */
+      var dist = 14 + Math.random() * 30;
+      s.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+      s.style.setProperty('--dy', (Math.sin(angle) * dist).toFixed(1) + 'px');
+      s.style.setProperty('--s', (1.2 + Math.random() * 1.6).toFixed(1) + 'px');
+      s.style.setProperty('--dur', (0.7 + Math.random() * 0.7).toFixed(2) + 's');
+      s.style.setProperty('--delay', (Math.random() * 0.18).toFixed(2) + 's');
+      sparksEl.appendChild(s);
+    }
+    progressEl.appendChild(sparksEl);
+    var mine = sparksEl;
+    setTimeout(function () { if (mine.parentNode) mine.remove(); if (sparksEl === mine) sparksEl = null; }, 1800);
+  }
+
+  function setDone(done) {
+    if (!progressEl || progressEl.classList.contains('is-done') === done) return;
+    progressEl.classList.toggle('is-done', done);
+    if (done) burstSparks();
+  }
+
   function updateProgress() {
-    if (!progressEl || !scroller || currentId === null) return;
-    var max = scroller.scrollHeight - scroller.clientHeight;
-    progressEl.style.setProperty('--p', max > 1 ? Math.min(1, Math.max(0, scroller.scrollTop / max)).toFixed(3) : 0);
+    if (!progressEl || !articleBody || currentId === null) return;
+    var max = articleBody.scrollHeight - articleBody.clientHeight;
+    var p = max > 1 ? Math.min(1, Math.max(0, articleBody.scrollTop / max)) : 0;
+    progressEl.style.setProperty('--p', p.toFixed(3));
+    /* Histéresis: termina al llegar al final y se rearma al subir un poco */
+    if (p >= 0.99) setDone(true);
+    else if (p < 0.97) setDone(false);
   }
 
   /* ---------- Navegación lista ↔ entrada ---------- */
@@ -487,7 +535,9 @@
     view.classList.add('is-reading');
     list.hidden = true;
     article.hidden = false;
+    articleBody.scrollTop = 0;
     if (scroller) scroller.scrollTop = 0;
+    setDone(false);
     updateProgress();
     if (backBtn) backBtn.focus({ preventScroll: true });
   }
@@ -498,9 +548,11 @@
     currentId = null;
     stopMedia();
     view.classList.remove('is-reading');
+    setKickerMinutes(null);
     article.hidden = true;
     list.hidden = false;
-    if (progressEl) progressEl.style.setProperty('--p', 0);
+    if (progressEl) { progressEl.style.setProperty('--p', 0); progressEl.classList.remove('is-done'); }
+    if (sparksEl) { sparksEl.remove(); sparksEl = null; }
     if (restore && scroller) scroller.scrollTop = listScroll;
     var card = list.querySelector('.arc-card[data-id="' + id + '"]');
     var again = card && card.querySelector('.arc-more');
@@ -512,7 +564,7 @@
     if (card) openEntry(card.getAttribute('data-id'));
   });
   if (backBtn) backBtn.addEventListener('click', function () { closeEntry(true); });
-  if (scroller) scroller.addEventListener('scroll', function () { if (currentId !== null) updateProgress(); }, { passive: true });
+  articleBody.addEventListener('scroll', function () { if (currentId !== null) updateProgress(); }, { passive: true });
   window.addEventListener('resize', updateProgress, { passive: true });
 
   if (tagsEl) tagsEl.addEventListener('click', function (e) {
@@ -556,8 +608,8 @@
     blobCache = {};
     refreshList();
     if (currentId !== null) {
-      var entry = byId(currentId), keep = scroller ? scroller.scrollTop : 0;
-      if (entry) { renderArticle(entry); if (scroller) scroller.scrollTop = keep; }
+      var entry = byId(currentId), keep = articleBody.scrollTop;
+      if (entry) { renderArticle(entry); articleBody.scrollTop = keep; }
     }
   });
 
