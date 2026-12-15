@@ -879,8 +879,19 @@
     track();
   });
 
+  // Pulsar una opción que no es «Zonas» ni una de sus zonas pliega el desplegable de zonas.
+  function collapseZones() {
+    if (!group.classList.contains('open')) return;
+    cachedMenuRect = null;
+    group.classList.remove('open');
+    if (menuWrap) menuWrap.classList.remove('has-zones-open');
+    parent.setAttribute('aria-expanded', 'false');
+    track();
+  }
+
   items.forEach(function (b) {
     b.addEventListener('click', function () {
+      if (!b.closest('.sub')) collapseZones();
       items.forEach(function (o) { o.removeAttribute('aria-current') });
       b.setAttribute('aria-current', 'true');
       group.classList.toggle('has-active', !!b.closest('.sub'));

@@ -446,3 +446,51 @@ a,
 .menu-open-btn .icon-burger {
   display: none;
 }
+
+/* ── «Zonas» abierto = única opción seleccionada (SOLO en modo responsive) ──
+   Mientras la lista de zonas está desplegada, el resto de botones del menú se ven sin
+   seleccionar y «Zonas» toma el aspecto de seleccionado. Al cerrarla vuelve a verse
+   la vista actual. Solo cambia el aspecto; el estado (aria-current) lo sigue llevando app.js.
+   Mismo límite que el modo responsive de app.js: en escritorio el menú queda como arriba. */
+@media (max-width: 900px), (max-height: 560px) {
+.menu:has(.group.open) > button[aria-current="true"]:not(:hover) {
+  color: #8fa6ad;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0));
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(180, 230, 255, .1);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 255, 255, .06);
+  cursor: url('../public/cursor/cursor_hover.cur'), pointer;
+}
+
+.menu:has(.group.open) > button[aria-current="true"]:not(:hover) svg {
+  opacity: .85;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .95));
+}
+
+.menu:has(.group.open) > button[aria-current="true"]:hover {
+  color: #e5f4ff;
+  border-color: rgba(145, 205, 230, .2);
+  background: linear-gradient(100deg, rgba(0, 105, 180, .2), rgba(0, 55, 105, .1));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .78), inset 0 1px 0 rgba(210, 240, 255, .13), 0 0 12px rgba(var(--neon), .12);
+  text-shadow: 0 0 9px rgba(var(--neon-bright), .62);
+  animation: buttonNeon 7s ease-in-out infinite;
+}
+
+.group.open > .parent {
+  color: #ffffff;
+  background: none;
+  box-shadow: none;
+  text-shadow: 0 0 8px #fff, 0 0 16px rgba(var(--neon-bright), .9), 0 0 28px rgba(var(--neon), .7);
+}
+
+.group.open > .parent svg {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px rgba(var(--neon-bright), .9)) drop-shadow(0 0 22px rgba(var(--neon), .9));
+}
+
+.group.open > .parent:hover {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+}

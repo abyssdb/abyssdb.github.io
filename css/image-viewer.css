@@ -534,3 +534,65 @@
   }
 
 }
+
+/* ================================================================
+   BOTÓN VÍDEO / IMAGEN del visor (js/viewer-video.js)
+   El <video> va dentro de .iv-pan, así que comparte zoom y arrastre con la imagen.
+   ================================================================ */
+.iv-video {
+  opacity: 0;
+  transition: opacity .35s ease;
+  position: absolute;
+  /* left/top/width/height los fija js/viewer-video.js para encajarlo en el rectángulo de la imagen */
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 1;
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: saturate(.92) contrast(1.05);
+}
+
+/* Solo se ve en modo vídeo; la imagen se queda de fondo y el vídeo se superpone */
+.iv:not([data-iv-mode="video"]) .iv-video {
+  display: none;
+}
+
+.iv-video.is-playing {
+  opacity: 1;
+}
+
+/* La imagen es el fondo: en modo vídeo sigue visible (nítida) detrás y alrededor del vídeo */
+.iv[data-iv-mode="video"] .iv-img {
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: block !important;
+}
+
+.iv-video-btn svg {
+  display: block;
+}
+
+.iv-video-btn .ic-image {
+  display: none;
+}
+
+.iv-video-btn[data-mode="video"] .ic-video {
+  display: none;
+}
+
+.iv-video-btn[data-mode="video"] .ic-image {
+  display: block;
+}
+
+.iv-video-btn[data-mode="video"] {
+  color: #fff;
+  border-color: rgba(102, 220, 255, .62);
+  background: rgba(5, 35, 52, .9);
+  box-shadow: 0 0 14px rgba(0, 140, 220, .25);
+}

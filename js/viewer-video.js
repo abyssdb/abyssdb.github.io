@@ -1,0 +1,289 @@
+/* Visor de imagen ampliada: botón «Ver vídeo / Ver imagen».
+   Se añade a la izquierda del botón «Restablecer zoom» (data-iv="reset") de la barra del visor.
+   Si la imagen ampliada es public/species_galleries/1.jpeg, el vídeo es public/species_videos/1.mp4
+   (mismo nombre, otra carpeta y extensión .mp4). Se reproduce en bucle, sin sonido y sin controles,
+   encima de la imagen, que se queda de fondo (mismo marco: el zoom y el arrastre afectan a las dos).
+   El vídeo ocupa como máximo el rectángulo que dibuja la imagen (nunca lo desborda): si es menos alto,
+   queda alineado con ella y el sobrante de la imagen se ve sin tapar.
+   El botón se ve siempre; si la imagen no tiene vídeo (o aún está cargando) aparece desactivado, como
+   «Restablecer zoom» sin zoom. Al cerrar el visor o abrir otra especie se vuelve a la imagen.
+   Ubicación: js/viewer-video.js (se carga DESPUÉS de js/image-viewer.js).
+   No modifica image-viewer.js: mejora cada .iv cuando aparece. Estilos en css/image-viewer.css.
+   Textos opcionales en translations (ivVideo / ivImage); si faltan, se usan los de abajo. */
+(function () {
+  'use strict';
+
+  var VIDEO_DIR = 'public/species_videos/';
+  var VIDEO_EXT = '.mp4';
+  /* Si el vídeo es menos alto que la imagen, dónde se coloca dentro de ella: 'center' | 'top' | 'bottom'.
+     El resto de la imagen queda a la vista, nítido y sin tapar. */
+  var VIDEO_ALIGN = 'center';
+  var GALLERY_RE = /species_galleries\/([^\/?#]+?)\.[a-z0-9]+(?:[?#].*)?$/i;
+
+  /* Vídeo (cámara) → pasa a imagen al estar el vídeo activo, y viceversa */
+  var ICON_VIDEO = '<svg class="ic-video" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="M15.5 10.5l5.5-3.2v9.4l-5.5-3.2"/></svg>';
+  var ICON_IMAGE = '<svg class="ic-image" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.7"/><path d="M21 16l-5-5-9 9"/></svg>';
+
+  var states = new WeakMap();
+
+  function lang() { return document.documentElement.lang === 'en' ? 'en' : 'es'; }
+
+  function label(key, es, en) {
+    var s = (typeof window.abyssT === 'function') ? window.abyssT(key) : '';
+    return s || (lang() === 'en' ? en : es);
+  }
+
+  function videoUrlFor(src) {
+    var m = GALLERY_RE.exec(String(src || '').replace(/\\/g, '/'));
+    return m ? VIDEO_DIR + m[1] + VIDEO_EXT : '';
+  }
+
+  /* ---------- Textos del botón ---------- */
+  function labels(st) {
+    var isVideo = st.mode === 'video';
+    var text = isVideo ? label('ivImage', 'Ver imagen', 'View image')
+             : st.ready ? label('ivVideo', 'Ver vídeo', 'View video')
+             : label('ivNoVideo', 'Sin vídeo disponible', 'No video available');
+    st.btn.disabled = !st.ready;
+    st.btn.setAttribute('aria-label', text);
+    st.btn.title = text;
+    st.btn.setAttribute('aria-pressed', isVideo ? 'true' : 'false');
+    st.btn.setAttribute('data-mode', st.mode);
+  }
+
+  /* ---------- El vídeo se encaja en el rectángulo que dibuja la imagen ----------
+     La imagen se pinta con object-fit: contain dentro del marco; aquí se calcula ese rectángulo
+     (centrado en el marco) y se le da al <video>, que también usa contain dentro de él. */
+  var ALIGN_Y = { top: 0, center: .5, bottom: 1 };
+
+  function fitVideo(st) {
+    var v = st.video, img = st.img;
+    if (!v || !img) return;
+    var cw = img.clientWidth, ch = img.clientHeight, nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!cw || !ch || !nw || !nh) return;
+    /* Rectángulo que dibuja la imagen dentro del marco */
+    var iw = Math.min(cw, ch * nw / nh), ih = iw * nh / nw;
+    var ix = (cw - iw) / 2, iy = (ch - ih) / 2;
+    /* La caja del <video> es exactamente la del propio vídeo (contain dentro de ese rectángulo):
+       no deja franjas, así no tapa nada de la imagen que queda a su alrededor. */
+    var dw = iw, dh = ih, ay = ALIGN_Y.hasOwnProperty(VIDEO_ALIGN) ? ALIGN_Y[VIDEO_ALIGN] : .5;
+    if (v.videoWidth && v.videoHeight) {
+      var k = Math.min(iw / v.videoWidth, ih / v.videoHeight);
+      dw = v.videoWidth * k;
+      dh = v.videoHeight * k;
+    }
+    v.style.left = (ix + (iw - dw) / 2) + 'px';
+    v.style.top = (iy + (ih - dh) * ay) + 'px';
+    v.style.width = dw + 'px';
+    v.style.height = dh + 'px';
+  }
+
+  function watchImage(st, img) {
+    st.img = img;
+    st.onload = function () { fitVideo(st); };
+    img.addEventListener('load', st.onload);
+    if (window.ResizeObserver) {
+      st.ro = new ResizeObserver(function () { fitVideo(st); });   /* también durante la animación de apertura */
+      st.ro.observe(img);
+    }
+  }
+
+  function unwatchImage(st) {
+    if (st.ro) { st.ro.disconnect(); st.ro = null; }
+    if (st.img && st.onload) st.img.removeEventListener('load', st.onload);
+    st.img = null;
+    st.onload = null;
+  }
+
+  /* ---------- Cambio imagen ↔ vídeo ---------- */
+  function setMode(st, mode) {
+    if (mode === 'video' && !st.ready) mode = 'image';
+    st.mode = mode;
+    if (mode === 'video') st.iv.setAttribute('data-iv-mode', 'video');
+    else st.iv.removeAttribute('data-iv-mode');
+    if (st.video) {
+      if (mode === 'video') {
+        try { var p = st.video.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
+      } else {
+        try { st.video.pause(); } catch (e) { }
+        st.video.classList.remove('is-playing');
+      }
+      if (st.img) {
+        /* La imagen es el fondo: siempre visible mientras el vídeo se reproduce encima */
+        if (mode === 'video') {
+          st.img.style.setProperty('visibility', 'visible', 'important');
+          st.img.style.setProperty('opacity', '1', 'important');
+        } else {
+          st.img.style.removeProperty('visibility');
+          st.img.style.removeProperty('opacity');
+        }
+      }
+    }
+    labels(st);
+  }
+
+  function dropVideo(st) {
+    unwatchImage(st);
+    if (st.video) {
+      try { st.video.pause(); } catch (e) { }
+      st.video.removeAttribute('src');
+      try { st.video.load(); } catch (e) { }
+      st.video.remove();
+    }
+    st.video = null;
+    st.ready = false;
+    labels(st);
+  }
+
+  /* Crea el <video> (oculto) junto a la imagen y comprueba que existe */
+  function loadVideo(st, img, src) {
+    var url = videoUrlFor(src);
+    if (!url) return;
+    var v = document.createElement('video');
+    v.className = 'iv-video';
+    v.loop = true;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.controls = false;
+    v.playsInline = true;
+    v.disablePictureInPicture = true;
+    v.preload = 'metadata';
+    v.setAttribute('muted', '');
+    v.setAttribute('loop', '');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('aria-hidden', 'true');
+    v.setAttribute('controlsList', 'nodownload nofullscreen noremoteplayback');
+    st.video = v;
+    /* Aparece con un fundido cuando empieza a reproducirse; hasta entonces se ve la imagen de fondo */
+    var show = function () { v.classList.add('is-playing'); };
+    v.addEventListener('playing', show);
+    v.addEventListener('timeupdate', show);
+
+    v.addEventListener('loadedmetadata', function () {
+      if (st.video !== v) return;
+      st.ready = true;
+      fitVideo(st);
+      labels(st);
+    });
+    v.addEventListener('error', function () {
+      if (st.video !== v) return;
+      dropVideo(st);
+      setMode(st, 'image');
+    });
+
+    img.parentNode.insertBefore(v, img.nextSibling);
+    watchImage(st, img);
+    fitVideo(st);
+    v.src = url;
+  }
+
+  /* ---------- Sincroniza con la imagen que muestra el visor ---------- */
+  function sync(st) {
+    var iv = st.iv;
+    var open = !iv.hidden;
+    var img = iv.querySelector('.iv-img');
+    var src = img ? (img.getAttribute('src') || '') : '';
+
+    /* Visor cerrado: siempre queda en imagen y el vídeo en pausa */
+    if (!open) {
+      if (st.mode === 'video') setMode(st, 'image');
+      return;
+    }
+    if (!img || !src) return;
+
+    if (st.video && !st.video.isConnected) { dropVideo(st); st.src = null; }
+    if (src !== st.src) {
+      st.src = src;
+      dropVideo(st);
+      setMode(st, 'image');
+      loadVideo(st, img, src);
+    }
+  }
+
+  /* ---------- Alta del botón en cada visor ---------- */
+  function enhance(iv) {
+    var st = states.get(iv);
+    var bar = iv.querySelector('.iv-bar');
+    var reset = bar && bar.querySelector('[data-iv="reset"]');
+    if (!bar || !reset) return;
+    if (st && st.btn.isConnected) return;
+
+    if (!st) {
+      st = { iv: iv, btn: null, video: null, img: null, ro: null, onload: null, ready: false, mode: 'image', src: null };
+      states.set(iv, st);
+      var queued = false;
+      var run = function () {
+        queued = false;
+        if (!st.btn || !st.btn.isConnected) enhance(iv);   /* el visor rehizo la barra: se vuelve a poner */
+        sync(st);
+      };
+      new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(run);
+      }).observe(iv, { attributes: true, attributeFilter: ['class', 'hidden', 'src'], childList: true, subtree: true });
+    }
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'iv-btn iv-video-btn';
+    btn.setAttribute('data-iv', 'video');
+    btn.disabled = !st.ready;
+    btn.innerHTML = ICON_VIDEO + ICON_IMAGE;
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setMode(st, st.mode === 'video' ? 'image' : 'video');
+    });
+    /* El visor puede cerrar/gestionar clics en la capa: no se propaga ningún gesto del botón */
+    ['pointerdown', 'dblclick'].forEach(function (type) {
+      btn.addEventListener(type, function (e) { e.stopPropagation(); });
+    });
+
+    st.btn = btn;
+    bar.insertBefore(btn, reset);     /* a la izquierda de «Restablecer zoom» */
+    labels(st);
+    sync(st);
+  }
+
+  function scan() {
+    document.querySelectorAll('.iv').forEach(enhance);
+  }
+
+  /* Diagnóstico: con el visor abierto y el vídeo activo, ejecuta window.abyssViewerVideoDebug() en la consola */
+  window.abyssViewerVideoDebug = function () {
+    var out = [];
+    document.querySelectorAll('.iv').forEach(function (iv) {
+      var st = states.get(iv), img = iv.querySelector('.iv-img'), v = iv.querySelector('.iv-video');
+      var r = function (el) { if (!el) return null; var b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)].join(','); };
+      var cs = img ? getComputedStyle(img) : null;
+      out.push({
+        modo: st && st.mode, hidden: iv.hidden, botonActivo: !!(st && st.ready),
+        imagen: img && { src: img.getAttribute('src'), natural: img.naturalWidth + 'x' + img.naturalHeight, rect: r(img), visibility: cs.visibility, opacity: cs.opacity, display: cs.display },
+        video: v && { src: v.getAttribute('src'), nativo: v.videoWidth + 'x' + v.videoHeight, rect: r(v), opacity: getComputedStyle(v).opacity, display: getComputedStyle(v).display, jugando: !v.paused }
+      });
+    });
+    console.log(JSON.stringify(out, null, 2));
+    return out;
+  };
+
+  /* El visor se crea al abrir (o ya existe): se busca al cargar, al añadirse nodos al <body>
+     y justo después de pulsar una imagen ampliable. */
+  var scanQueued = false;
+  function scheduleScan() {
+    if (scanQueued) return;
+    scanQueued = true;
+    requestAnimationFrame(function () { scanQueued = false; scan(); });
+  }
+  new MutationObserver(scheduleScan).observe(document.body, { childList: true });
+  document.addEventListener('click', function () {
+    scheduleScan();
+    setTimeout(scan, 150);
+  }, true);
+  window.addEventListener('abyss:languagechange', function () {
+    document.querySelectorAll('.iv').forEach(function (iv) {
+      var st = states.get(iv);
+      if (st && st.btn) labels(st);
+    });
+  });
+  scan();
+})();

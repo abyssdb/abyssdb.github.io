@@ -2217,7 +2217,10 @@ html {
 
 
 /* ---------- K. Menú en horizontal: pantalla completa con fichas en 3 columnas ---------- */
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 560px) {
+  /* ── Menú en horizontal (móvil / tablet apaisados): solo texto, sin imágenes ──
+     Pantalla completa, una rejilla de opciones iguales y, si se abre «Zonas», sus cinco zonas
+     debajo en otra fila. Sin logotipo, sin iconos y sin efectos de fondo. */
   .menu-wrap:not(.hidden) {
     position: fixed;
     inset: 0 !important;
@@ -2225,26 +2228,32 @@ html {
     height: 100% !important;
     transform: none !important;
     display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
     padding: max(10px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px))
              max(10px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)) !important;
     overflow-y: auto;
-    background: rgba(0, 4, 9, .96);
+    background: rgba(0, 4, 9, .97);
     z-index: 130;
   }
 
+  /* Nada de imágenes ni efectos */
   .menu-wrap .menu-logo,
   .menu-wrap .menu-backlight,
   .menu-wrap .spotlight-cv,
   .menu-wrap > .menu::before,
-  .menu-wrap > .menu::after { display: none !important; }
+  .menu-wrap > .menu::after,
+  .menu-wrap nav.menu button:not(.toggle-btn) > svg,
+  .menu-wrap nav.menu .sub button::before { display: none !important; }
 
   .menu-wrap > nav.menu {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    align-content: start;
-    gap: 10px !important;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important;
+    align-content: center;
+    gap: 8px !important;
     width: 100% !important;
-    max-width: 700px !important;
+    max-width: 880px !important;
     min-width: 0 !important;
     height: auto !important;
     max-height: none !important;
@@ -2257,74 +2266,98 @@ html {
     box-shadow: none !important;
   }
 
-  .menu-wrap nav.menu > .menu-top { grid-column: 1 / -1; order: 0; margin: 0; padding: 0; }
-  .menu-wrap nav.menu .toggle-btn { width: 40px !important; min-height: 36px !important; justify-content: center; opacity: 1; }
+  /* Fila superior: solo el botón de cerrar, a la derecha */
+  .menu-wrap nav.menu > .menu-top {
+    grid-column: 1 / -1;
+    order: 0;
+    display: flex !important;
+    justify-content: flex-end;
+    margin: 0 0 2px;
+    padding: 0;
+  }
 
-  /* «Zonas» ocupa su casilla; sus zonas se abren debajo, a todo el ancho */
+  .menu-wrap nav.menu .toggle-btn {
+    position: static !important;
+    width: 40px !important;
+    min-height: 36px !important;
+    justify-content: center;
+    opacity: 1;
+  }
+
+  /* «Zonas» pasa a ser una opción más de la rejilla; sus zonas se abren debajo, a todo el ancho */
   .menu-wrap nav.menu > .group { display: contents; }
-  .menu-wrap nav.menu > button,
-  .menu-wrap nav.menu .parent { order: 1; }
 
   .menu-wrap nav.menu > button,
   .menu-wrap nav.menu .parent {
+    order: 1;
+    position: relative;
     display: flex !important;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center !important;
     justify-content: center !important;
-    gap: 8px !important;
     width: 100% !important;
     height: auto !important;
-    min-height: 84px !important;
+    min-height: 46px !important;
     margin: 0 !important;
-    padding: 10px !important;
+    padding: 10px 14px !important;
+    font-size: .9rem !important;
+    line-height: 1.2;
     text-align: center;
-    border: 1px solid rgba(120, 190, 225, .2) !important;
-    border-radius: 18px !important;
+    border: 1px solid rgba(120, 190, 225, .22) !important;
+    border-radius: 14px !important;
     background: linear-gradient(180deg, rgba(12, 34, 50, .7), rgba(3, 12, 21, .9)) !important;
   }
 
-  .menu-wrap nav.menu button svg { width: 24px; height: 24px; }
-  .menu-wrap nav.menu .parent .chev { position: absolute; top: 12px; right: 14px; margin: 0; }
+  /* Flecha de «Zonas» fija a la derecha de su casilla */
+  .menu-wrap nav.menu .parent .chev {
+    position: absolute;
+    top: calc(50% - 4px);
+    right: 14px;
+    margin: 0;
+  }
 
+  /* Opción activa y «Zonas» abierto */
   .menu-wrap nav.menu > button[aria-current="true"],
   .menu-wrap nav.menu .group.has-active .parent,
   .menu-wrap nav.menu .group.open .parent {
+    color: #fff;
     border-color: rgba(102, 220, 255, .8) !important;
     background: linear-gradient(180deg, rgba(0, 105, 180, .45), rgba(0, 40, 80, .55)) !important;
     box-shadow: 0 0 16px rgba(0, 140, 230, .3) !important;
   }
 
+  /* Zonas: segunda fila, cinco opciones iguales */
   .menu-wrap nav.menu .sub { grid-column: 1 / -1; order: 2; }
   .menu-wrap nav.menu .group:not(.open) .sub { display: none; }
 
   .menu-wrap nav.menu .sub-inner {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
     gap: 8px;
     margin: 0;
     padding: 0;
     border: 0;
+    border-image: none;
   }
 
   .menu-wrap nav.menu .sub button {
-    flex-direction: column;
     justify-content: center;
-    gap: 6px;
     width: 100%;
-    min-height: 58px !important;
+    min-height: 40px !important;
     margin: 0 !important;
-    padding: 6px 4px !important;
-    font-size: .72rem;
-    line-height: 1.25;
+    padding: 8px 10px !important;
+    font-size: .8rem;
+    line-height: 1.2;
     text-align: center;
     border: 1px solid rgba(120, 190, 225, .18);
-    border-radius: 14px;
+    border-radius: 12px;
   }
 
   .menu-wrap nav.menu .sub button[aria-current="true"] { border-color: rgba(102, 220, 255, .8); }
 }
 
 /* El botón de cerrar el menú siempre visible en horizontal */
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 560px) {
   .menu-wrap nav.menu > .menu-top { display: flex !important; justify-content: flex-end; }
   .menu-wrap nav.menu > .menu-top .toggle-btn { display: flex !important; visibility: visible; }
 }
@@ -2615,5 +2648,177 @@ html {
     margin: 0 !important;
     padding: 3px !important;
     border-radius: 18px !important;
+  }
+}
+
+/* Menú horizontal (móvil / tablet apaisados): sin logotipo.
+   Va al final y con selector reforzado para ganar a cualquier regla anterior que lo muestre. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .menu-wrap .menu-logo,
+  .menu-wrap.has-zones-open .menu-logo,
+  .menu-wrap:has(.group.open) .menu-logo {
+    display: none !important;
+  }
+}
+
+/* ================================================================
+   PULIDO RESPONSIVE
+   Va al final del archivo: gana a los bloques anteriores con la misma especificidad.
+   1. Textos legibles en controles   2. Menú lateral en pantallas de poca altura
+   3. Sugerencias del buscador con teclado abierto   4. Redes de seguridad contra desbordes
+   ================================================================ */
+
+/* ---------- 1. Textos legibles: ningún control por debajo de ~9-10 px ---------- */
+@media (max-width: 900px), (max-height: 560px) {
+  .language-toggle { font-size: .72rem; }
+  .search-mode-toggle button { font-size: .64rem; letter-spacing: .06em; }
+  .fp-acc-name { font-size: .64rem; }
+  .zd-band-n,
+  .zd-tick b { font-size: .6rem; }
+  .zd-pkmeter { font-size: .54rem; }
+  .zd-band-name { font-size: .68rem; }
+  .species-detail-titlebar > .sd-tax-toggle { font-size: .68rem; }
+
+  .species-detail-view > .species-detail-nav > .species-back-button:not([hidden]),
+  .stage-body .species-detail-view .species-back-button { font-size: .74rem !important; }
+}
+
+/* Botones de «volver» con zona táctil cómoda */
+@media (pointer: coarse) {
+  .stage-body .species-detail-view .species-back-button { min-height: 40px !important; }
+  .species-detail-titlebar > .sd-tax-toggle { min-height: 30px; }
+}
+
+/* ---------- 2. Menú lateral en tablets apaisadas bajas (769-900 px de ancho, 561-760 px de alto) ----------
+   Con una zona abierta, el logotipo + el menú superaban el alto de la ventana y se cortaban.
+   Se compacta el menú, se reduce el logotipo y, por debajo de 640 px, se oculta.
+   Solo en modo responsive (hasta 900 px de ancho, como el resto de la web): en escritorio
+   (más de 900 px) el menú se ve siempre como lo define menu.css. */
+@media (min-width: 769px) and (max-width: 900px) and (min-height: 561px) and (max-height: 760px) {
+  .menu { padding: 10px; gap: 1px; }
+  .menu-top { margin-bottom: 2px; padding-bottom: 2px; }
+  .menu button { padding: 8px 14px; font-size: .9rem; }
+  .sub button { padding: 6px 12px; font-size: .84rem; }
+
+  .menu-wrap .menu-logo,
+  .menu-wrap.has-zones-open .menu-logo,
+  .menu-wrap:has(.group.open) .menu-logo {
+    width: 42%;
+    max-width: 96px;
+    bottom: calc(100% + 6px);
+    padding: 3px;
+    border-radius: 14px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 900px) and (min-height: 561px) and (max-height: 640px) {
+  .menu-wrap .menu-logo,
+  .menu-wrap.has-zones-open .menu-logo,
+  .menu-wrap:has(.group.open) .menu-logo { display: none; }
+}
+
+/* ---------- 3. Sugerencias del buscador: respetan el teclado virtual (dvh) y hacen scroll propio ---------- */
+@media (max-width: 900px) {
+  .search-suggestions {
+    max-height: min(240px, 40vh);
+    max-height: min(240px, 40dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ---------- 4. Redes de seguridad: nada se sale de la pantalla ---------- */
+/* Solo en modo responsive: en escritorio las fichas se ven como antes. */
+@media (max-width: 900px), (max-height: 560px) {
+  .stage-body img,
+  .stage-body video { max-width: 100%; }
+
+  .stage-body :is(h1, h2, h3, h4, p, li, dd, figcaption) { overflow-wrap: break-word; }
+}
+
+@media (max-width: 400px) {
+  .stage-body { overflow-x: hidden; }
+}
+
+/* ================================================================
+   ZONAS EN UNA SOLA LÍNEA (menú a pantalla completa, vertical y horizontal)
+   Las cinco zonas (.sub-inner) van siempre en una fila de 5 casillas iguales.
+   El texto de cada casilla se reparte en varias líneas si hace falta.
+   Solo aplica donde el menú es de pantalla completa; el menú lateral de escritorio sigue en columna.
+   ================================================================ */
+@media (max-width: 768px), (max-height: 560px), (orientation: portrait) and (max-width: 900px) {
+  .menu-wrap nav.menu .sub-inner {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    gap: 5px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-image: none !important;
+  }
+
+  .menu-wrap nav.menu .sub button {
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 6px 2px !important;
+    font-size: clamp(.56rem, 2.5vw, .8rem) !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    border-radius: 11px !important;
+  }
+
+  .menu-wrap nav.menu .sub button::before { display: none !important; }
+}
+
+/* ================================================================
+   SIN LOGOTIPO EN EL MENÚ HORIZONTAL (cualquier tamaño)
+   «Horizontal responsive» = apaisado en móviles y tablets (pantalla táctil, de cualquier tamaño),
+   ventanas apaisadas de hasta 900 px de ancho y pantallas bajas (hasta 560 px de alto).
+   En escritorio (más de 900 px de ancho y más de 560 px de alto, con ratón) el logotipo se mantiene.
+   Va el último del archivo, con !important y selector reforzado.
+   ================================================================ */
+@media (orientation: landscape) and (hover: none) and (pointer: coarse),
+       (orientation: landscape) and (max-width: 900px),
+       (max-height: 560px) {
+  .menu-wrap .menu-logo,
+  .menu-wrap.has-zones-open .menu-logo,
+  .menu-wrap:has(.group.open) .menu-logo,
+  .menu-wrap:not(.hidden) .menu-logo {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
+
+/* ── «Zonas» abierto = única opción seleccionada (menú a pantalla completa) ──
+   Los demás botones pierden el aspecto de seleccionado mientras la lista de zonas está abierta. */
+@media (max-width: 768px), (max-height: 560px), (orientation: portrait) and (max-width: 900px) {
+  .menu-wrap nav.menu:has(.group.open) > button[aria-current="true"] {
+    color: #d6f2fe !important;
+    border-color: rgba(120, 190, 225, .22) !important;
+    background: linear-gradient(180deg, rgba(12, 34, 50, .7), rgba(3, 12, 21, .9)) !important;
+    box-shadow: none !important;
+    text-shadow: none;
+  }
+
+  .menu-wrap nav.menu:has(.group.open) > button[aria-current="true"] svg {
+    opacity: .85;
+    filter: none;
+  }
+
+  .menu-wrap nav.menu .group.open > .parent {
+    color: #fff !important;
+    border-color: rgba(102, 220, 255, .8) !important;
+    background: linear-gradient(180deg, rgba(0, 105, 180, .45), rgba(0, 40, 80, .55)) !important;
+    box-shadow: 0 0 16px rgba(0, 140, 230, .3) !important;
   }
 }
