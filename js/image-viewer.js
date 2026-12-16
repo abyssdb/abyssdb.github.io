@@ -405,6 +405,9 @@
     root.classList.remove('is-open', 'is-settled', 'is-closing');
     frame.classList.remove('is-fading');
     frame.getAnimations().forEach(function (a) { a.cancel(); });
+    /* La animación de cierre de la imagen usa fill:'forwards' (padding 12px) y, si no se cancela, se queda
+       aplicada para siempre: en las aperturas siguientes la imagen no llena el marco (12 px de margen). */
+    img.getAnimations().forEach(function (a) { a.cancel(); });
     final = computeTarget();
     setFrame(final);
     lastLayoutS = -1;
@@ -433,6 +436,7 @@
 
   function cleanup() {
     frame.getAnimations().forEach(function (a) { a.cancel(); });
+    img.getAnimations().forEach(function (a) { a.cancel(); });   /* quita el padding:12px que deja el cierre con fill:'forwards' */
     root.hidden = true;
     root.classList.remove('is-open', 'is-settled', 'is-closing');
     frame.classList.remove('is-fading');

@@ -59,11 +59,16 @@
   function fitVideo(st) {
     var v = st.video, img = st.img;
     if (!v || !img) return;
-    var cw = img.clientWidth, ch = img.clientHeight, nw = img.naturalWidth, nh = img.naturalHeight;
-    if (!cw || !ch || !nw || !nh) return;
+    var nw = img.naturalWidth, nh = img.naturalHeight;
+    /* La imagen anima su padding (12 px → 0) al abrir y cerrar: el contenido es el área sin padding */
+    var cs = getComputedStyle(img);
+    var pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+    var pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+    var cw = img.clientWidth - pl - pr, ch = img.clientHeight - pt - pb;
+    if (!(cw > 0) || !(ch > 0) || !nw || !nh) return;
     /* Rectángulo que dibuja la imagen dentro del marco */
     var iw = Math.min(cw, ch * nw / nh), ih = iw * nh / nw;
-    var ix = (cw - iw) / 2, iy = (ch - ih) / 2;
+    var ix = pl + (cw - iw) / 2, iy = pt + (ch - ih) / 2;
     /* La caja del <video> es exactamente la del propio vídeo (contain dentro de ese rectángulo):
        no deja franjas, así no tapa nada de la imagen que queda a su alrededor. */
     var dw = iw, dh = ih, ay = ALIGN_Y.hasOwnProperty(VIDEO_ALIGN) ? ALIGN_Y[VIDEO_ALIGN] : .5;
