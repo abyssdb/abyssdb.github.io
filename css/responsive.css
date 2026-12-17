@@ -2742,12 +2742,13 @@ html {
 }
 
 /* ================================================================
-   ZONAS EN UNA SOLA LÍNEA (menú a pantalla completa, vertical y horizontal)
+   ZONAS EN UNA SOLA LÍNEA (menú a pantalla completa, solo horizontal)
    Las cinco zonas (.sub-inner) van siempre en una fila de 5 casillas iguales.
    El texto de cada casilla se reparte en varias líneas si hace falta.
    Solo aplica donde el menú es de pantalla completa; el menú lateral de escritorio sigue en columna.
    ================================================================ */
-@media (max-width: 768px), (max-height: 560px), (orientation: portrait) and (max-width: 900px) {
+@media (orientation: landscape) and (max-width: 768px),
+       (orientation: landscape) and (max-height: 560px) {
   .menu-wrap nav.menu .sub-inner {
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
@@ -2820,5 +2821,33 @@ html {
     border-color: rgba(102, 220, 255, .8) !important;
     background: linear-gradient(180deg, rgba(0, 105, 180, .45), rgba(0, 40, 80, .55)) !important;
     box-shadow: 0 0 16px rgba(0, 140, 230, .3) !important;
+  }
+}
+
+/* ================================================================
+   ZONAS EN COLUMNA (menú a pantalla completa, solo vertical)
+   Una zona debajo de otra, sangradas bajo «Zonas» con una línea guía.
+   ================================================================ */
+@media (orientation: portrait) and (max-width: 900px) {
+  .menu-wrap nav.menu .sub-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    margin: 0 0 0 22px !important;
+    padding: 0 0 0 12px !important;
+    border: 0 !important;
+    border-left: 2px solid rgba(80, 195, 255, .5) !important;
+    border-image: none !important;
+  }
+
+  .menu-wrap nav.menu .sub button {
+    flex: none;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding: 6px 16px !important;
+    font-size: .92rem !important;
+    text-align: left !important;
   }
 }
