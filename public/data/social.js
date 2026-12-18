@@ -3,6 +3,6 @@
    Si se deja vacía, el botón aparece como «Próximamente». */
 window.ABYSS_SOCIAL = {
   discord: '',
-  x: '',
-  instagram: ''
+  x: 'https://x.com/AbyssDB',
+  instagram: 'https://www.instagram.com/abyss.db'
 };
