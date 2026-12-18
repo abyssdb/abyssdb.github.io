@@ -1078,7 +1078,7 @@
             cachedSceneRect = null;
             var r = scene.getBoundingClientRect();
             if (!r.width || !r.height) return;
-            var oldW = W, oldH = H;
+            var oldW = W;
             W = r.width; H = r.height;
             dpr = Math.min(1.5, window.devicePixelRatio || 1);
             cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);

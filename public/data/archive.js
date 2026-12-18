@@ -108,35 +108,28 @@ window.ARCHIVE_DATA = {
         ]
       },
 
-    //   en: {
-    //     title: 'ABYSSDB: a visual guide to life in the deep',
-    //     excerpt: 'What ABYSSDB is, how it is organised and how to get the most out of it: a tour of the sections of the guide.',
-    //     headerCaption: '',
-    //     body: [
-    //       'ABYSSDB is a visual encyclopedia dedicated to life in the ocean depths. It is designed as a rigorous reference guide organised by depth zone, so that anyone can descend, layer by layer, into the least-known corners of the planet.',
+   en: {
+     title: 'ABYSSDB: a visual guide to life in the deep',
+     excerpt: 'What ABYSSDB is, how it is organised and how to get the most out of it: a tour of the sections of the guide.',
+     headerCaption: '',
+     body: [
+       'ABYSSDB is a visual encyclopedia dedicated to life in the ocean depths. It is designed as a rigorous reference guide organised by depth zone, so that anyone can descend, layer by layer, into the least-known corners of the planet.',
 
-    //       { heading: 'Why it exists' },
-    //       { video: 'public/download.mp4', caption: 'ROV dive' },
-    //       'The deep ocean is the largest habitat on Earth and, at the same time, one of the least explored. Information about its inhabitants is scattered across scientific papers, expeditions and separate archives. The guide was born from a simple idea: to bring the life of each depth zone together in one place and present it in a clear, visual way.',
+       { heading: 'Why it exists' },
+       'The deep ocean is the largest habitat on Earth and, at the same time, one of the least explored. Information about its inhabitants is scattered across scientific papers, expeditions and separate archives. The guide was born from a simple idea: to bring the life of each depth zone together in one place and present it in a clear, visual way.',
 
-    //       { heading: 'How it is organised' },
-    //       'The side menu gives access to every section. Under Information you will find the key facts, the depth scale, around twenty curiosities in the “Did you know…?” section and a timeline of milestones in exploration, from the first dredgings to present-day mapping.',
-    //       { img: 'public/archive/sobre-abyssdb/menu.jpg', caption: 'The side menu: Information, Zones, Species index, Archive and About.', alt: 'Screenshot of the ABYSSDB side menu' },
-    //       'Zones takes you through the ocean from top to bottom: the mesopelagic, the two layers of the bathypelagic, the abyssal and the hadal trenches. Each zone gathers its species and its collections. The Species index lists them all alphabetically, and you can sort them by common name, in the chosen language, or by Latin name.',
+       { heading: 'How it is organised' },
+       'The side menu gives access to every section. Under Information you will find the key facts, the depth scale, around twenty curiosities in the “Did you know…?” section and a timeline of milestones in exploration, from the first dredgings to present-day mapping.',
+       'Zones takes you through the ocean from top to bottom: the mesopelagic, the two layers of the bathypelagic, the abyssal and the hadal trenches. Each zone gathers its species and its collections. The Species index lists them all alphabetically, and you can sort them by common name, in the chosen language, or by Latin name.',
 
-    //       { heading: 'How to look up a species' },
-    //       'The search box accepts both common and scientific names: just switch the selector between COMMON and LATIN. Each entry records the zone and depth where the animal lives, as well as its IUCN conservation status.',
-    //       'Collections group species by family and show them over an image. Hover over it and the nearest species is highlighted; its name takes you straight to its entry. Click anywhere else and the image is enlarged so you can see it in detail.',
-    //       { img: 'public/archive/sobre-abyssdb/coleccion.jpg', caption: 'A collection with the species marked on the image and its row highlighted in the list.', alt: 'Screenshot of a collection entry with a dot over a fish' },
+       { heading: 'How to look up a species' },
+       'The search box accepts both common and scientific names: just switch the selector between COMMON and LATIN. Each entry records the zone and depth where the animal lives, as well as its IUCN conservation status.',
+       'Collections group species by family and show them over an image. Hover over it and the nearest species is highlighted; its name takes you straight to its entry. Click anywhere else and the image is enlarged so you can see it in detail.',
 
-    //       { heading: 'In two languages and on any screen' },
-    //       'The whole guide is available in Spanish and English, and you can switch language at any time; the site remembers your choice for your next visit. It is a single lightweight page with no external dependencies, adapted to desktop, tablet and mobile.',
-
-    //       { heading: 'Who is behind it' },
-    //       'The project is the work of IMC89, an independent developer with a passion for unexplored depths.',
-    //       'This Archive is where we will publish the guide’s news: new species and collections, articles about life in each zone and changes to the site itself. Thank you for descending this far.'
-    //     ]
-    //   }
+       { heading: 'In two languages and on any screen' },
+       'The whole guide is available in Spanish and English, and you can switch language at any time; the site remembers your choice for your next visit. It is a single lightweight page with no external dependencies, adapted to desktop, tablet and mobile.'
+     ]
+   }
     // },
 
     // /* ───────────── ENTRADA · Guía de uso de la web ───────────── */

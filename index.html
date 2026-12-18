@@ -10,8 +10,11 @@
   <meta name="keywords"
     content="peces abisales, fauna abisal, zonas del océano, océano profundo, zona abisopelágica, zona batipelágica, mar profundo, enciclopedia marina, especies marinas, pez pescador">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="https://abyssdb.github.io/">
-  <meta property="og:url" content="https://abyssdb.github.io/">
+  <link rel="canonical" href="https://abyssdb.github.io/es/">
+  <link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/">
+  <link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/">
+  <link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/es/">
+  <meta property="og:url" content="https://abyssdb.github.io/es/">
   <!-- Search Console (método «Etiqueta HTML»): pega aquí la etiqueta que te dé Google, p. ej.
        <meta name="google-site-verification" content="TU_CODIGO"> -->
   <meta name="application-name" content="AbyssDB">
@@ -2829,7 +2832,7 @@
               hidden>Seguir</a>
           </div>
           <noscript>
-            <p class="contact-safety">Activa JavaScript para ver el correo de contacto.</p>
+            <p class="contact-safety" data-i18n="contactNoJs">Activa JavaScript para ver el correo de contacto.</p>
           </noscript>
         </section>
 
@@ -2890,12 +2893,13 @@
       <section class="view zone-view" data-view="zone" id="zoneView" aria-live="polite">
         <p class="v-kicker"><svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 7c3-2 6 2 9 0s6-2 9 0M3 12c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0" />
-          </svg><span id="zoneKicker">Zona de profundidad</span></p>
+          </svg><span id="zoneKicker" data-i18n="uiDepthZone">Zona de profundidad</span></p>
         <h1 class="v-title" id="zoneTitle">Zona</h1>
         <p class="v-lead" id="zoneDescription"></p>
         <div class="zone-toolbar">
           <p class="zone-species-count" id="zoneSpeciesCount" aria-live="polite"></p>
-          <div class="zone-density" id="zoneDensity" role="group" aria-label="Tipo de vista">
+          <div class="zone-density" id="zoneDensity" role="group" aria-label="Tipo de vista"
+            data-i18n-aria-label="uiViewType">
             <button type="button" data-zone-density="comfortable" aria-pressed="true"><svg viewBox="0 0 24 24"
                 aria-hidden="true">
                 <rect x="3" y="3" width="8" height="8" rx="1.5"></rect>
@@ -2928,33 +2932,33 @@
       <section class="view collection-detail-view" data-view="collection-detail" id="collectionDetailView"
         aria-live="polite">
         <div class="species-detail-nav collection-detail-nav">
-          <button type="button" class="species-back-button" id="collectionDetailBack">← Volver a la zona</button>
+          <button type="button" class="species-back-button" id="collectionDetailBack" data-i18n="uiBackToZone">← Volver a la zona</button>
           <span class="nav-esc-hint" id="collectionDetailEscHint"></span>
           <div class="species-pager" id="collectionDetailPager" role="group" hidden></div>
         </div>
         <p class="v-kicker"><svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 7c3-2 6 2 9 0s6-2 9 0M3 12c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0" />
-          </svg><span id="collectionDetailKicker">Colección de especies</span></p>
+          </svg><span id="collectionDetailKicker" data-i18n="uiSpeciesCollection">Colección de especies</span></p>
         <h1 class="v-title" id="collectionDetailTitle">Especies de la zona</h1>
         <div id="collectionDetailContent"></div>
       </section>
       <section class="view species-detail-view" data-view="species-detail" id="speciesDetailView" aria-live="polite">
         <div class="species-detail-nav">
-          <button type="button" class="species-back-button" id="speciesDetailBack">← Volver a la colección</button>
+          <button type="button" class="species-back-button" id="speciesDetailBack" data-i18n="uiBackToCollection">← Volver a la colección</button>
           <button type="button" class="species-back-button is-hidden" id="speciesDetailToCollection" hidden><svg
               class="species-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
               <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
               <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
               <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-            </svg><span id="speciesDetailToCollectionText">Ficha de la colección</span></button>
+            </svg><span id="speciesDetailToCollectionText" data-i18n="uiViewCollection">Ficha de la colección</span></button>
           <span class="nav-esc-hint" id="speciesDetailEscHint"></span>
           <div class="species-pager" id="speciesDetailPager" role="group" hidden></div>
         </div>
         <p class="v-kicker"><svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z" />
             <path d="M8 11h.01" />
-          </svg><span id="speciesDetailKicker">Ficha de especie</span></p>
+          </svg><span id="speciesDetailKicker" data-i18n="uiSpeciesProfile">Ficha de especie</span></p>
         <h1 class="v-title" id="speciesDetailTitle">Especie</h1>
         <div id="speciesDetailContent"></div>
       </section>

@@ -135,7 +135,6 @@
   background: transparent;
   color: #a9d3e6;
   font: 600 .74rem/1 var(--font-ui);
-  transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
 }
 
 .species-letters button:hover:not(:disabled) {
@@ -151,15 +150,10 @@
 }
 
 .species-letters button.is-current {
-  color: #fff;
   text-shadow: 0 0 8px rgba(var(--neon-bright), .85);
 }
 
 /* Letra por la que está pasando el indicador durante el recorrido */
-.species-letters button.is-passing {
-  color: #fff;
-  text-shadow: 0 0 10px rgba(var(--neon-bright), .95);
-}
 
 .species-letters-thumb {
   position: absolute;
@@ -168,29 +162,12 @@
   z-index: 0;
   width: 28px;
   height: 30px;
-  border: 1px solid rgba(var(--neon-bright), .6);
-  border-radius: 8px;
-  background: linear-gradient(180deg, rgba(34, 83, 108, .62), rgba(6, 30, 46, .84));
-  box-shadow: 0 0 10px rgba(var(--neon), .35), inset 0 1px 0 rgba(225, 245, 255, .14);
   opacity: 0;
   pointer-events: none;
-  transition:
-    transform .16s cubic-bezier(.3, .8, .2, 1),
-    width .16s ease,
-    height .16s ease,
-    opacity .2s ease,
-    box-shadow .2s ease;
 }
 
 .species-letters-thumb.is-ready {
   opacity: 1;
-}
-
-.species-letters-thumb.is-moving {
-  box-shadow:
-    0 0 18px rgba(var(--neon-bright), .7),
-    0 0 30px rgba(var(--neon), .4),
-    inset 0 1px 0 rgba(225, 245, 255, .2);
 }
 
 .species-letters button:disabled {
@@ -304,9 +281,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .species-letters-thumb {
-    transition: none;
-  }
 
   .species-sort-toggle::before {
     transition: none;
@@ -648,8 +622,7 @@
    opción activa; al pulsar, la opción encoge, aparece un círculo táctil y al
    soltar sale un anillo. Los colores se cambian con --tab-a / --tab-b.
    ========================================================================== */
-.species-letters,
-.species-family-chips {
+.species-letters {
   --tab-a: 110, 91, 255;
   --tab-b: 56, 198, 255;
 }
@@ -676,8 +649,7 @@
   }
 }
 
-.species-letters-thumb,
-.species-family-thumb {
+.species-letters-thumb {
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -691,8 +663,7 @@
 }
 
 /* Píldora de la base */
-.species-letters-thumb::after,
-.species-family-thumb::after {
+.species-letters-thumb::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -705,8 +676,7 @@
   box-shadow: 0 0 8px rgba(var(--tab-b), .7), 0 0 16px rgba(var(--tab-a), .45);
 }
 
-.species-letters button,
-.species-family-chips button {
+.species-letters button {
   transition:
     color .35s ease,
     text-shadow .35s ease,
@@ -715,14 +685,12 @@
     transform .14s ease;
 }
 
-.species-letters button.is-current,
-.species-family-chips button[aria-pressed="true"] {
+.species-letters button.is-current {
   color: #f2faff;
 }
 
 /* Pulsación */
-.species-letters button.is-pressing,
-.species-family-chips button.is-pressing {
+.species-letters button.is-pressing {
   transform: scale(.86);
 }
 
@@ -751,8 +719,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .species-letters-thumb,
-  .species-family-thumb {
+  .species-letters-thumb {
     transition: none;
   }
 

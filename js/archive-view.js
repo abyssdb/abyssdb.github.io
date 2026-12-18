@@ -8,6 +8,10 @@
 (function () {
   'use strict';
 
+  /* Las rutas de public/archive.js son relativas a la raíz del sitio, no a la página
+     (/en/archive/…): abyssAsset (i18n.js) las resuelve. */
+  function asset(p) { return window.abyssAsset ? window.abyssAsset(p) : p; }
+
   console.info('[archive-view] versión con vídeo cargada');
 
   var view = document.querySelector('.view[data-view="archive"]');
@@ -170,8 +174,8 @@
       img.decoding = 'async';
       img.loading = 'lazy';
       img.addEventListener('error', function () { fig.classList.add('is-broken'); img.remove(); bg.remove(); });
-      bg.src = entry.cover;
-      img.src = entry.cover;
+      bg.src = asset(entry.cover);
+      img.src = asset(entry.cover);
       fig.appendChild(bg);
       fig.appendChild(img);
     } else {
@@ -315,7 +319,7 @@
         img.decoding = 'async';
         img.loading = 'lazy';
         img.addEventListener('error', function () { fig.classList.add('is-broken'); });
-        img.src = item.img;
+        img.src = asset(item.img);
         fig.appendChild(img);
         if (item.caption) fig.appendChild(el('figcaption', null, item.caption));
         prose.appendChild(placeFigure(fig, item));
@@ -357,7 +361,7 @@
     img.alt = cfg.alt || caption;
     img.decoding = 'async';
     img.addEventListener('error', function () { fig.remove(); });
-    img.src = cfg.img;
+    img.src = asset(cfg.img);
     fig.appendChild(img);
     if (caption) fig.appendChild(el('figcaption', null, caption));
     return placeFigure(fig, cfg);
@@ -423,13 +427,13 @@
       /* El navegador solo deja autoplay en silencio; con controls:false no se fuerza el bucle. */
       if (auto) { v.muted = true; v.autoplay = true; if (!custom) v.loop = true; }
       if (item.loop) v.loop = true;
-      if (item.poster) v.poster = item.poster;
+      if (item.poster) v.poster = asset(item.poster);
       if (label) v.setAttribute('aria-label', label);
       var fails = 0;
       var failed = function (why) {
         if (fig.classList.contains('is-broken')) return;
         fig.classList.add('is-broken');
-        var abs = sources.map(function (src) { try { return new URL(src, location.href).href; } catch (e) { return src; } });
+        var abs = sources.map(function (src) { try { return new URL(asset(src), location.href).href; } catch (e) { return src; } });
         console.warn('[archive] No se pudo reproducir el vídeo (' + why + '):', abs.join(' | '));
         var box = el('div', 'arc-video-error');
         box.appendChild(el('strong', null, lang() === 'en' ? 'The video could not be loaded' : 'No se pudo cargar el vídeo'));
@@ -439,7 +443,7 @@
       v.addEventListener('error', function () { failed('formato o códec no compatible'); });
       sources.forEach(function (src) {
         var s = document.createElement('source');
-        s.src = src;
+        s.src = asset(src);
         var ext = (src.split(/[?#]/)[0].split('.').pop() || '').toLowerCase();
         if (ext === 'mp4' || ext === 'm4v') s.type = 'video/mp4';
         else if (ext === 'webm') s.type = 'video/webm';
@@ -572,7 +576,9 @@
     if (!b) return;
     activeTag = b.getAttribute('data-tag') || '';
     refreshList();
-    var again = tagsEl.querySelector('.arc-tag[data-tag="' + activeTag + '"]');
+    var again = Array.prototype.filter.call(tagsEl.querySelectorAll('.arc-tag'), function (el) {
+      return (el.getAttribute('data-tag') || '') === activeTag;
+    })[0];
     if (again) again.focus({ preventScroll: true });
   });
 
@@ -614,4 +620,9 @@
   });
 
   refreshList();
+
+  /* Página de artículo generada por build-seo: trae el texto ya escrito (para buscadores y sin JS);
+     aquí se abre el artículo completo para que funcionen sus imágenes, vídeos y el botón «Volver». */
+  var routeMeta = document.querySelector('meta[name="abyss-route"][data-article]');
+  if (routeMeta && byId(routeMeta.getAttribute('data-article'))) openEntry(routeMeta.getAttribute('data-article'));
 })();

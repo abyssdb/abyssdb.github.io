@@ -1316,10 +1316,6 @@
   .stage-body.species-detail-no-scroll .sd-view-main > .species-detail-geo {
     flex: 1 1 auto;
   }
-
-  .stage-body.species-detail-no-scroll .sd-view-main > .species-iucn {
-    flex: 1.2 1 auto;
-  }
 }
 
 @media (max-width: 480px) {
@@ -1414,7 +1410,6 @@
 @media (min-width: 769px) {
   /* Si falta altura, esta casilla es la que cede (con su scroll) y no la ficha entera */
   .stage-body.species-detail-no-scroll .sd-view-main > .species-detail-geo {
-    min-height: 78px;
     grid-template-rows: minmax(0, 1fr);
     grid-auto-rows: minmax(0, 1fr);
   }
@@ -1905,10 +1900,6 @@
 /* ---------- Fila del nombre en latín (nombre + copiar + flecha) ---------- */
 .species-detail-title-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-width: 0;
 }
 
 /* ================================================================
@@ -2253,11 +2244,8 @@
    La familia es un botón: abre las especies que la comparten.
    ================================================================ */
 .species-detail-titlebar {
-  display: flex;
   flex-wrap: nowrap;
-  align-items: baseline;
   justify-content: space-between;
-  gap: 4px 28px;
   width: 100%;
   min-width: 0;
 }

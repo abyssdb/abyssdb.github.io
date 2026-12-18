@@ -14,10 +14,31 @@
   var searchShell = document.getElementById('searchShell');
   var currentLanguage = 'es';
 
+  /* Raíz del sitio (la carpeta que contiene js/ y public/). Las páginas estáticas viven en
+     /en/…, /especies/…, etc., así que las rutas relativas no pueden resolverse contra la URL
+     de la página: se resuelven contra la ubicación de este script. */
+  var ownScript = document.currentScript;
+  var siteRoot;
+  try {
+    siteRoot = new URL('../', ownScript && ownScript.src ? ownScript.src : window.location.href).href;
+  } catch (error) { siteRoot = ''; }
+  window.ABYSS_ROOT = siteRoot;
+  window.abyssAsset = function (path) {
+    var p = String(path == null ? '' : path).trim();
+    if (!p || !siteRoot || /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(p)) return p;
+    try { return new URL(p.replace(/^\.\//, ''), siteRoot).href; } catch (error) { return p; }
+  };
+
   try {
     var savedLanguage = window.localStorage.getItem('abyssal-language');
     if (savedLanguage === 'es' || savedLanguage === 'en') currentLanguage = savedLanguage;
   } catch (error) { }
+
+  /* Las páginas generadas por build-seo (/en/…, /especies/…) declaran su idioma en
+     <meta name="abyss-route" data-lang>. Manda el de la URL, no el guardado en el navegador. */
+  var routeMeta = document.querySelector('meta[name="abyss-route"]');
+  var routeLanguage = routeMeta ? routeMeta.getAttribute('data-lang') : '';
+  if (routeLanguage === 'es' || routeLanguage === 'en') currentLanguage = routeLanguage;
 
   /* ── Efecto scramble: caracteres aleatorios parpadean hasta que cada letra
         cristaliza en su posición final de forma aleatoria ── */
@@ -120,9 +141,13 @@
     var words = dictionaries.languages[safeLanguage];
     currentLanguage = safeLanguage;
     document.documentElement.lang = safeLanguage;
-    document.title = words.pageTitle;
-    var metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc && words.metaDescription) metaDesc.setAttribute('content', words.metaDescription);
+    /* En una página generada, su <title> y su descripción son los suyos (ficha, zona…): solo se
+       sustituyen por los genéricos si la persona cambia de idioma respecto al de la página. */
+    if (!routeLanguage || routeLanguage !== safeLanguage) {
+      document.title = words.pageTitle;
+      var metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc && words.metaDescription) metaDesc.setAttribute('content', words.metaDescription);
+    }
 
     /* Lectura (sin escribir) y escritura por separado: evita layout forzado. */
     var pending = [];
@@ -354,14 +379,17 @@
   }
 
   if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-    fetch(new URL('public/data/translations.json', window.location.href), { cache: 'no-store' })
+    fetch(new URL('public/data/translations.json', siteRoot || window.location.href), { cache: 'no-store' })
       .then(function (response) {
         if (!response.ok) throw new Error('No se pudo cargar public/data/translations.json');
         return response.json();
       })
       .then(function (data) {
         if (data && data.languages && data.languages.es && data.languages.en) {
-          dictionaries = data;
+          /* Se fusiona: sustituir el diccionario borraba las claves de la línea temporal (data-loader). */
+          Object.keys(data.languages).forEach(function (lg) {
+            dictionaries.languages[lg] = Object.assign({}, dictionaries.languages[lg], data.languages[lg]);
+          });
           applyLanguage(currentLanguage);
         }
       })

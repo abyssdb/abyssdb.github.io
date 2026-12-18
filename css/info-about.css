@@ -884,20 +884,6 @@
 }
 
 /* Silueta que se ve mientras la imagen no tenga src */
-.about-photo-ph {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 46%;
-  height: auto;
-  transform: translate(-50%, -50%);
-  fill: none;
-  stroke: rgba(var(--neon-bright), .7);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 8px rgba(var(--neon), .6));
-}
 
 .about-photo {
   position: absolute;

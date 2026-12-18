@@ -797,14 +797,14 @@
               spotState.ripples.splice(rIdx, 1);
               continue;
             }
-            var p = age / 0.42;
-            var op = Math.max(0, 1 - p);
+            var rippleT = age / 0.42;
+            var op = Math.max(0, 1 - rippleT);
             sCtx.save();
             sCtx.globalAlpha = op * 0.8;
             sCtx.strokeStyle = '#ffffff';
-            sCtx.lineWidth = 2.2 * (1 - p * 0.5);
+            sCtx.lineWidth = 2.2 * (1 - rippleT * 0.5);
             sCtx.beginPath();
-            sCtx.arc(rp.x, rp.y, 10 + 26 * p, 0, Math.PI * 2);
+            sCtx.arc(rp.x, rp.y, 10 + 26 * rippleT, 0, Math.PI * 2);
             sCtx.stroke();
             sCtx.restore();
           }

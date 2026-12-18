@@ -22,7 +22,8 @@
     function createVideo() {
       var v = document.createElement('video');
       v.className = 'about-video';
-      v.src = VIDEO_SRC;
+      /* La ruta es relativa a la raíz del sitio, no a la página (/en/about/…): abyssAsset la resuelve. */
+      v.src = window.abyssAsset ? window.abyssAsset(VIDEO_SRC) : VIDEO_SRC;
       v.poster = img.getAttribute('src');
       v.preload = 'auto';
       v.playsInline = true;

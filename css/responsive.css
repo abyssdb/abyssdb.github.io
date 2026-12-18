@@ -2270,8 +2270,6 @@ html {
   .menu-wrap nav.menu > .menu-top {
     grid-column: 1 / -1;
     order: 0;
-    display: flex !important;
-    justify-content: flex-end;
     margin: 0 0 2px;
     padding: 0;
   }
@@ -2462,20 +2460,10 @@ html {
   .menu-wrap nav.menu .group:not(.open) .sub { display: none !important; }
 
   .menu-wrap nav.menu .sub-inner {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin: 0;
-    padding: 0;
-    border: 0;
   }
 
   .menu-wrap nav.menu .sub button {
-    width: 100%;
-    min-height: 44px !important;
-    margin: 0 !important;
-    padding: 6px 12px !important;
-    font-size: .8rem;
     border: 1px solid rgba(120, 190, 225, .18);
     border-radius: 14px;
   }
@@ -2502,9 +2490,7 @@ html {
     order: -1;
     position: static !important;
     flex: none;
-    height: auto !important;
     margin: 0 !important;
-    padding: 6px !important;
     transform: none !important;
     object-fit: contain;
     opacity: 1;
@@ -2523,8 +2509,6 @@ html {
 
   .menu-wrap:not(.hidden) > .menu-logo {
     width: min(78%, 360px) !important;
-    max-width: 100% !important;
-    max-height: 24dvh;
   }
 
   .menu-wrap:not(.hidden) > nav.menu {
@@ -2547,8 +2531,6 @@ html {
 
   .menu-wrap:not(.hidden) > .menu-logo {
     width: 34% !important;
-    max-width: 320px !important;
-    max-height: 70dvh;
   }
 
   .menu-wrap:not(.hidden) > nav.menu {
@@ -2573,10 +2555,6 @@ html {
 }
 
 /* Con «Zonas» abierto en vertical, filas algo más bajas para que quepa hasta «Apoyar» */
-@media (orientation: portrait) and (max-width: 900px) {
-  .menu-wrap nav.menu .sub-inner { gap: 8px; }
-  .menu-wrap nav.menu .sub button { min-height: 38px !important; }
-}
 
 @media (orientation: portrait) and (max-width: 900px) {
   .menu-wrap nav.menu:has(.group.open) > button,

@@ -25,8 +25,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = process.cwd();
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SPECIES_FILE = path.join(ROOT, 'public/data/species.js');
 const OUT_FILE = path.join(ROOT, 'public/data/fao-presence.js');
 const CACHE_DIR = path.join(ROOT, 'tools/cache');
@@ -44,13 +45,14 @@ const ONLY = arg('--only');
 const USE_GBIF = args.includes('--gbif');
 const GBIF_MAX = Number(arg('--gbif-max')) || 3000;
 const FAO_LOCAL = arg('--fao');
+if (ONLY === '' || FAO_LOCAL === '') { console.error('Falta el valor de --only o --fao.'); process.exit(1); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJSON(url, tries = 4) {
   for (let i = 1; ; i++) {
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': 'ABYSSDB build-fao-presence' } });
+      const res = await fetch(url, { headers: { 'User-Agent': 'ABYSSDB build-fao-presence' }, signal: AbortSignal.timeout(60000) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return await res.json();
     } catch (e) {
@@ -258,11 +260,12 @@ async function main() {
 
   const areas = await loadFaoAreas();
   let out = { generated: new Date().toISOString().slice(0, 10), source: USE_GBIF ? 'OBIS + GBIF' : 'OBIS', precision: PRECISION, species: {} };
-  if (ONLY && fs.existsSync(OUT_FILE)) {          // conservar el resto de especies
-    const prev = { window: {} };
-    vm.runInNewContext(fs.readFileSync(OUT_FILE, 'utf8'), prev);
-    if (prev.window.FAO_PRESENCE) out = Object.assign(prev.window.FAO_PRESENCE, { generated: out.generated });
-  }
+  // Datos anteriores: se conservan las especies que no se procesen o cuya descarga falle.
+  const prev = { window: {} };
+  if (fs.existsSync(OUT_FILE)) vm.runInNewContext(fs.readFileSync(OUT_FILE, 'utf8'), prev);
+  const old = (prev.window.FAO_PRESENCE && prev.window.FAO_PRESENCE.species) || {};
+  if (ONLY && prev.window.FAO_PRESENCE) out = Object.assign(prev.window.FAO_PRESENCE, { generated: out.generated });
+  const failed = [];
 
   for (const sp of species) {
     const name = String(sp.latin || '').trim();
@@ -285,14 +288,20 @@ async function main() {
       const iso = list.filter((c) => c.iso).length;
       console.log(`${list.length} celdas, ${iso} aisladas${USE_GBIF ? `, ${fromGbif} de GBIF` : ''}`);
     } catch (e) {
-      console.log('ERROR: ' + e.message);
+      const key = name.toLowerCase();
+      if (old[key]) out.species[key] = old[key];
+      failed.push(name);
+      console.log('ERROR: ' + e.message + (old[key] ? ' (se conservan los datos anteriores)' : ''));
     }
     await sleep(250);
   }
 
   const header = '/* Generado por tools/build-fao-presence.mjs — no editar a mano.\n' +
     '   Celdas: [geohash, registros, zona FAO, aislada (0/1)]. Fuente: ' + out.source + '. */\n';
-  fs.writeFileSync(OUT_FILE, header + 'window.FAO_PRESENCE = ' + JSON.stringify(out) + ';\n');
+  // Escritura en dos pasos: si se interrumpe, el archivo anterior sigue entero.
+  fs.writeFileSync(OUT_FILE + '.tmp', header + 'window.FAO_PRESENCE = ' + JSON.stringify(out) + ';\n');
+  fs.renameSync(OUT_FILE + '.tmp', OUT_FILE);
+  if (failed.length) { console.warn(`\n${failed.length} especies con error: ${failed.join(', ')}`); process.exitCode = 1; }
   console.log('\nEscrito', path.relative(ROOT, OUT_FILE));
 }
 

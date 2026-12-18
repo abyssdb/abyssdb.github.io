@@ -174,6 +174,11 @@
   transition: background .3s ease, border-color .3s ease, color .3s ease, box-shadow .3s ease;
 }
 
+/* En las páginas generadas (build-seo) la fila es un enlace <a> en lugar de un <button> */
+a.species-list-item {
+  text-decoration: none;
+}
+
 .species-list-item::before {
   content: "";
   position: absolute;
@@ -1348,16 +1353,6 @@ html[lang="en"] .species-collection-card.is-list-open .species-collection-headin
    species-collection-detail-card (js/collection-info.js). No empuja ni
    sustituye contenido: cubre la card con la descripción y un botón de cierre.
    ========================================================================== */
-@keyframes ciTextIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 
 .species-collection-detail-card.ci-card {
   position: relative;
@@ -1647,47 +1642,6 @@ html[lang="en"] .species-collection-card.is-list-open .species-collection-headin
   font-weight: inherit;
 }
 
-.ci-close {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1.5px solid rgba(var(--neon-bright), .85);
-  background: linear-gradient(180deg, #010409, #020914);
-  color: #9fc7d4;
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, .8),
-    0 0 12px rgba(var(--neon), .45),
-    inset 0 0 8px rgba(var(--neon), .2);
-  cursor: url('../public/cursor/cursor_hover.cur'), pointer;
-  transition: color .25s ease, transform .35s cubic-bezier(.3, .8, .2, 1);
-}
-
-.ci-close svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.ci-close:hover,
-.ci-close:focus-visible {
-  color: #fff;
-  transform: rotate(90deg);
-  animation: buttonNeon 4s ease-in-out infinite;
-}
-
-.ci-close:focus-visible {
-  outline: 2px solid rgba(105, 205, 240, .8);
-  outline-offset: 3px;
-}
-
 /* Cuerpo: raíl de progreso + texto */
 .ci-body {
   --p: 0;
@@ -1917,7 +1871,6 @@ html[lang="en"] .species-collection-card.is-list-open .species-collection-headin
   .ci-overlay::before,
   .ci-sheet-head,
   .ci-sheet-head::after,
-  .ci-close,
   .ci-text p,
   .ci-foot,
   .ci-rail i {
@@ -1926,7 +1879,6 @@ html[lang="en"] .species-collection-card.is-list-open .species-collection-headin
   }
 
   .ci-bubbles i,
-  .ci-close:hover,
   .species-collection-detail-card.ci-desc-open .ci-overlay {
     animation: none !important;
   }

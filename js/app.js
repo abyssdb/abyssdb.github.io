@@ -242,7 +242,6 @@
           // El estallido expulsa microburbujas en abanico, todas con impulso
           // ascendente. Las trayectorias se resuelven con fórmulas ligeras.
           if (burstAge < 250 && p.burstBits && p.burstBits.length) {
-            var burstT = burstAge * .001;
             var popT = p.popAt * .001;
             var burstX = p.x + p.vx * popT + .5 * p.ax * popT * popT +
               Math.sin(popT * p.wave + p.phase) * p.drift +
@@ -300,6 +299,7 @@
     var isMobile = mq.matches || window.innerWidth <= 768;
     if (isMobile) {
       menuWrap.classList.add('hidden');
+      var menuBackdrop = document.getElementById('menuBackdrop');
       if (menuBackdrop) menuBackdrop.classList.remove('is-active');
       openBtn.classList.add('visible');
     }
@@ -480,7 +480,6 @@
   var letterBtns = {};          // letra → botón
   var thumbLetter = '';         // letra sobre la que está el indicador
   var letterTravel = 0;         // temporizador del recorrido letra a letra
-  var letterLock = false;       // true: el desplazamiento no cambia la letra elegida con un clic
   /* Filtro por familia (vista "Especies") */
   var familyBar = document.getElementById('speciesFamily');
   var familyPicker = document.getElementById('speciesFamilyPicker');
@@ -1008,7 +1007,7 @@
           return;
         }
         if (tried > 0) { try { console.warn('[img_specie] falla ' + queue[tried - 1] + ' → pruebo ' + queue[tried]) } catch (_) { } }
-        pic.src = queue[tried++];
+        pic.src = window.abyssAsset ? window.abyssAsset(queue[tried++]) : queue[tried++];
       }
       pic.addEventListener('error', next);
       container.appendChild(pic);
@@ -1018,7 +1017,7 @@
     var src = getImageSource(item);
     if (src) {
       var img = document.createElement('img');
-      img.src = src; img.alt = alt || ''; img.loading = 'lazy'; img.decoding = 'async';
+      img.src = window.abyssAsset ? window.abyssAsset(src) : src; img.alt = alt || ''; img.loading = 'lazy'; img.decoding = 'async';
       img.addEventListener('error', function () { img.remove(); if (!container.querySelector('.species-image-placeholder')) createImagePlaceholder(container) });
       container.appendChild(img);
     } else createImagePlaceholder(container);
@@ -1426,7 +1425,6 @@
   // sus coordenadas; el botón "Copiar" deja "marker": { "x": …, "y": … }, listo para pegar en species.js.
   function enableMarkerPicker(media, marker) {
     if (!/[?&]speciecoord\b/.test(window.location.search)) return;
-    var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
     var labels = { hint: tx('uiMarkerHint'), copy: tx('uiMarkerCopy'), copied: tx('uiMarkerCopied'), hide: tx('uiMarkerHide'), show: tx('uiMarkerShow') };
     media.classList.add('is-marker-picker');
 
@@ -1513,8 +1511,6 @@
     var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
     var commonName = lang === 'en' ? (imageItem.name || imageItem.nombre || tx('uiSpeciesCollection')) : (imageItem.nombre || imageItem.name || tx('uiSpeciesCollection'));
     collectionDetailKicker.textContent = tx('uiSpeciesCollection');
-    var zoneWords = currentWords();
-    var zoneLabel = zoneConfig[activeZone] ? (zoneWords[zoneConfig[activeZone].labelKey] || zoneTitle.textContent) : zoneTitle.textContent;
     var zonePluralKey = zoneConfig[activeZone] ? 'uiZoneSpecies_' + zoneConfig[activeZone].labelKey : '';
     collectionDetailTitle.textContent = (zonePluralKey && currentWords()[zonePluralKey]) ? tx(zonePluralKey) : tx('uiSpeciesInThisZone');
     collectionDetailBack.textContent = tx('uiBackToZone');
@@ -2672,7 +2668,6 @@
     // Barra de letras: '#' (todas) al inicio; solo están activas las letras que tienen especies.
     var alphabet = ['#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), [NONAME_LETTER]);   // «-» = sin nombre común, al final
     if (letterTravel) { clearInterval(letterTravel); letterTravel = 0 }
-    letterLock = false;
     lettersThumb = document.createElement('span');
     lettersThumb.className = 'species-letters-thumb';
     lettersThumb.setAttribute('aria-hidden', 'true');
@@ -2810,25 +2805,6 @@
     thumbLetter = letter;
     glideThumb(lettersThumb, indexLetters, button, between, { speed: speed, onArrive: function () { setCurrentLetterClass(letter) } });
   }
-
-  // Cambio por desplazamiento de la lista: el indicador se estira hasta la nueva letra.
-  function setLetterFromScroll(letter) {
-    if (letterLock || letter === thumbLetter) return;
-    glideLetters(letter, .7);
-  }
-
-  // Clic en una letra: el indicador se estira por encima de las letras intermedias
-  // iluminándolas a su paso y aterriza con un pequeño rebote.
-  function goToLetter(letter) {
-    if (letterOrder.indexOf(letter) < 0) return;
-    letterLock = true; // la letra elegida se mantiene hasta que la persona vuelva a desplazar la lista
-    glideLetters(letter, 1);
-  }
-
-  // Cualquier gesto de desplazamiento de la persona devuelve el control al scroll.
-  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (type) {
-    body.addEventListener(type, function () { letterLock = false }, { passive: true });
-  });
 
   attachTabPress(indexLetters);
 
@@ -3060,4 +3036,58 @@
     stageRect = null;
     stage.style.setProperty('--mx', '50%'); stage.style.setProperty('--my', '50%');
   }, { passive: true });
+  /* ---------- Páginas generadas por build-seo (/es/zonas/…, /en/species/…) ----------
+     El HTML estático de la ruta (meta abyss-route) se sustituye por la versión interactiva:
+     tarjetas con desplegable, haz de luz y marcador sobre la imagen, ficha, etc. Sin esto las
+     filas seguían siendo enlaces estáticos y los efectos de JavaScript no existían. */
+  (function hydrateStaticRoute() {
+    var meta = document.querySelector('meta[name="abyss-route"]');
+    if (!meta) return;
+    var view = meta.getAttribute('data-view');
+    var zone = meta.getAttribute('data-zone');
+    var collSlug = meta.getAttribute('data-collection');
+    var speciesSlug = meta.getAttribute('data-species');
+    if (!view || view === 'info') return;
+
+    function slug(str) {
+      var t = String(str == null ? '' : str).trim().toLowerCase();
+      if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return t.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    function slugOfSpecies(item) { return slug(item.latin || item.nombre || item.name || item.id); }
+    function slugOfGroup(group) {
+      var stem = String(group.image || '').split(/[?#]/)[0].split('/').pop().replace(/\.[^.]+$/, '');
+      return slug(stem || group.key);
+    }
+
+    try {
+      /* Sin animaciones de entrada: la página ya estaba pintada y no debe "parpadear". */
+      detailRevealEnabled = false;
+      var all = (window.ABYSS_DATA && Array.isArray(window.ABYSS_DATA.species)) ? window.ABYSS_DATA.species : [];
+
+      if (view === 'zone' && zone) {
+        renderZone(zone);
+        showView('zone');
+      } else if (view === 'collection-detail' && zone) {
+        renderZone(zone);
+        var group = getZoneGroups(zone).find(function (g) { return slugOfGroup(g) === collSlug; });
+        if (group) openCollectionDetail(group.items, group.representative);
+        else showView('zone');
+      } else if (view === 'species-index') {
+        renderSpeciesIndex();
+        showView('species-index');
+      } else if (view === 'species-detail' && speciesSlug) {
+        var item = all.find(function (it) { return slugOfSpecies(it) === speciesSlug; });
+        if (item) {
+          var z = normalizeZone(item.zone);
+          if (zoneConfig[z]) renderZone(z);
+          openSpeciesDetail(item, 'zone');
+        }
+      }
+    } catch (error) {
+      try { console.warn('[hydrate] no se pudo activar la versión interactiva de la ruta', error); } catch (_) { }
+    } finally {
+      detailRevealEnabled = true;
+    }
+  })();
 })();

@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,6 +37,16 @@ loadScriptWindow('public/data/collection-descriptions.js', win);
 
 const speciesList = (win.ABYSS_DATA && win.ABYSS_DATA.species) || [];
 const translations = (win.TRANSLATIONS && win.TRANSLATIONS.languages) || { es: {}, en: {} };
+
+/* translations.json es la fuente de textos de la web: si existe, sus claves mandan sobre
+   las de translations.js (que solo rellena las que falten, p. ej. uiTaxonomy). */
+for (const rel of ['public/data/translations.json', 'translations.json']) {
+  const full = path.join(ROOT, rel);
+  if (!fs.existsSync(full)) continue;
+  const json = JSON.parse(fs.readFileSync(full, 'utf8')).languages || {};
+  for (const lg of ['es', 'en']) translations[lg] = Object.assign({}, translations[lg], json[lg] || {});
+  break;
+}
 const timeline = win.TIMELINE_DATA || { ui: {}, events: [] };
 const archive = win.ARCHIVE_DATA || { tags: {}, entries: [] };
 const collDescs = win.COLLECTION_DESCRIPTIONS || { ui: {}, collections: {} };
@@ -49,6 +60,14 @@ for (const lg of ['es', 'en']) {
     translations[lg][`tl${i + 1}Title`] = t.title;
     translations[lg][`tl${i + 1}Text`] = t.text;
   });
+}
+
+/* Avisa de las claves data-i18n de index.html que no tienen texto en inglés (o es igual al español). */
+{
+  const rootSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const keys = new Set([...rootSrc.matchAll(/data-i18n(?:-[a-z-]+)?="([^"]+)"/g)].map((m) => m[1]));
+  const missing = [...keys].filter((k) => !(k in translations.en));
+  if (missing.length) console.warn(`AVISO: ${missing.length} claves de index.html sin texto en inglés: ${missing.join(', ')}`);
 }
 
 /* ---------- Shared Helpers (mirroring js/core.js) ---------- */
@@ -116,6 +135,40 @@ function commonName(item, lang) {
   const alt = ownCommonName(item, lang === 'en' ? 'es' : 'en');
   return own || alt || item.latin || '';
 }
+/* Fila de especie: misma estructura que createSpeciesRowButton() de app.js, para que la maqueta
+   estática use exactamente el CSS de species-collection.css / species-index.css
+   (rejilla «número · nombre · flecha»). Es un <a> para que los buscadores sigan el enlace. */
+/* Texto de la interfaz como tx() de app.js: idioma activo y, si falta, castellano; {n} se sustituye. */
+function tx(lang, key, vars) {
+  let t = (translations[lang] || {})[key];
+  if (t == null) t = (translations.es || {})[key];
+  t = t == null ? '' : String(t);
+  if (vars) for (const k of Object.keys(vars)) t = t.split(`{${k}}`).join(vars[k]);
+  return t;
+}
+function speciesCountText(lang, n) { return tx(lang, n === 1 ? 'uiSpeciesOne' : 'uiSpeciesMany', { n }); }
+/* Capa de partículas de cada fila (la misma que createSpeciesRowButton de app.js), con valores
+   deterministas para que el HTML generado no cambie en cada ejecución. */
+function rowParticlesHtml(seed) {
+  const h = (n) => { const x = Math.sin(127.1 * n + 311.7) * 43758.5453; return x - Math.floor(x); };
+  let out = '<span class="suggestion-particles" aria-hidden="true">';
+  for (let i = 0; i < 8; i++) {
+    const k = seed * 8 + i;
+    out += `<i style="--x:${(7 + h(k) * 86).toFixed(1)}%;--size:${(1 + h(k + 100) * 1.5).toFixed(2)}px;--delay:${(-h(k + 200) * 4).toFixed(2)}s;--duration:${(3.2 + h(k + 300) * 2.2).toFixed(2)}s;--drift:${((h(k + 400) - .5) * 22).toFixed(1)}px"></i>`;
+  }
+  return out + '</span>';
+}
+function speciesRowHtml(href, index, name, sub, opts = {}) {
+  const nameCls = 'species-list-name' + (opts.nameLatin ? ' is-latin' : '');
+  const subCls = 'species-list-latin' + (opts.subCommon ? ' is-common' : '');
+  return `<a class="species-list-item" href="${escAttr(href)}" style="--i:${Math.min(index, 12)}">`
+    + rowParticlesHtml(index)
+    + `<span class="species-list-index">${String(index + 1).padStart(2, '0')}</span>`
+    + `<span class="species-list-copy"><span class="${nameCls}">${escHtml(name)}</span>`
+    + (sub ? `<span class="${subCls}">${escHtml(sub)}</span>` : '')
+    + `</span><span class="species-list-arrow" aria-hidden="true">›</span></a>`;
+}
+
 function taxonomyParts(item) {
   return String(item.taxonomy || '').trim().split(/\s*[›>]\s*/).filter(Boolean);
 }
@@ -147,8 +200,9 @@ function cleanPublicPath(raw) {
   return String(raw || '').trim().replace(/^\.\//, '').replace(/^\/+/, '');
 }
 function existingSpeciesImage(item) {
-  const raw = cleanPublicPath(item.img_specie || '');
+  let raw = cleanPublicPath(item.img_specie || '').replace(/\\/g, '/');
   if (!raw) return '';
+  if (!raw.includes('/')) raw = `public/species_galleries/${raw}`;   /* como app.js: nombre suelto = carpeta de galerías */
   if (fs.existsSync(path.join(ROOT, raw))) return raw;
   const base = raw.replace(/\.[^.]+$/, '');
   for (const ext of ['jpeg', 'jpg', 'png', 'webp', 'avif']) {
@@ -215,12 +269,18 @@ function translateHtmlAttributes(html, lang) {
   return out;
 }
 
+/* Las páginas se generan en subcarpetas (/en/zones/abyssal/…): toda ruta relativa de la plantilla
+   (css/, js/, public/…, img/…, enlaces internos) debe subir hasta la raíz. Se reescribe cualquier
+   valor relativo de href / src / poster / data-src, no solo unas carpetas concretas, para que no se
+   pierda ninguna imagen, vídeo, hoja de estilos o script. Quedan intactos: URLs absolutas, rutas que
+   empiezan por «/», anclas (#), data:, mailto:, rutas ya subidas (../) y plantillas ({…}). */
 function rewriteRelativePaths(html, depth) {
   const prefix = '../'.repeat(depth);
   if (!prefix) return html;
-  return html
-    .replace(/(href|src)="(css\/|js\/|public\/)/g, `$1="${prefix}$2`)
-    .replace(/href="(en\/|especies\/|zonas\/|archivo\/|acerca-de\/)/g, `href="${prefix}$1`);
+  return html.replace(
+    /(<[a-z][a-z0-9-]*\b[^>]*?\s(?:href|src|poster|data-src)=")(?![a-z][a-z0-9+.-]*:|\/|#|\.\.\/|\{|")([^"]+)"/gi,
+    (_m, before, url) => `${before}${prefix}${url.replace(/^\.\//, '')}"`
+  );
 }
 
 function setActiveView(html, activeViewName, preRenderedMap = {}) {
@@ -239,55 +299,59 @@ function setActiveView(html, activeViewName, preRenderedMap = {}) {
     if (elId === 'archiveArticleBody') {
       out = out.replace(/(<article class="arc-article" id="archiveArticle")\s+hidden(>)/i, '$1$2');
       out = out.replace(/(<div class="arc-list" id="archiveList"[^>]*)(>)/i, '$1 hidden$2');
-      out = out.replace(/(<div class="arc-article-body">)(<\/div>)/i, `$1${innerHtml}$2`);
+      out = out.replace(/(<div class="arc-article-body">)(<\/div>)/i, (_m, open, close) => open + innerHtml + close);
       continue;
     }
     const re = new RegExp(`(<[a-z0-9-]+\\b[^>]*id="${elId}"[^>]*>)([\\s\\S]*?)(<\\/[a-z0-9-]+>)`, 'i');
-    out = out.replace(re, `$1${innerHtml}$3`);
+    out = out.replace(re, (_m, open, _old, close) => open + innerHtml + close);
   }
   return out;
 }
 
 function replaceHeadBlock(html, meta) {
-  let out = html.replace(/<html lang="[^"]*">/, `<html lang="${meta.lang}">`);
-  out = out.replace(/<title>[\s\S]*?<\/title>/, `<title>${escHtml(meta.title)}</title>`);
-  out = out.replace(/<meta name="description"[\s\S]*?>/, `<meta name="description" content="${escAttr(meta.description)}">`);
-  out = out.replace(/<meta name="keywords"[\s\S]*?>/, `<meta name="keywords" content="${escAttr(meta.keywords)}">`);
-  out = out.replace(/<meta name="robots"[^>]*>/, `<meta name="robots" content="${escAttr(meta.robots)}">`);
-  out = out.replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${escAttr(meta.canonical)}">`);
+  let out = html.replace(/<html lang="[^"]*">/, () => `<html lang="${meta.lang}">`);
+  out = out.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escHtml(meta.title)}</title>`);
+  out = out.replace(/<meta name="description"[\s\S]*?>/, () => `<meta name="description" content="${escAttr(meta.description)}">`);
+  out = out.replace(/<meta name="keywords"[\s\S]*?>/, () => `<meta name="keywords" content="${escAttr(meta.keywords)}">`);
+  out = out.replace(/<meta name="robots"[^>]*>/, () => `<meta name="robots" content="${escAttr(meta.robots)}">`);
+  out = out.replace(/<link rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${escAttr(meta.canonical)}">`);
 
   // Replace existing hreflang links cleanly
   out = out.replace(/\s*<link rel="alternate" hreflang="[^"]*"[^>]*>/g, '');
   const altLinks = [
     meta.altEs ? `\n  <link rel="alternate" hreflang="es" href="${escAttr(meta.altEs)}">` : '',
     meta.altEn ? `\n  <link rel="alternate" hreflang="en" href="${escAttr(meta.altEn)}">` : '',
-    meta.altDefault ? `\n  <link rel="alternate" hreflang="x-default" href="${escAttr(meta.altDefault)}">` : '',
+    meta.altEs && meta.altEn ? `\n  <link rel="alternate" hreflang="x-default" href="${escAttr(meta.altEs)}">` : '',
     meta.routeMeta ? `\n  ${meta.routeMeta}` : ''
   ].join('');
-  out = out.replace(/(<link rel="canonical"[^>]*>)/, `$1${altLinks}`);
+  out = out.replace(/(<link rel="canonical"[^>]*>)/, (tag) => tag + altLinks);
 
-  out = out.replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${escAttr(meta.canonical)}">`);
-  out = out.replace(/<meta property="og:type"[^>]*>/, `<meta property="og:type" content="${escAttr(meta.ogType || 'website')}">`);
-  out = out.replace(/<meta property="og:locale"[^>]*>/, `<meta property="og:locale" content="${meta.lang === 'en' ? 'en_US' : 'es_ES'}">`);
-  out = out.replace(/<meta property="og:locale:alternate"[^>]*>/, `<meta property="og:locale:alternate" content="${meta.lang === 'en' ? 'es_ES' : 'en_US'}">`);
-  out = out.replace(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${escAttr(meta.title)}">`);
-  out = out.replace(/<meta property="og:description"[\s\S]*?>/, `<meta property="og:description" content="${escAttr(meta.description)}">`);
-  out = out.replace(/<meta property="og:image"[^>]*>/, `<meta property="og:image" content="${escAttr(meta.image)}">`);
-  out = out.replace(/<meta property="og:image:alt"[^>]*>/, `<meta property="og:image:alt" content="${escAttr(meta.imageAlt)}">`);
+  out = out.replace(/<meta property="og:url"[^>]*>/, () => `<meta property="og:url" content="${escAttr(meta.canonical)}">`);
+  out = out.replace(/<meta property="og:type"[^>]*>/, () => `<meta property="og:type" content="${escAttr(meta.ogType || 'website')}">`);
+  out = out.replace(/<meta property="og:locale"[^>]*>/, () => `<meta property="og:locale" content="${meta.lang === 'en' ? 'en_US' : 'es_ES'}">`);
+  out = out.replace(/<meta property="og:locale:alternate"[^>]*>/, () => `<meta property="og:locale:alternate" content="${meta.lang === 'en' ? 'es_ES' : 'en_US'}">`);
+  out = out.replace(/<meta property="og:title"[^>]*>/, () => `<meta property="og:title" content="${escAttr(meta.title)}">`);
+  out = out.replace(/<meta property="og:description"[\s\S]*?>/, () => `<meta property="og:description" content="${escAttr(meta.description)}">`);
+  out = out.replace(/<meta property="og:image"[^>]*>/, () => `<meta property="og:image" content="${escAttr(meta.image)}">`);
+  out = out.replace(/<meta property="og:image:alt"[^>]*>/, () => `<meta property="og:image:alt" content="${escAttr(meta.imageAlt)}">`);
   if (meta.image !== DEFAULT_OG_IMAGE) {
     out = out.replace(/\s*<meta property="og:image:width"[^>]*>/, '');
     out = out.replace(/\s*<meta property="og:image:height"[^>]*>/, '');
   }
-  out = out.replace(/<meta name="twitter:card"[^>]*>/, `<meta name="twitter:card" content="${escAttr(meta.twitterCard || 'summary')}">`);
-  out = out.replace(/<meta name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${escAttr(meta.title)}">`);
-  out = out.replace(/<meta name="twitter:description"[\s\S]*?>/, `<meta name="twitter:description" content="${escAttr(meta.description)}">`);
-  out = out.replace(/<meta name="twitter:image"[^>]*>/, `<meta name="twitter:image" content="${escAttr(meta.image)}">`);
-  out = out.replace(/<meta name="twitter:image:alt"[^>]*>/, `<meta name="twitter:image:alt" content="${escAttr(meta.imageAlt)}">`);
+  out = out.replace(/<meta name="twitter:card"[^>]*>/, () => `<meta name="twitter:card" content="${escAttr(meta.twitterCard || 'summary')}">`);
+  out = out.replace(/<meta name="twitter:title"[^>]*>/, () => `<meta name="twitter:title" content="${escAttr(meta.title)}">`);
+  out = out.replace(/<meta name="twitter:description"[\s\S]*?>/, () => `<meta name="twitter:description" content="${escAttr(meta.description)}">`);
+  out = out.replace(/<meta name="twitter:image"[^>]*>/, () => `<meta name="twitter:image" content="${escAttr(meta.image)}">`);
+  out = out.replace(/<meta name="twitter:image:alt"[^>]*>/, () => `<meta name="twitter:image:alt" content="${escAttr(meta.imageAlt)}">`);
 
   out = out.replace(
     /<script type="application\/ld\+json" id="abyss-ld-json">[\s\S]*?<\/script>/,
-    `<script type="application/ld+json" id="abyss-ld-json">\n  ${JSON.stringify(meta.jsonLd)}\n  </script>`
+    () => `<script type="application/ld+json" id="abyss-ld-json">\n  ${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}\n  </script>`
   );
+  // Si la plantilla no trae el bloque de datos estructurados, se añade
+  if (!out.includes('id="abyss-ld-json"')) {
+    out = out.replace('</head>', () => `  <script type="application/ld+json" id="abyss-ld-json">${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}</script>\n</head>`);
+  }
   return out;
 }
 
@@ -300,18 +364,23 @@ function breadcrumbSchema(crumbs) {
   };
 }
 
+function pageFile(url) {
+  return path.join(ROOT, url.slice(SITE_ORIGIN.length), 'index.html');
+}
+
 function writePage(relOutPath, config) {
   const depth = relOutPath.split('/').length - 1;
   const prefix = '../'.repeat(depth);
   let html = translateHtmlAttributes(rootHtml, config.lang);
   html = setActiveView(html, config.view, config.preRendered || {});
+  if (config.view === 'zone') html = html.replace(/(<div class="species-grid" id="zoneSpeciesGrid")(?![^>]*data-density)/, '$1 data-density="comfortable"');
   html = replaceHeadBlock(html, config.meta);
   html = rewriteRelativePaths(html, depth);
   if (config.lang === 'en') {
     html = html.replace(/<noscript>\s*<nav\b[\s\S]*?<\/nav>\s*<\/noscript>/i, `<noscript>
     <nav aria-label="Navigation without JavaScript">
       <ul>
-        <li><a href="${prefix}">ABYSSDB en Español</a></li>
+        <li><a href="${prefix}es/">ABYSSDB en Español</a></li>
         <li><a href="${prefix}en/species/">Deep-sea species index</a></li>
         <li><a href="${prefix}en/zones/mesopelagic/">Mesopelagic zone</a></li>
         <li><a href="${prefix}en/zones/upper-bathypelagic/">Upper bathypelagic zone</a></li>
@@ -327,35 +396,33 @@ function writePage(relOutPath, config) {
   const fullOut = path.join(ROOT, relOutPath);
   fs.mkdirSync(path.dirname(fullOut), { recursive: true });
   fs.writeFileSync(fullOut, html, 'utf8');
+  if (written.has(relOutPath)) console.warn(`AVISO: dos contenidos generan ${relOutPath} (slug repetido).`);
+  written.add(relOutPath);
 }
 
 /* ---------- Sitemap & Page Definitions ---------- */
 const sitemapEntries = [];
-let generatedCount = 0;
+const written = new Set();
 
-function registerSitemap(esPath, enPath, priority = '0.7', changefreq = 'monthly') {
+function registerSitemap(esPath, enPath) {
   if (esPath) {
     sitemapEntries.push({
       loc: `${SITE_ORIGIN}${esPath}`,
       es: `${SITE_ORIGIN}${esPath}`,
-      en: enPath ? `${SITE_ORIGIN}${enPath}` : null,
-      priority, changefreq
+      en: enPath ? `${SITE_ORIGIN}${enPath}` : null
     });
   }
   if (enPath) {
     sitemapEntries.push({
       loc: `${SITE_ORIGIN}${enPath}`,
       es: esPath ? `${SITE_ORIGIN}${esPath}` : null,
-      en: `${SITE_ORIGIN}${enPath}`,
-      priority, changefreq
+      en: `${SITE_ORIGIN}${enPath}`
     });
   }
 }
 
-/* 1) Home: / (index.html already exists) and /en/ */
-registerSitemap('/', '/en/', '1.0', 'weekly');
-sitemapEntries[0].xDefault = `${SITE_ORIGIN}/`;
-sitemapEntries[1].xDefault = `${SITE_ORIGIN}/`;
+/* 1) Home: /es/ and /en/ (el index.html de la raíz es solo la plantilla y la puerta de entrada) */
+registerSitemap('/es/', '/en/');
 
 writePage('en/index.html', {
   lang: 'en',
@@ -367,9 +434,8 @@ writePage('en/index.html', {
     keywords: 'abyssal fish encyclopedia, deep-sea fish, deep-sea marine life, abyssal fauna, deep-sea species, scientific fish names, abyssal marine biodiversity, deep-ocean fish',
     robots: 'index, follow, max-image-preview:large',
     canonical: `${SITE_ORIGIN}/en/`,
-    altEs: `${SITE_ORIGIN}/`,
+    altEs: `${SITE_ORIGIN}/es/`,
     altEn: `${SITE_ORIGIN}/en/`,
-    altDefault: `${SITE_ORIGIN}/`,
     routeMeta: '<meta name="abyss-route" data-view="info" data-lang="en">',
     image: DEFAULT_OG_IMAGE,
     imageAlt: 'ABYSSDB — Visual encyclopedia of deep-sea fish',
@@ -392,48 +458,95 @@ writePage('en/index.html', {
     }
   }
 });
-generatedCount++;
+
+writePage('es/index.html', {
+  lang: 'es',
+  view: 'info',
+  meta: {
+    lang: 'es',
+    title: translations.es.pageTitle,
+    description: translations.es.metaDescription,
+    keywords: 'peces abisales, fauna abisal, zonas del océano, océano profundo, zona abisopelágica, zona batipelágica, mar profundo, enciclopedia marina, especies marinas, pez pescador, enciclopedia abisal',
+    robots: 'index, follow, max-image-preview:large',
+    canonical: `${SITE_ORIGIN}/es/`,
+    altEs: `${SITE_ORIGIN}/es/`,
+    altEn: `${SITE_ORIGIN}/en/`,
+    routeMeta: '<meta name="abyss-route" data-view="info" data-lang="es">',
+    image: DEFAULT_OG_IMAGE,
+    imageAlt: 'ABYSSDB — Enciclopedia visual de peces abisales',
+    twitterCard: 'summary',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`,
+          name: 'ABYSSDB', alternateName: 'Abyssal Depth', url: `${SITE_ORIGIN}/`,
+          description: translations.es.metaDescription, inLanguage: ['es', 'en']
+        },
+        {
+          '@type': 'WebPage', '@id': `${SITE_ORIGIN}/es/`,
+          url: `${SITE_ORIGIN}/es/`, name: translations.es.pageTitle,
+          description: translations.es.metaDescription, inLanguage: 'es',
+          isPartOf: { '@id': `${SITE_ORIGIN}/#website` }
+        }
+      ]
+    }
+  }
+});
 
 /* 2) Zones & Collections */
+{
+  const orphan = speciesList.filter((s) => !ZONE_CONFIG[normalizeZone(s.zone)]);
+  if (orphan.length) console.warn(`AVISO: ${orphan.length} especies con zona no reconocida (no saldrán en ninguna página de zona): ${orphan.slice(0, 12).map((s) => `${s.latin || s.id} [${s.zone}]`).join('; ')}${orphan.length > 12 ? '…' : ''}`);
+}
 for (const zKey of ZONE_ORDER) {
   const zc = ZONE_CONFIG[zKey];
   const matching = speciesList.filter((s) => normalizeZone(s.zone) === zKey);
   const groups = groupSpeciesByImage(matching);
   const hasSpecies = matching.length > 0;
-  const pathEs = `/zonas/${zc.slugEs}/`;
+  const pathEs = `/es/zonas/${zc.slugEs}/`;
   const pathEn = `/en/zones/${zc.slugEn}/`;
 
-  if (hasSpecies) registerSitemap(pathEs, pathEn, '0.85', 'weekly');
+  if (hasSpecies) registerSitemap(pathEs, pathEn);
 
   for (const lang of ['es', 'en']) {
     const w = translations[lang];
     const zLabel = w[zc.labelKey] || zKey;
     const zDesc = w[zc.descriptionKey] || '';
     const depthTxt = lang === 'en' ? zc.depthEn : zc.depthEs;
-    const prefix = '../'.repeat(lang === 'en' ? 3 : 2);
+    const prefix = '../'.repeat(3);
     const title = lang === 'en'
       ? `${zLabel} zone (${depthTxt}) | Deep-sea fish — ABYSSDB`
       : `Zona ${zLabel.toLowerCase()} (${depthTxt}) | Peces abisales — ABYSSDB`;
-    const description = lang === 'en'
+    const description = truncateDesc(lang === 'en'
       ? `${zLabel} (${depthTxt}): ${zDesc} Browse illustrated deep-sea species collections and biological profiles.`
-      : `Zona ${zLabel.toLowerCase()} (${depthTxt}): ${zDesc} Explora láminas y fichas de especies marinas abisales.`;
+      : `Zona ${zLabel.toLowerCase()} (${depthTxt}): ${zDesc} Explora láminas y fichas de especies marinas abisales.`);
     const canonical = `${SITE_ORIGIN}${lang === 'en' ? pathEn : pathEs}`;
 
     const gridHtml = hasSpecies
       ? groups.map((g, gi) => {
           const cSlug = collectionSlug(g);
-          const collHref = `${prefix}${lang === 'en' ? `en/zones/${zc.slugEn}` : `zonas/${zc.slugEs}`}/${cSlug}/`;
           const imgPath = cleanPublicPath(g.image);
-          const rows = g.items.map((sp) => {
-            const spHref = `${prefix}${lang === 'en' ? 'en/species' : 'especies'}/${speciesSlug(sp)}/`;
-            const cname = capitalize(commonName(sp, lang));
-            return `<a class="species-list-item" href="${escAttr(spHref)}"><span class="species-list-copy"><span class="species-list-name">${escHtml(cname)}</span> <span class="species-list-latin">${escHtml(capitalize(sp.latin))}</span></span></a>`;
+          const firstSpHref = `${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(g.items[0])}/`;
+          /* Una lámina sin imagen no tiene página de colección: el enlace va a su primera especie. */
+          const targetHref = imgPath ? `${prefix}${lang === 'en' ? `en/zones/${zc.slugEn}` : `es/zonas/${zc.slugEs}`}/${cSlug}/` : firstSpHref;
+          const rows = g.items.map((sp, si) => {
+            const spHref = `${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(sp)}/`;
+            return speciesRowHtml(spHref, si, capitalize(commonName(sp, lang)), capitalize(sp.latin));
           }).join('');
-          return `<article class="species-collection-card"><a class="species-collection-visual" href="${escAttr(collHref)}"><img src="${escAttr(prefix + imgPath)}" alt="${escAttr(collectionAltText(g, zKey, lang))}" loading="${gi < 3 ? 'eager' : 'lazy'}" decoding="async"></a><div class="species-collection-body">${rows}</div></article>`;
+          const headNames = g.items.slice(0, 2).map((it) => capitalize(ownCommonName(it, lang) || it.latin || '')).filter(Boolean).join(' · ');
+          const visual = imgPath
+            ? `<img src="${escAttr(prefix + imgPath)}" alt="${escAttr(collectionAltText(g, zKey, lang))}" loading="${gi < 3 ? 'eager' : 'lazy'}" decoding="async">`
+            : '<span class="species-image-placeholder" aria-hidden="true"></span>';
+          const listId = `species-collection-list-${gi + 1}`;
+          const headLabel = tx(lang, 'uiSpeciesHeading') || headNames;
+          return `<article class="species-collection-card sc-reveal" style="--i:${Math.min(gi, 12)}"><a class="species-collection-visual" href="${escAttr(targetHref)}"${imgPath ? '' : ` aria-label="${escAttr(headNames)}"`}>${visual}</a>`
+            + `<div class="species-collection-body"><a class="species-collection-heading" style="text-decoration:none" href="${escAttr(targetHref)}" aria-controls="${listId}"><strong>${escHtml(headLabel)}</strong><span class="species-collection-count">${escHtml(speciesCountText(lang, g.items.length))}</span><span class="species-collection-chevron" aria-hidden="true">⌄</span></a>`
+            + `<div class="species-collection-list" id="${listId}" aria-hidden="true">${rows}</div></div></article>`;
         }).join('')
       : `<p class="species-empty">${escHtml(w.uiZoneEmpty || '')}</p>`;
 
-    writePage(`${lang === 'en' ? 'en/zones/' + zc.slugEn : 'zonas/' + zc.slugEs}/index.html`, {
+    writePage(`${lang === 'en' ? 'en/zones/' + zc.slugEn : 'es/zonas/' + zc.slugEs}/index.html`, {
       lang,
       view: 'zone',
       preRendered: {
@@ -458,45 +571,53 @@ for (const zKey of ZONE_ORDER) {
           '@context': 'https://schema.org',
           '@graph': [
             { '@type': 'CollectionPage', '@id': canonical, url: canonical, name: title, description, inLanguage: lang, isPartOf: { '@id': `${SITE_ORIGIN}/#website` } },
-            breadcrumbSchema([{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/'}` }, { name: zLabel, url: canonical }])
+            ...(hasSpecies ? [{
+              '@type': 'ItemList', numberOfItems: matching.length,
+              itemListElement: matching.map((sp, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_ORIGIN}/${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(sp)}/`, name: capitalize(sp.latin || commonName(sp, lang)) }))
+            }] : []),
+            breadcrumbSchema([{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/es/'}` }, { name: zLabel, url: canonical }])
           ]
         }
       }
     });
-    generatedCount++;
 
     /* Collections inside this zone */
     for (const g of groups) {
+      if (!cleanPublicPath(g.image)) continue;   /* sin imagen no hay página de colección (ni URL en el sitemap) */
       const cSlug = collectionSlug(g);
-      const cPathEs = `/zonas/${zc.slugEs}/${cSlug}/`;
+      const cPathEs = `/es/zonas/${zc.slugEs}/${cSlug}/`;
       const cPathEn = `/en/zones/${zc.slugEn}/${cSlug}/`;
-      if (lang === 'es') registerSitemap(cPathEs, cPathEn, '0.75', 'monthly');
+      if (lang === 'es') registerSitemap(cPathEs, cPathEn);
 
-      const cPrefix = '../'.repeat(lang === 'en' ? 4 : 3);
+      const cPrefix = '../'.repeat(4);
       const namesStr = g.items.slice(0, 4).map((it) => capitalize(ownCommonName(it, lang) || it.latin)).filter(Boolean).join(', ');
+      /* El título lleva los nombres de las especies: así cada lámina de una zona tiene un título distinto. */
+      const titleNames = g.items.slice(0, 3).map((it) => capitalize(ownCommonName(it, lang) || it.latin || '')).filter(Boolean).join(', ');
       const cTitle = lang === 'en'
-        ? `${zLabel} species plate (${g.items.length}) | Deep-sea collection — ABYSSDB`
-        : `Lámina de especies: ${zLabel} (${g.items.length}) | Colección abisal — ABYSSDB`;
-      const cDesc = lang === 'en'
+        ? `${titleNames || 'Species plate'} — ${zLabel} zone plate | ABYSSDB`
+        : `${titleNames || 'Lámina de especies'} — lámina de la zona ${zLabel.toLowerCase()} | ABYSSDB`;
+      const cDesc = truncateDesc(lang === 'en'
         ? `Illustrated deep-sea plate of the ${zLabel.toLowerCase()} zone featuring ${namesStr}. Explore interactive species markers and profiles.`
-        : `Lámina ilustrada de fauna abisal en la zona ${zLabel.toLowerCase()} con ${namesStr}. Explora los marcadores y fichas biológicas.`;
+        : `Lámina ilustrada de fauna abisal en la zona ${zLabel.toLowerCase()} con ${namesStr}. Explora los marcadores y fichas biológicas.`);
       const cCanon = `${SITE_ORIGIN}${lang === 'en' ? cPathEn : cPathEs}`;
       const imgRel = cleanPublicPath(g.image);
-      const ogImg = imgRel ? `${SITE_ORIGIN}/${imgRel}` : DEFAULT_OG_IMAGE;
+      const ogImg = `${SITE_ORIGIN}/${imgRel}`;
 
       const stem = imgRel.split('/').pop().replace(/\.[^.]+$/, '');
       const descEntry = collDescs.collections && collDescs.collections[stem];
       const descParas = descEntry && (descEntry[lang] || descEntry.es) ? (descEntry[lang] || descEntry.es) : [];
-      const descHtml = descParas.length ? `<div class="ci-static-desc">${descParas.map((p) => `<p>${escHtml(p)}</p>`).join('')}</div>` : '';
+      /* La descripción NO va en el HTML estático: la crea collection-info.js (botón .ci-toggle «Leer descripción»).
+         Para los buscadores se deja como texto en los datos estructurados. */
+      const descText = descParas.join(' ');
 
-      const listHtml = g.items.map((sp) => {
-        const spHref = `${cPrefix}${lang === 'en' ? 'en/species' : 'especies'}/${speciesSlug(sp)}/`;
-        return `<a class="species-list-item" href="${escAttr(spHref)}"><span class="species-list-copy"><span class="species-list-name">${escHtml(capitalize(commonName(sp, lang)))}</span> <span class="species-list-latin">${escHtml(capitalize(sp.latin))}</span></span></a>`;
+      const listHtml = g.items.map((sp, si) => {
+        const spHref = `${cPrefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(sp)}/`;
+        return speciesRowHtml(spHref, si, capitalize(commonName(sp, lang)), capitalize(sp.latin));
       }).join('');
 
-      const collHtml = `<article class="species-collection-detail-card"><div class="species-collection-detail-media"><img src="${escAttr(cPrefix + imgRel)}" alt="${escAttr(collectionAltText(g, zKey, lang))}" decoding="async"></div><div class="species-collection-detail-copy"><div class="species-collection-detail-list">${listHtml}</div>${descHtml}</div></article>`;
+      const collHtml = `<article class="species-collection-detail-card"><div class="species-collection-detail-media"><img src="${escAttr(cPrefix + imgRel)}" alt="${escAttr(collectionAltText(g, zKey, lang))}" decoding="async"></div><div class="species-collection-detail-copy"><div class="species-collection-detail-heading"><strong>${escHtml(tx(lang, 'uiSpeciesIncluded'))}</strong><span>${escHtml(speciesCountText(lang, g.items.length))}</span></div><div class="species-collection-detail-list">${listHtml}</div><span class="species-collection-detail-more" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></span></div></article>`;
 
-      writePage(`${lang === 'en' ? 'en/zones/' + zc.slugEn : 'zonas/' + zc.slugEs}/${cSlug}/index.html`, {
+      writePage(`${lang === 'en' ? 'en/zones/' + zc.slugEn : 'es/zonas/' + zc.slugEs}/${cSlug}/index.html`, {
         lang,
         view: 'collection-detail',
         preRendered: {
@@ -518,9 +639,9 @@ for (const zKey of ZONE_ORDER) {
           jsonLd: {
             '@context': 'https://schema.org',
             '@graph': [
-              { '@type': 'CollectionPage', '@id': cCanon, url: cCanon, name: cTitle, description: cDesc, inLanguage: lang, image: ogImg, isPartOf: { '@id': `${SITE_ORIGIN}/#website` } },
+              { '@type': 'CollectionPage', '@id': cCanon, url: cCanon, name: cTitle, description: cDesc, ...(descText ? { text: descText } : {}), inLanguage: lang, image: ogImg, isPartOf: { '@id': `${SITE_ORIGIN}/#website` } },
               breadcrumbSchema([
-                { name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/'}` },
+                { name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/es/'}` },
                 { name: zLabel, url: `${SITE_ORIGIN}${lang === 'en' ? pathEn : pathEs}` },
                 { name: cTitle.split(' | ')[0], url: cCanon }
               ])
@@ -528,21 +649,73 @@ for (const zKey of ZONE_ORDER) {
           }
         }
       });
-      generatedCount++;
     }
   }
 }
 
-/* 3) Species Index (/especies/ and /en/species/) */
-registerSitemap('/especies/', '/en/species/', '0.9', 'weekly');
+/* 3) Species Index (/es/especies/ and /en/species/) */
+registerSitemap('/es/especies/', '/en/species/');
 for (const lang of ['es', 'en']) {
   const w = translations[lang];
-  const prefix = '../'.repeat(lang === 'en' ? 2 : 1);
-  const sorted = [...speciesList].sort((a, b) => commonName(a, lang).localeCompare(commonName(b, lang), lang));
-  const listHtml = `<div class="species-index-list">${sorted.map((sp) => {
-    const href = `${prefix}${lang === 'en' ? 'en/species' : 'especies'}/${speciesSlug(sp)}/`;
-    return `<a class="species-list-item" href="${escAttr(href)}"><span class="species-list-copy"><span class="species-list-name">${escHtml(capitalize(commonName(sp, lang)))}</span> <span class="species-list-latin">${escHtml(capitalize(sp.latin))}</span></span></a>`;
-  }).join('')}</div>`;
+  const prefix = '../'.repeat(2);
+  /* Misma lógica que renderSpeciesIndex() de app.js (orden por nombre común): grupos por letra,
+     y al final el grupo «-» con las especies sin nombre común en este idioma (por nombre latino). */
+  const NONAME = '-';
+  const noNameLabel = w.speciesNoName || (lang === 'en' ? 'No common name' : 'Sin nombre común');
+  const collator = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
+  const letterOf = (text) => {
+    const c = fold(text).charAt(0).toUpperCase();
+    return /[A-Z]/.test(c) ? c : '0-9';
+  };
+  const entries = speciesList.map((sp) => {
+    const own = ownCommonName(sp, lang);
+    const latin = capitalize(sp.latin || '');
+    const common = capitalize(commonName(sp, lang));
+    return {
+      sp, latin, common, noName: !own && !!latin,
+      alt: capitalize(own || ownCommonName(sp, lang === 'en' ? 'es' : 'en')),
+      key: common || latin
+    };
+  });
+  entries.sort((a, b) => {
+    if (a.noName !== b.noName) return a.noName ? 1 : -1;
+    if (a.noName) return collator.compare(a.latin, b.latin);
+    return collator.compare(a.key, b.key) || collator.compare(a.latin, b.latin);
+  });
+  const groups = [];
+  const groupMap = Object.create(null);
+  entries.forEach((e) => {
+    const letter = e.noName ? NONAME : letterOf(e.key);
+    if (!groupMap[letter]) { groupMap[letter] = { letter, entries: [] }; groups.push(groupMap[letter]); }
+    groupMap[letter].entries.push(e);
+  });
+  let counter = 0;
+  const listHtml = groups.map((g) => {
+    const heading = g.letter === NONAME
+      ? `<h2 class="species-index-letter is-noname"><span>${escHtml(noNameLabel)}</span><i aria-hidden="true"></i><small>${g.entries.length}</small></h2>`
+      : `<h2 class="species-index-letter"><span>${escHtml(g.letter)}</span><i aria-hidden="true"></i><small>${g.entries.length}</small></h2>`;
+    const rows = g.entries.map((e) => {
+      const href = `${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(e.sp)}/`;
+      const row = e.noName
+        ? speciesRowHtml(href, counter, (e.latin || e.common).toUpperCase(), e.alt, { nameLatin: true, subCommon: true })
+        : speciesRowHtml(href, counter, (e.common || e.latin).toUpperCase(), e.latin);
+      counter++;
+      return row;
+    }).join('');
+    return `<section class="species-index-group" data-letter="${escAttr(g.letter)}">${heading}<div class="species-index-list">${rows}</div></section>`;
+  }).join('');
+
+  /* Barra de letras: mismos botones que dibuja app.js (# = todas; solo activas las que tienen especies). */
+  const lettersHtml = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), NONAME].map((letter) => {
+    const cls = [letter === '#' ? 'is-current' : '', letter === NONAME ? 'is-noname' : ''].filter(Boolean).join(' ');
+    const attrs = `type="button" data-letter="${escAttr(letter)}"${cls ? ` class="${cls}"` : ''}`;
+    if (letter === '#') return `<button ${attrs} aria-label="${escAttr((w.familyAll || '#') + ' · ' + entries.length)}">#</button>`;
+    const n = groupMap[letter] ? groupMap[letter].entries.length : 0;
+    if (letter === NONAME) return n
+      ? `<button ${attrs} title="${escAttr(noNameLabel)}" aria-label="${escAttr(noNameLabel + ' · ' + n)}">${NONAME}</button>`
+      : `<button ${attrs} title="${escAttr(noNameLabel)}" disabled>${NONAME}</button>`;
+    return n ? `<button ${attrs} aria-label="${letter} · ${n}">${letter}</button>` : `<button ${attrs} disabled>${letter}</button>`;
+  }).join('');
 
   const title = lang === 'en'
     ? `Deep-sea species index (${speciesList.length}) | Scientific & common fish names — ABYSSDB`
@@ -550,13 +723,14 @@ for (const lang of ['es', 'en']) {
   const description = lang === 'en'
     ? `Alphabetical encyclopedia index of ${speciesList.length} abyssal and deep-sea marine species. Sort by scientific name or common name and filter by taxonomic family.`
     : `Índice alfabético de ${speciesList.length} especies marinas y peces de aguas profundas. Ordena por nombre científico o común y filtra por familia taxonómica.`;
-  const canonical = `${SITE_ORIGIN}${lang === 'en' ? '/en/species/' : '/especies/'}`;
+  const canonical = `${SITE_ORIGIN}${lang === 'en' ? '/en/species/' : '/es/especies/'}`;
 
-  writePage(`${lang === 'en' ? 'en/species' : 'especies'}/index.html`, {
+  writePage(`${lang === 'en' ? 'en/species' : 'es/especies'}/index.html`, {
     lang,
     view: 'species-index',
     preRendered: {
       speciesIndexCount: escHtml(String(w.speciesCountMany || '{n}').replace('{n}', speciesList.length)),
+      speciesLetters: lettersHtml,
       speciesIndexList: listHtml
     },
     meta: {
@@ -566,7 +740,7 @@ for (const lang of ['es', 'en']) {
         : 'nombres científicos de peces, índice de especies abisales, lista de peces de aguas profundas, taxonomía marina',
       robots: 'index, follow, max-image-preview:large',
       canonical,
-      altEs: `${SITE_ORIGIN}/especies/`,
+      altEs: `${SITE_ORIGIN}/es/especies/`,
       altEn: `${SITE_ORIGIN}/en/species/`,
       routeMeta: `<meta name="abyss-route" data-view="species-index" data-lang="${lang}">`,
       image: DEFAULT_OG_IMAGE,
@@ -576,20 +750,19 @@ for (const lang of ['es', 'en']) {
         '@context': 'https://schema.org',
         '@graph': [
           { '@type': 'CollectionPage', '@id': canonical, url: canonical, name: title, description, inLanguage: lang, isPartOf: { '@id': `${SITE_ORIGIN}/#website` } },
-          breadcrumbSchema([{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/'}` }, { name: w.speciesIndexTitle || 'Species', url: canonical }])
+          breadcrumbSchema([{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/es/'}` }, { name: w.speciesIndexTitle || 'Species', url: canonical }])
         ]
       }
     }
   });
-  generatedCount++;
 }
 
 /* 4) Individual Species Profiles (75 ES + 75 EN = 150 pages) */
 for (const sp of speciesList) {
   const sSlug = speciesSlug(sp);
-  const pathEs = `/especies/${sSlug}/`;
+  const pathEs = `/es/especies/${sSlug}/`;
   const pathEn = `/en/species/${sSlug}/`;
-  registerSitemap(pathEs, pathEn, '0.8', 'monthly');
+  registerSitemap(pathEs, pathEn);
 
   const zKey = normalizeZone(sp.zone);
   const zc = ZONE_CONFIG[zKey];
@@ -598,7 +771,7 @@ for (const sp of speciesList) {
 
   for (const lang of ['es', 'en']) {
     const w = translations[lang];
-    const prefix = '../'.repeat(lang === 'en' ? 3 : 2);
+    const prefix = '../'.repeat(3);
     const own = capitalize(ownCommonName(sp, lang));
     const other = capitalize(ownCommonName(sp, lang === 'en' ? 'es' : 'en'));
     const latin = capitalize(sp.latin || '');
@@ -609,23 +782,24 @@ for (const sp of speciesList) {
     const dist = String((lang === 'en' ? (sp.distribucion_en || sp.distribucion) : (sp.distribucion || sp.distribucion_en)) || '').trim();
     const habitat = String((lang === 'en' ? (sp.habitat_en || sp.habitat) : (sp.habitat || sp.habitat_en)) || '').trim();
     const diet = String((lang === 'en' ? (sp.diet_en || sp.dieta) : (sp.dieta || sp.diet_en)) || '').trim();
+    const depthTxt = String((lang === 'en' ? (sp.depth_en || sp.depth) : sp.depth) || '').trim();
 
     const title = lang === 'en'
       ? `${displayName} | Deep-sea fish — ABYSSDB`
       : `${displayName} | Pez abisal — ABYSSDB`;
     const description = truncateDesc(lang === 'en'
-      ? `${displayName}: deep-sea fish${fam ? ' of family ' + fam : ''}${zName ? ' in the ' + zName.toLowerCase() + ' zone' : ''}${sp.depth ? ' (' + sp.depth + ')' : ''}. ${notes && notes !== '-' ? notes : dist}`
-      : `${displayName}: pez abisal${fam ? ' de la familia ' + fam : ''}${zName ? ' en la zona ' + zName.toLowerCase() : ''}${sp.depth ? ' (' + sp.depth + ')' : ''}. ${notes && notes !== '-' ? notes : dist}`, 160);
+      ? `${displayName}: deep-sea fish${fam ? ' of family ' + fam : ''}${zName ? ' in the ' + zName.toLowerCase() + ' zone' : ''}${depthTxt ? ' (' + depthTxt + ')' : ''}. ${notes && notes !== '-' ? notes : dist}`
+      : `${displayName}: pez abisal${fam ? ' de la familia ' + fam : ''}${zName ? ' en la zona ' + zName.toLowerCase() : ''}${depthTxt ? ' (' + depthTxt + ')' : ''}. ${notes && notes !== '-' ? notes : dist}`, 160);
     const canonical = `${SITE_ORIGIN}${lang === 'en' ? pathEn : pathEs}`;
     const altText = speciesAltText(sp, lang);
 
     const sameFamLinks = speciesList
       .filter((o) => o !== sp && familyNameOf(o) && familyNameOf(o) === familyNameOf(sp))
       .slice(0, 8)
-      .map((o) => `<a href="${escAttr(`${prefix}${lang === 'en' ? 'en/species' : 'especies'}/${speciesSlug(o)}/`)}">${escHtml(capitalize(commonName(o, lang)))} (<em>${escHtml(capitalize(o.latin))}</em>)</a>`)
+      .map((o) => `<a href="${escAttr(`${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(o)}/`)}">${escHtml(capitalize(commonName(o, lang)))} (<em>${escHtml(capitalize(o.latin))}</em>)</a>`)
       .join(' · ');
 
-    const zoneLink = zc ? `<a href="${escAttr(`${prefix}${lang === 'en' ? 'en/zones/' + zc.slugEn : 'zonas/' + zc.slugEs}/`)}">${escHtml(zName)}</a>` : escHtml(zName);
+    const zoneLink = zc ? `<a href="${escAttr(`${prefix}${lang === 'en' ? 'en/zones/' + zc.slugEn : 'es/zonas/' + zc.slugEs}/`)}">${escHtml(zName)}</a>` : escHtml(zName);
 
     const detailHtml = [
       `<article class="species-detail-card">`,
@@ -634,7 +808,7 @@ for (const sp of speciesList) {
       `<div class="species-detail-head"><div class="species-detail-title-row"><p class="species-detail-latin">${escHtml(latin)}</p></div></div>`,
       `<div class="species-detail-meta">`,
       zName ? `<div class="species-meta-item"><span>${escHtml(w.uiZone || 'Zona')}</span><strong>${zoneLink}</strong></div>` : '',
-      sp.depth ? `<div class="species-meta-item"><span>${escHtml(w.uiDepth || 'Profundidad')}</span><strong>${escHtml(sp.depth)}</strong></div>` : '',
+      depthTxt ? `<div class="species-meta-item"><span>${escHtml(w.uiDepth || 'Profundidad')}</span><strong>${escHtml(depthTxt)}</strong></div>` : '',
       sp.length ? `<div class="species-meta-item"><span>${escHtml(w.uiLength || 'Longitud')}</span><strong>${escHtml(sp.length)}</strong></div>` : '',
       sp.weight ? `<div class="species-meta-item"><span>${escHtml(w.uiWeight || 'Peso')}</span><strong>${escHtml(sp.weight)}</strong></div>` : '',
       habitat ? `<div class="species-meta-item"><span>${escHtml(w.uiHabitat || 'Hábitat')}</span><strong>${escHtml(habitat)}</strong></div>` : '',
@@ -662,11 +836,11 @@ for (const sp of speciesList) {
     if (spImgRel) taxon.image = ogImg;
     if (fam) taxon.parentTaxon = { '@type': 'Taxon', name: fam, taxonRank: 'family' };
 
-    const crumbs = [{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/'}` }];
-    if (zc) crumbs.push({ name: zName, url: `${SITE_ORIGIN}${lang === 'en' ? `/en/zones/${zc.slugEn}/` : `/zonas/${zc.slugEs}/`}` });
+    const crumbs = [{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/es/'}` }];
+    if (zc) crumbs.push({ name: zName, url: `${SITE_ORIGIN}${lang === 'en' ? `/en/zones/${zc.slugEn}/` : `/es/zonas/${zc.slugEs}/`}` });
     crumbs.push({ name: displayName, url: canonical });
 
-    writePage(`${lang === 'en' ? 'en/species' : 'especies'}/${sSlug}/index.html`, {
+    writePage(`${lang === 'en' ? 'en/species' : 'es/especies'}/${sSlug}/index.html`, {
       lang,
       view: 'species-detail',
       preRendered: {
@@ -699,24 +873,23 @@ for (const sp of speciesList) {
         }
       }
     });
-    generatedCount++;
   }
 }
 
 /* 5) Archive Index & Entries */
-registerSitemap('/archivo/', '/en/archive/', '0.7', 'weekly');
+registerSitemap('/es/archivo/', '/en/archive/');
 for (const lang of ['es', 'en']) {
   const w = translations[lang];
-  const prefix = '../'.repeat(lang === 'en' ? 2 : 1);
+  const prefix = '../'.repeat(2);
   const listHtml = (archive.entries || []).map((e) => {
     const et = e[lang] || e.es || {};
-    const href = `${prefix}${lang === 'en' ? 'en/archive' : 'archivo'}/${e.id}/`;
+    const href = `${prefix}${lang === 'en' ? 'en/archive' : 'es/archivo'}/${e.id}/`;
     return `<article class="arc-card"><div class="arc-card-body"><h2 class="arc-card-title"><a href="${escAttr(href)}">${escHtml(et.title || '')}</a></h2><p class="arc-card-text">${escHtml(et.excerpt || '')}</p></div></article>`;
   }).join('');
   const title = `${w.archiveTitle || (lang === 'en' ? 'Archive' : 'Archivo')} | ABYSSDB`;
   const description = w.archiveLead || '';
-  const canonical = `${SITE_ORIGIN}${lang === 'en' ? '/en/archive/' : '/archivo/'}`;
-  writePage(`${lang === 'en' ? 'en/archive' : 'archivo'}/index.html`, {
+  const canonical = `${SITE_ORIGIN}${lang === 'en' ? '/en/archive/' : '/es/archivo/'}`;
+  writePage(`${lang === 'en' ? 'en/archive' : 'es/archivo'}/index.html`, {
     lang,
     view: 'archive',
     preRendered: { archiveList: listHtml },
@@ -725,7 +898,7 @@ for (const lang of ['es', 'en']) {
       keywords: lang === 'en' ? 'deep-sea articles, abyssal exploration, marine biology' : 'artículos océano profundo, exploración abisal, biología marina',
       robots: 'index, follow, max-image-preview:large',
       canonical,
-      altEs: `${SITE_ORIGIN}/archivo/`,
+      altEs: `${SITE_ORIGIN}/es/archivo/`,
       altEn: `${SITE_ORIGIN}/en/archive/`,
       routeMeta: `<meta name="abyss-route" data-view="archive" data-lang="${lang}">`,
       image: DEFAULT_OG_IMAGE, imageAlt: title, twitterCard: 'summary',
@@ -733,22 +906,22 @@ for (const lang of ['es', 'en']) {
         '@context': 'https://schema.org',
         '@graph': [
           { '@type': 'CollectionPage', '@id': canonical, url: canonical, name: title, description, inLanguage: lang },
-          breadcrumbSchema([{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/'}` }, { name: w.archiveTitle || 'Archive', url: canonical }])
+          breadcrumbSchema([{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/es/'}` }, { name: w.archiveTitle || 'Archive', url: canonical }])
         ]
       }
     }
   });
-  generatedCount++;
 }
 
 for (const entry of (archive.entries || [])) {
   const hasEs = !!entry.es;
   const hasEn = !!entry.en;
-  const pathEs = `/archivo/${entry.id}/`;
+  if (!hasEn) console.warn(`AVISO: la entrada de archivo «${entry.id}» no tiene versión en inglés (en: {...}); /en/archive/${entry.id}/ saldrá en castellano.`);
+  const pathEs = `/es/archivo/${entry.id}/`;
   const pathEn = `/en/archive/${entry.id}/`;
-  if (hasEs && hasEn) registerSitemap(pathEs, pathEn, '0.7', 'monthly');
-  else if (hasEs) registerSitemap(pathEs, null, '0.7', 'monthly');
-  else if (hasEn) registerSitemap(null, pathEn, '0.7', 'monthly');
+  if (hasEs && hasEn) registerSitemap(pathEs, pathEn);
+  else if (hasEs) registerSitemap(pathEs, null);
+  else if (hasEn) registerSitemap(null, pathEn);
 
   for (const lang of ['es', 'en']) {
     const hasOwn = !!entry[lang];
@@ -763,7 +936,7 @@ for (const entry of (archive.entries || [])) {
     }).join('');
     const articleHtml = `<h1 class="arc-article-title">${escHtml(et.title || '')}</h1><div class="arc-prose">${bodyHtml}</div>`;
 
-    writePage(`${lang === 'en' ? 'en/archive' : 'archivo'}/${entry.id}/index.html`, {
+    writePage(`${lang === 'en' ? 'en/archive' : 'es/archivo'}/${entry.id}/index.html`, {
       lang,
       view: 'archive',
       preRendered: { archiveArticleBody: articleHtml },
@@ -788,65 +961,90 @@ for (const entry of (archive.entries || [])) {
               publisher: { '@type': 'Organization', name: 'ABYSSDB', url: `${SITE_ORIGIN}/` }
             },
             breadcrumbSchema([
-              { name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/'}` },
-              { name: translations[lang].archiveTitle || 'Archive', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/archive/' : '/archivo/'}` },
+              { name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/es/'}` },
+              { name: translations[lang].archiveTitle || 'Archive', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/archive/' : '/es/archivo/'}` },
               { name: et.title || entry.id, url: canonical }
             ])
           ]
         }
       }
     });
-    generatedCount++;
   }
 }
 
-/* 6) About (/acerca-de/ & /en/about/) and Support (/apoyar/ & /en/support/) */
-registerSitemap('/acerca-de/', '/en/about/', '0.6', 'monthly');
+/* 6) About (/es/acerca-de/ & /en/about/) and Support (/es/apoyar/ & /en/support/) */
+registerSitemap('/es/acerca-de/', '/en/about/');
 for (const lang of ['es', 'en']) {
   const w = translations[lang];
   const title = `${w.aboutTitle || (lang === 'en' ? 'About' : 'Acerca de')} | ABYSSDB`;
   const description = w.aboutLead || '';
-  const canonical = `${SITE_ORIGIN}${lang === 'en' ? '/en/about/' : '/acerca-de/'}`;
-  writePage(`${lang === 'en' ? 'en/about' : 'acerca-de'}/index.html`, {
+  const canonical = `${SITE_ORIGIN}${lang === 'en' ? '/en/about/' : '/es/acerca-de/'}`;
+  writePage(`${lang === 'en' ? 'en/about' : 'es/acerca-de'}/index.html`, {
     lang, view: 'about',
     meta: {
       lang, title, description,
       keywords: lang === 'en' ? 'ABYSSDB, IMC89, deep-sea encyclopedia, Grafish' : 'ABYSSDB, IMC89, enciclopedia abisal, Grafish',
       robots: 'index, follow, max-image-preview:large',
-      canonical, altEs: `${SITE_ORIGIN}/acerca-de/`, altEn: `${SITE_ORIGIN}/en/about/`,
+      canonical, altEs: `${SITE_ORIGIN}/es/acerca-de/`, altEn: `${SITE_ORIGIN}/en/about/`,
       routeMeta: `<meta name="abyss-route" data-view="about" data-lang="${lang}">`,
       image: DEFAULT_OG_IMAGE, imageAlt: title, twitterCard: 'summary',
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
           { '@type': 'AboutPage', '@id': canonical, url: canonical, name: title, description, inLanguage: lang },
-          breadcrumbSchema([{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/'}` }, { name: w.about || 'About', url: canonical }])
+          breadcrumbSchema([{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/es/'}` }, { name: w.about || 'About', url: canonical }])
         ]
       }
     }
   });
-  generatedCount++;
 
   const sTitle = `${w.supportTitle || (lang === 'en' ? 'Support' : 'Apoyar')} | ABYSSDB`;
   const sDesc = w.supportLead || '';
-  const sCanon = `${SITE_ORIGIN}${lang === 'en' ? '/en/support/' : '/apoyar/'}`;
-  writePage(`${lang === 'en' ? 'en/support' : 'apoyar'}/index.html`, {
+  const sCanon = `${SITE_ORIGIN}${lang === 'en' ? '/en/support/' : '/es/apoyar/'}`;
+  writePage(`${lang === 'en' ? 'en/support' : 'es/apoyar'}/index.html`, {
     lang, view: 'support',
     meta: {
       lang, title: sTitle, description: sDesc,
       keywords: 'ABYSSDB',
       robots: 'noindex, follow',
-      canonical: sCanon, altEs: `${SITE_ORIGIN}/apoyar/`, altEn: `${SITE_ORIGIN}/en/support/`,
+      canonical: sCanon, altEs: `${SITE_ORIGIN}/es/apoyar/`, altEn: `${SITE_ORIGIN}/en/support/`,
       routeMeta: `<meta name="abyss-route" data-view="support" data-lang="${lang}">`,
       image: DEFAULT_OG_IMAGE, imageAlt: sTitle, twitterCard: 'summary',
       jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', '@id': sCanon, url: sCanon, name: sTitle, description: sDesc, inLanguage: lang }
     }
   });
-  generatedCount++;
 }
 
+/* ---------- Limpieza de páginas obsoletas ---------- */
+/* Solo se borra lo que este script generó antes (según el manifiesto) y ya no genera. */
+const MANIFEST = path.join(ROOT, 'tools/seo-manifest.json');
+const previous = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : [];
+let removed = 0;
+for (const rel of previous) {
+  const file = path.resolve(ROOT, rel);
+  if (written.has(rel) || !file.startsWith(ROOT + path.sep) || path.basename(file) !== 'index.html') continue;
+  if (file === path.join(ROOT, 'index.html') || !fs.existsSync(file)) continue;
+  fs.rmSync(file);
+  removed++;
+  for (let dir = path.dirname(file); dir !== ROOT && !fs.readdirSync(dir).length; dir = path.dirname(dir)) fs.rmdirSync(dir);
+}
+fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
+fs.writeFileSync(MANIFEST, JSON.stringify([...written].sort(), null, 1) + '\n', 'utf8');
+
 /* ---------- Write sitemap.xml with xhtml:link hreflang ---------- */
+/* lastmod solo cambia cuando cambia el contenido de la página (huellas en tools/seo-hashes.json). */
+const HASHES = path.join(ROOT, 'tools/seo-hashes.json');
+const hashes = fs.existsSync(HASHES) ? JSON.parse(fs.readFileSync(HASHES, 'utf8')) : {};
+const nextHashes = {};
 const today = new Date().toISOString().slice(0, 10);
+function lastmodOf(url) {
+  const file = pageFile(url);
+  if (!fs.existsSync(file)) return today;
+  const hash = createHash('sha1').update(fs.readFileSync(file)).digest('hex');
+  const date = hashes[url] && hashes[url].hash === hash ? hashes[url].date : today;
+  nextHashes[url] = { hash, date };
+  return date;
+}
 const sitemapXml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
@@ -855,13 +1053,11 @@ const sitemapXml = [
     const lines = [
       '  <url>',
       `    <loc>${escHtml(u.loc)}</loc>`,
-      `    <lastmod>${today}</lastmod>`,
-      `    <changefreq>${u.changefreq}</changefreq>`,
-      `    <priority>${u.priority}</priority>`
+      `    <lastmod>${lastmodOf(u.loc)}</lastmod>`
     ];
     if (u.es) lines.push(`    <xhtml:link rel="alternate" hreflang="es" href="${escAttr(u.es)}" />`);
     if (u.en) lines.push(`    <xhtml:link rel="alternate" hreflang="en" href="${escAttr(u.en)}" />`);
-    if (u.xDefault) lines.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${escAttr(u.xDefault)}" />`);
+    if (u.es && u.en) lines.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${escAttr(u.es)}" />`);
     lines.push('  </url>');
     return lines.join('\n');
   }),
@@ -869,4 +1065,5 @@ const sitemapXml = [
 ].join('\n');
 
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemapXml, 'utf8');
-console.log(`Generated ${generatedCount} static bilingual SEO pages and ${sitemapEntries.length} sitemap URLs.`);
+fs.writeFileSync(HASHES, JSON.stringify(nextHashes, null, 1) + '\n', 'utf8');
+console.log(`Generated ${written.size} static bilingual SEO pages and ${sitemapEntries.length} sitemap URLs; removed ${removed} obsolete pages.`);

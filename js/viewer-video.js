@@ -179,7 +179,7 @@
     img.parentNode.insertBefore(v, img.nextSibling);
     watchImage(st, img);
     fitVideo(st);
-    v.src = url;
+    v.src = window.abyssAsset ? window.abyssAsset(url) : url;   /* relativa a la raíz del sitio */
   }
 
   /* ---------- Sincroniza con la imagen que muestra el visor ---------- */
