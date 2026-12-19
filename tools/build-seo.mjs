@@ -85,6 +85,9 @@ for (const lg of ['es', 'en']) {
 /* Avisos que afectan a cómo se ve cada versión en el buscador. */
 {
   const rootSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const rootCanon = (rootSrc.match(/<link rel="canonical" href="([^"]+)"/i) || [])[1];
+  if (rootCanon && rootCanon !== xDefaultHref(`${SITE_ORIGIN}/es/`, `${SITE_ORIGIN}/en/`)) console.warn(`AVISO: el canonical de index.html (${rootCanon}) no coincide con la versión x-default; las señales se contradicen.`);
+  if (!/abyss-root-redirect/.test(rootSrc)) console.warn('AVISO: index.html no tiene el bloque abyss-root-redirect; la raíz «/» no enviará a /es/ o /en/ según el idioma.');
   if (/<meta[^>]+name="robots"[^>]+noindex/i.test(rootSrc)) console.warn('AVISO: index.html (raíz) tiene noindex: la puerta de entrada no se indexará.');
   if (!/<link rel="canonical"/i.test(rootSrc)) console.warn('AVISO: index.html no tiene <link rel="canonical">; las páginas generadas no podrán sustituirlo.');
   const blank = (v) => { const s = String(v ?? '').trim(); return !s || s === '-'; };
@@ -488,6 +491,8 @@ function writePage(relOutPath, config) {
   html = setActiveView(html, config.view, config.preRendered || {});
   if (config.view === 'zone') html = html.replace(/(<div class="species-grid" id="zoneSpeciesGrid")(?![^>]*data-density)/, '$1 data-density="comfortable"');
   html = replaceHeadBlock(html, config.meta);
+  /* La redirección por idioma es solo de la raíz «/»: las páginas /es/, /en/ y /lt/ no la llevan. */
+  html = html.replace(/\s*<!-- abyss-root-redirect -->[\s\S]*?<!-- \/abyss-root-redirect -->/, '');
   html = rewriteRelativePaths(html, depth);
   if (html.includes('</body>')) html = html.replace('</body>', () => seoNavHtml(uiLang, prefix, config.meta) + '</body>');
   if (uiLang === 'en') {

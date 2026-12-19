@@ -32,6 +32,11 @@
   try {
     var savedLanguage = window.localStorage.getItem('abyssal-language');
     if (savedLanguage === 'es' || savedLanguage === 'en') currentLanguage = savedLanguage;
+    else {
+      /* Primera visita sin idioma guardado: el del navegador (castellano → es, el resto → en). */
+      var navLang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      currentLanguage = /^es\b/i.test(navLang) ? 'es' : 'en';
+    }
   } catch (error) { }
 
   /* Las páginas generadas por build-seo (/en/…, /especies/…) declaran su idioma en

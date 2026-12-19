@@ -1,20 +1,38 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 
 <head>
   <meta charset="utf-8">
+  <!-- abyss-root-redirect -->
+  <script>
+    /* Solo en la raíz «/»: envía a /es/ o /en/ según el idioma guardado o el del navegador.
+       Las páginas generadas por build-seo.mjs eliminan este bloque. */
+    (function () {
+      var p = location.pathname;
+      if (p !== '/' && p !== '/index.html') return;
+      var lang = '';
+      try { lang = localStorage.getItem('abyssal-language') || ''; } catch (e) { }
+      if (lang !== 'es' && lang !== 'en') {
+        var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+        lang = /^es\b/i.test(l) ? 'es' : 'en';
+      }
+      location.replace('/' + lang + '/' + location.search + location.hash);
+    })();
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url=/en/"></noscript>
+  <!-- /abyss-root-redirect -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>ABYSSDB | Enciclopedia visual de peces abisales</title>
+  <title>ABYSSDB | Visual encyclopedia of deep-sea fish</title>
   <meta name="description"
-    content="ABYSSDB: enciclopedia visual de peces abisales. Explora especies, imágenes, nombre científico, distribución y curiosidades de la fauna de las profundidades oceánicas.">
+    content="ABYSSDB: a visual encyclopedia of deep-sea fish. Explore species, images, scientific names, distribution and curiosities of life in the ocean depths.">
   <meta name="keywords"
-    content="peces abisales, fauna abisal, zonas del océano, océano profundo, zona abisopelágica, zona batipelágica, mar profundo, enciclopedia marina, especies marinas, pez pescador">
+    content="abyssal fish encyclopedia, deep-sea fish, deep-sea marine life, abyssal fauna, deep-sea species, scientific fish names, deep-ocean fish">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="https://abyssdb.github.io/es/">
+  <link rel="canonical" href="https://abyssdb.github.io/en/">
   <link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/">
   <link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/">
   <link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/">
-  <meta property="og:url" content="https://abyssdb.github.io/es/">
+  <meta property="og:url" content="https://abyssdb.github.io/en/">
   <!-- Search Console (método «Etiqueta HTML»): pega aquí la etiqueta que te dé Google, p. ej.
        <meta name="google-site-verification" content="TU_CODIGO"> -->
   <meta name="application-name" content="AbyssDB">
@@ -34,17 +52,18 @@
   <!-- Open Graph / Twitter (al compartir el enlace) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ABYSSDB">
-  <meta property="og:locale" content="es_ES">
-  <meta property="og:title" content="Fondo abisal · Guía visual de peces abisales">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="ABYSSDB · Visual guide to deep-sea fish">
   <meta property="og:description"
-    content="Un viaje interactivo por las cinco zonas del océano y la fauna que habita en la oscuridad.">
+    content="An interactive journey through the five ocean zones and the fauna that lives in the dark.">
   <meta property="og:image" content="https://abyssdb.github.io/public/logo/favicon/android-chrome-512x512.png">
   <meta property="og:image:width" content="512">
   <meta property="og:image:height" content="512">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Fondo abisal · Guía visual de peces abisales">
+  <meta name="twitter:title" content="ABYSSDB · Visual guide to deep-sea fish">
   <meta name="twitter:description"
-    content="Un viaje interactivo por las cinco zonas del océano y la fauna que habita en la oscuridad.">
+    content="An interactive journey through the five ocean zones and the fauna that lives in the dark.">
   <meta name="twitter:image" content="https://abyssdb.github.io/public/logo/favicon/android-chrome-512x512.png">
   <!-- Datos estructurados para Google -->
   <script type="application/ld+json">
@@ -54,7 +73,7 @@
     "name": "ABYSSDB",
     "alternateName": ["AbyssDB", "Fondo abisal", "Abyssal Depth"],
     "url": "https://abyssdb.github.io/",
-    "description": "Guía visual interactiva de peces abisales y de las cinco zonas del océano.",
+    "description": "Interactive visual guide to deep-sea fish and the five ocean zones.",
     "inLanguage": ["es", "en"]
   }
   </script>
