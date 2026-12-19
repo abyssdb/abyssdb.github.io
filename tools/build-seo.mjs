@@ -2,6 +2,7 @@
 /**
  * tools/build-seo.mjs
  * Generates static bilingual SEO-ready HTML entry pages (Spanish & English)
+ * plus a Latin-names version of the species pages (/lt/species/)
  * and a valid hreflang XML sitemap for GitHub Pages (https://abyssdb.github.io/),
  * using index.html as the single source template and public/data/* as data.
  *
@@ -34,6 +35,17 @@ loadScriptWindow('public/data/translations.js', win);
 loadScriptWindow('public/data/timeline.js', win);
 loadScriptWindow('public/data/archive.js', win);
 loadScriptWindow('public/data/collection-descriptions.js', win);
+if (fs.existsSync(path.join(ROOT, 'public/data/social.js'))) loadScriptWindow('public/data/social.js', win);
+
+/* Versión a la que van los visitantes cuyo idioma no es ni castellano ni inglés (hreflang="x-default").
+   Para un público internacional lo habitual es el inglés; cambia a 'es' si prefieres el castellano. */
+const X_DEFAULT_LANG = 'en';
+function xDefaultHref(esUrl, enUrl) { return X_DEFAULT_LANG === 'es' ? esUrl : enUrl; }
+
+/* Perfiles de las redes (public/data/social.js) para el dato estructurado «sameAs».
+   Las invitaciones de Discord caducan y no son un perfil, así que no se incluyen. */
+const SAME_AS = Object.values(win.ABYSS_SOCIAL || {})
+  .filter((u) => typeof u === 'string' && u.startsWith('https://') && !/^https:\/\/(discord\.gg|(www\.)?discord(app)?\.com)\//i.test(u));
 
 const speciesList = (win.ABYSS_DATA && win.ABYSS_DATA.species) || [];
 const translations = (win.TRANSLATIONS && win.TRANSLATIONS.languages) || { es: {}, en: {} };
@@ -70,6 +82,23 @@ for (const lg of ['es', 'en']) {
   if (missing.length) console.warn(`AVISO: ${missing.length} claves de index.html sin texto en inglés: ${missing.join(', ')}`);
 }
 
+/* Avisos que afectan a cómo se ve cada versión en el buscador. */
+{
+  const rootSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  if (/<meta[^>]+name="robots"[^>]+noindex/i.test(rootSrc)) console.warn('AVISO: index.html (raíz) tiene noindex: la puerta de entrada no se indexará.');
+  if (!/<link rel="canonical"/i.test(rootSrc)) console.warn('AVISO: index.html no tiene <link rel="canonical">; las páginas generadas no podrán sustituirlo.');
+  const blank = (v) => { const s = String(v ?? '').trim(); return !s || s === '-'; };
+  const sample = (list) => list.slice(0, 8).map((s) => s.latin || s.id).join(', ') + (list.length > 8 ? '…' : '');
+  const noEnName = speciesList.filter((s) => isBlankName(s.name));
+  const noEsName = speciesList.filter((s) => isBlankName(s.nombre));
+  const noEnText = speciesList.filter((s) => blank(s.notes_en) && blank(s.distribucion_en));
+  const noEsText = speciesList.filter((s) => blank(s.notes_es) && blank(s.distribucion));
+  if (noEnName.length) console.warn(`AVISO: ${noEnName.length} especies sin nombre común en inglés (name): en título, descripción y textos alternativos de /en/ se usará solo el nombre científico. ${sample(noEnName)}`);
+  if (noEsName.length) console.warn(`AVISO: ${noEsName.length} especies sin nombre común en castellano (nombre): en título, descripción y textos alternativos de /es/ se usará solo el nombre científico. ${sample(noEsName)}`);
+  if (noEnText.length) console.warn(`AVISO: ${noEnText.length} especies sin notes_en ni distribucion_en: su meta description en inglés quedará solo con la plantilla. ${sample(noEnText)}`);
+  if (noEsText.length) console.warn(`AVISO: ${noEsText.length} especies sin notes_es ni distribucion: su meta description en castellano quedará solo con la plantilla. ${sample(noEsText)}`);
+}
+
 /* ---------- Shared Helpers (mirroring js/core.js) ---------- */
 function fold(str) {
   const s = String(str ?? '').trim().toLowerCase();
@@ -84,7 +113,7 @@ function isBlankName(v) {
   return !t || /^[-\u2010-\u2015\u2212]+$/.test(t);
 }
 function slugify(str) {
-  return fold(str).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return fold(str).replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 function truncateDesc(str, max = 160) {
   const s = String(str ?? '').replace(/\s+/g, ' ').trim();
@@ -123,12 +152,65 @@ function normalizeZone(v) {
   const n = fold(v).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
   return ZONE_ALIASES[n] || n;
 }
-function speciesSlug(item) {
-  return slugify(item.latin || item.nombre || item.name || item.id);
+/* Carpeta de cada especie según el idioma de la ruta:
+   /es/especies/ → «nombre», /en/species/ → «name», /lt/species/ → «latin» (species.js).
+   Si el nombre de ese idioma está vacío se usa el científico; si dos especies dan el mismo slug,
+   se desambigua añadiendo el científico (y, si aún coincidiera, un número). */
+const SLUG_LANGS = { es: 'nombre', en: 'name', lt: 'latin' };
+const slugMaps = {};
+function buildSlugMap(lang) {
+  const field = SLUG_LANGS[lang];
+  const latinSlug = (it) => slugify(it.latin || it.nombre || it.name || it.id);
+  const base = speciesList.map((it) => (isBlankName(it[field]) ? latinSlug(it) : slugify(it[field])) || latinSlug(it));
+  const count = {};
+  base.forEach((b) => { count[b] = (count[b] || 0) + 1; });
+  const used = new Set();
+  const map = new Map();
+  speciesList.forEach((it, i) => {
+    let slug = base[i];
+    if (count[slug] > 1 && latinSlug(it) !== slug) slug = `${slug}-${latinSlug(it)}`;
+    let out = slug, n = 2;
+    while (used.has(out)) out = `${slug}-${n++}`;
+    if (out !== base[i]) console.warn(`AVISO: slug repetido en ${lang}: «${base[i]}» → «${out}»`);
+    used.add(out);
+    map.set(it, out);
+  });
+  return map;
+}
+function speciesSlug(item, lang = 'lt') {
+  if (!slugMaps[lang]) slugMaps[lang] = buildSlugMap(lang);
+  return slugMaps[lang].get(item) || slugify(item.latin || item.nombre || item.name || item.id);
 }
 function ownCommonName(item, lang) {
   const v = lang === 'en' ? item.name : item.nombre;
   return isBlankName(v) ? '' : String(v).trim();
+}
+/* «Nombre común (Nombre científico)»; si no hay nombre común en ese idioma, solo el científico.
+   Es lo que se usa en títulos, descripciones, textos alternativos y palabras clave: así la página
+   aparece tanto al buscar por el nombre común como por el científico. */
+function nameWithLatin(item, lang) {
+  const own = capitalize(ownCommonName(item, lang));
+  const latin = capitalize(item.latin || '');
+  if (!latin) return own;
+  return own && own.toLowerCase() !== latin.toLowerCase() ? `${own} (${latin})` : latin;
+}
+function genusOf(item) {
+  const g = String(item.latin || '').trim().split(/\s+/)[0] || '';
+  return /^[A-Za-z-]{3,}$/.test(g) ? capitalize(g) : '';
+}
+/* Cadena taxonómica anidada (especie → género → familia → orden → clase) a partir del campo taxonomy. */
+const TAXON_RANKS = ['kingdom', 'phylum', 'class', 'order', 'family', 'genus'];
+function parentTaxonChain(item) {
+  const parts = taxonomyParts(item);
+  let node = null;
+  for (let i = 0; i < Math.min(parts.length, TAXON_RANKS.length); i++) {
+    if (!parts[i]) continue;
+    if (TAXON_RANKS[i] === 'kingdom' || TAXON_RANKS[i] === 'phylum') continue;   /* demasiado general: no aporta */
+    const next = { '@type': 'Taxon', name: capitalize(parts[i]), taxonRank: TAXON_RANKS[i] };
+    if (node) next.parentTaxon = node;
+    node = next;
+  }
+  return node;
 }
 function commonName(item, lang) {
   const own = ownCommonName(item, lang);
@@ -226,7 +308,7 @@ function speciesAltText(item, lang) {
 function collectionAltText(group, zoneKey, lang) {
   const zCfg = ZONE_CONFIG[zoneKey];
   const zName = zCfg ? (translations[lang][zCfg.labelKey] || '') : '';
-  const names = group.items.slice(0, 4).map((it) => capitalize(ownCommonName(it, lang) || it.latin || '')).filter(Boolean).join(', ');
+  const names = group.items.slice(0, 4).map((it) => nameWithLatin(it, lang)).filter(Boolean).join(', ');
   if (lang === 'en') {
     return `Illustrated plate of ${zName ? zName.toLowerCase() + ' ' : ''}species${names ? ': ' + names : ''}`;
   }
@@ -321,11 +403,13 @@ function replaceHeadBlock(html, meta) {
   const altLinks = [
     meta.altEs ? `\n  <link rel="alternate" hreflang="es" href="${escAttr(meta.altEs)}">` : '',
     meta.altEn ? `\n  <link rel="alternate" hreflang="en" href="${escAttr(meta.altEn)}">` : '',
-    meta.altEs && meta.altEn ? `\n  <link rel="alternate" hreflang="x-default" href="${escAttr(meta.altEs)}">` : '',
+    meta.altLt ? `\n  <link rel="alternate" hreflang="la" href="${escAttr(meta.altLt)}">` : '',
+    meta.altEs && meta.altEn ? `\n  <link rel="alternate" hreflang="x-default" href="${escAttr(xDefaultHref(meta.altEs, meta.altEn))}">` : '',
     meta.routeMeta ? `\n  ${meta.routeMeta}` : ''
   ].join('');
   out = out.replace(/(<link rel="canonical"[^>]*>)/, (tag) => tag + altLinks);
 
+  out = out.replace(/<meta property="og:site_name"[^>]*>/, () => `<meta property="og:site_name" content="ABYSSDB">`);
   out = out.replace(/<meta property="og:url"[^>]*>/, () => `<meta property="og:url" content="${escAttr(meta.canonical)}">`);
   out = out.replace(/<meta property="og:type"[^>]*>/, () => `<meta property="og:type" content="${escAttr(meta.ogType || 'website')}">`);
   out = out.replace(/<meta property="og:locale"[^>]*>/, () => `<meta property="og:locale" content="${meta.lang === 'en' ? 'en_US' : 'es_ES'}">`);
@@ -368,15 +452,45 @@ function pageFile(url) {
   return path.join(ROOT, url.slice(SITE_ORIGIN.length), 'index.html');
 }
 
+/* La plantilla no tiene ningún <a href>: el menú son botones y los buscadores no los siguen.
+   Este bloque añade enlaces reales a las secciones principales (y a la otra versión de idioma) en cada
+   página. Usa el patrón estándar «solo para lectores de pantalla» (no display:none), así que también
+   sirve a la navegación con teclado y con lector de pantalla. Textos: translations.json. */
+function seoNavHtml(lang, prefix, meta) {
+  const w = translations[lang] || {};
+  const en = lang === 'en';
+  const base = en ? 'en/' : 'es/';
+  const links = [
+    [`${prefix}${base}`, 'ABYSSDB'],
+    [`${prefix}${base}${en ? 'species/' : 'especies/'}`, w.speciesIndexTitle || w.species],
+    ...ZONE_ORDER.map((key) => {
+      const z = ZONE_CONFIG[key];
+      return [`${prefix}${base}${en ? 'zones/' + z.slugEn : 'zonas/' + z.slugEs}/`, w[z.labelKey]];
+    }),
+    [`${prefix}lt/species/`, en ? 'Scientific names (Latin)' : 'Nombres científicos (latín)'],
+    [`${prefix}${base}${en ? 'archive/' : 'archivo/'}`, w.archiveTitle],
+    [`${prefix}${base}${en ? 'about/' : 'acerca-de/'}`, w.aboutTitle]
+  ].filter(([, text]) => text);
+  const otherLang = en ? 'es' : 'en';
+  const otherHref = en ? meta.altEs : meta.altEn;
+  const otherText = (translations[otherLang] || {}).pageTitle;
+  const items = links.map(([href, text]) => `<li><a href="${escAttr(href)}">${escHtml(text)}</a></li>`);
+  if (otherHref && otherText) items.push(`<li><a href="${escAttr(otherHref)}" hreflang="${otherLang}" lang="${otherLang}">${escHtml(otherText)}</a></li>`);
+  const hide = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0';
+  return `<nav class="seo-nav" aria-label="${escAttr(w.mainMenu || 'ABYSSDB')}" style="${hide}"><ul>${items.join('')}</ul></nav>\n`;
+}
+
 function writePage(relOutPath, config) {
   const depth = relOutPath.split('/').length - 1;
   const prefix = '../'.repeat(depth);
-  let html = translateHtmlAttributes(rootHtml, config.lang);
+  const uiLang = config.uiLang || config.lang;   /* /lt/: textos de interfaz en inglés */
+  let html = translateHtmlAttributes(rootHtml, uiLang);
   html = setActiveView(html, config.view, config.preRendered || {});
   if (config.view === 'zone') html = html.replace(/(<div class="species-grid" id="zoneSpeciesGrid")(?![^>]*data-density)/, '$1 data-density="comfortable"');
   html = replaceHeadBlock(html, config.meta);
   html = rewriteRelativePaths(html, depth);
-  if (config.lang === 'en') {
+  if (html.includes('</body>')) html = html.replace('</body>', () => seoNavHtml(uiLang, prefix, config.meta) + '</body>');
+  if (uiLang === 'en') {
     html = html.replace(/<noscript>\s*<nav\b[\s\S]*?<\/nav>\s*<\/noscript>/i, `<noscript>
     <nav aria-label="Navigation without JavaScript">
       <ul>
@@ -404,19 +518,30 @@ function writePage(relOutPath, config) {
 const sitemapEntries = [];
 const written = new Set();
 
-function registerSitemap(esPath, enPath) {
+function registerSitemap(esPath, enPath, ltPath) {
+  const lt = ltPath ? `${SITE_ORIGIN}${ltPath}` : null;
   if (esPath) {
     sitemapEntries.push({
       loc: `${SITE_ORIGIN}${esPath}`,
       es: `${SITE_ORIGIN}${esPath}`,
-      en: enPath ? `${SITE_ORIGIN}${enPath}` : null
+      en: enPath ? `${SITE_ORIGIN}${enPath}` : null,
+      lt
     });
   }
   if (enPath) {
     sitemapEntries.push({
       loc: `${SITE_ORIGIN}${enPath}`,
       es: esPath ? `${SITE_ORIGIN}${esPath}` : null,
-      en: `${SITE_ORIGIN}${enPath}`
+      en: `${SITE_ORIGIN}${enPath}`,
+      lt
+    });
+  }
+  if (lt) {
+    sitemapEntries.push({
+      loc: lt,
+      es: esPath ? `${SITE_ORIGIN}${esPath}` : null,
+      en: enPath ? `${SITE_ORIGIN}${enPath}` : null,
+      lt
     });
   }
 }
@@ -445,8 +570,9 @@ writePage('en/index.html', {
       '@graph': [
         {
           '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`,
-          name: 'ABYSSDB', alternateName: 'Abyssal Depth', url: `${SITE_ORIGIN}/`,
-          description: translations.en.metaDescription, inLanguage: ['es', 'en']
+          name: 'ABYSSDB', alternateName: ['AbyssDB', 'Fondo abisal', 'Abyssal Depth'], url: `${SITE_ORIGIN}/`,
+          description: translations.en.metaDescription, inLanguage: ['es', 'en'],
+          ...(SAME_AS.length ? { sameAs: SAME_AS } : {})
         },
         {
           '@type': 'WebPage', '@id': `${SITE_ORIGIN}/en/`,
@@ -480,8 +606,9 @@ writePage('es/index.html', {
       '@graph': [
         {
           '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`,
-          name: 'ABYSSDB', alternateName: 'Abyssal Depth', url: `${SITE_ORIGIN}/`,
-          description: translations.es.metaDescription, inLanguage: ['es', 'en']
+          name: 'ABYSSDB', alternateName: ['AbyssDB', 'Fondo abisal', 'Abyssal Depth'], url: `${SITE_ORIGIN}/`,
+          description: translations.es.metaDescription, inLanguage: ['es', 'en'],
+          ...(SAME_AS.length ? { sameAs: SAME_AS } : {})
         },
         {
           '@type': 'WebPage', '@id': `${SITE_ORIGIN}/es/`,
@@ -527,11 +654,11 @@ for (const zKey of ZONE_ORDER) {
       ? groups.map((g, gi) => {
           const cSlug = collectionSlug(g);
           const imgPath = cleanPublicPath(g.image);
-          const firstSpHref = `${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(g.items[0])}/`;
+          const firstSpHref = `${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(g.items[0], lang)}/`;
           /* Una lámina sin imagen no tiene página de colección: el enlace va a su primera especie. */
           const targetHref = imgPath ? `${prefix}${lang === 'en' ? `en/zones/${zc.slugEn}` : `es/zonas/${zc.slugEs}`}/${cSlug}/` : firstSpHref;
           const rows = g.items.map((sp, si) => {
-            const spHref = `${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(sp)}/`;
+            const spHref = `${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(sp, lang)}/`;
             return speciesRowHtml(spHref, si, capitalize(commonName(sp, lang)), capitalize(sp.latin));
           }).join('');
           const headNames = g.items.slice(0, 2).map((it) => capitalize(ownCommonName(it, lang) || it.latin || '')).filter(Boolean).join(' · ');
@@ -558,7 +685,8 @@ for (const zKey of ZONE_ORDER) {
       },
       meta: {
         lang, title, description,
-        keywords: lang === 'en' ? `${zLabel.toLowerCase()} zone, deep-sea fish, abyssal fauna, marine species` : `zona ${zLabel.toLowerCase()}, peces abisales, fauna abisal, especies marinas`,
+        keywords: [lang === 'en' ? `${zLabel.toLowerCase()} zone, deep-sea fish, abyssal fauna, marine species` : `zona ${zLabel.toLowerCase()}, peces abisales, fauna abisal, especies marinas`,
+          ...matching.slice(0, 40).map((sp) => sp.latin)].filter(Boolean).join(', '),
         robots: hasSpecies ? 'index, follow, max-image-preview:large' : 'noindex, follow',
         canonical,
         altEs: `${SITE_ORIGIN}${pathEs}`,
@@ -573,7 +701,7 @@ for (const zKey of ZONE_ORDER) {
             { '@type': 'CollectionPage', '@id': canonical, url: canonical, name: title, description, inLanguage: lang, isPartOf: { '@id': `${SITE_ORIGIN}/#website` } },
             ...(hasSpecies ? [{
               '@type': 'ItemList', numberOfItems: matching.length,
-              itemListElement: matching.map((sp, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_ORIGIN}/${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(sp)}/`, name: capitalize(sp.latin || commonName(sp, lang)) }))
+              itemListElement: matching.map((sp, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_ORIGIN}/${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(sp, lang)}/`, name: capitalize(sp.latin || commonName(sp, lang)), ...(ownCommonName(sp, lang) ? { alternateName: capitalize(ownCommonName(sp, lang)) } : {}) }))
             }] : []),
             breadcrumbSchema([{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/es/'}` }, { name: zLabel, url: canonical }])
           ]
@@ -590,12 +718,20 @@ for (const zKey of ZONE_ORDER) {
       if (lang === 'es') registerSitemap(cPathEs, cPathEn);
 
       const cPrefix = '../'.repeat(4);
-      const namesStr = g.items.slice(0, 4).map((it) => capitalize(ownCommonName(it, lang) || it.latin)).filter(Boolean).join(', ');
+      const namesStr = g.items.slice(0, 4).map((it) => nameWithLatin(it, lang)).filter(Boolean).join(', ');
       /* El título lleva los nombres de las especies: así cada lámina de una zona tiene un título distinto. */
-      const titleNames = g.items.slice(0, 3).map((it) => capitalize(ownCommonName(it, lang) || it.latin || '')).filter(Boolean).join(', ');
-      const cTitle = lang === 'en'
-        ? `${titleNames || 'Species plate'} — ${zLabel} zone plate | ABYSSDB`
-        : `${titleNames || 'Lámina de especies'} — lámina de la zona ${zLabel.toLowerCase()} | ABYSSDB`;
+      const titleSuffix = lang === 'en' ? ` — ${zLabel} zone plate | ABYSSDB` : ` — lámina de la zona ${zLabel.toLowerCase()} | ABYSSDB`;
+      /* Se añaden especies (nombre común + científico) mientras el título no pase de ~100 caracteres;
+         la primera siempre entra, así cada lámina conserva un título distinto. */
+      let titleNames = '';
+      for (const it of g.items.slice(0, 3)) {
+        const n = nameWithLatin(it, lang);
+        if (!n) continue;
+        const next = titleNames ? `${titleNames}, ${n}` : n;
+        if (titleNames && (next + titleSuffix).length > 100) break;
+        titleNames = next;
+      }
+      const cTitle = `${titleNames || (lang === 'en' ? 'Species plate' : 'Lámina de especies')}${titleSuffix}`;
       const cDesc = truncateDesc(lang === 'en'
         ? `Illustrated deep-sea plate of the ${zLabel.toLowerCase()} zone featuring ${namesStr}. Explore interactive species markers and profiles.`
         : `Lámina ilustrada de fauna abisal en la zona ${zLabel.toLowerCase()} con ${namesStr}. Explora los marcadores y fichas biológicas.`);
@@ -611,7 +747,7 @@ for (const zKey of ZONE_ORDER) {
       const descText = descParas.join(' ');
 
       const listHtml = g.items.map((sp, si) => {
-        const spHref = `${cPrefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(sp)}/`;
+        const spHref = `${cPrefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(sp, lang)}/`;
         return speciesRowHtml(spHref, si, capitalize(commonName(sp, lang)), capitalize(sp.latin));
       }).join('');
 
@@ -627,7 +763,8 @@ for (const zKey of ZONE_ORDER) {
         },
         meta: {
           lang, title: cTitle, description: cDesc,
-          keywords: [zLabel, namesStr, lang === 'en' ? 'deep-sea fish plate' : 'lámina peces abisales'].filter(Boolean).join(', '),
+          keywords: [zLabel, ...g.items.map((it) => it.latin), ...g.items.map((it) => ownCommonName(it, lang)),
+            lang === 'en' ? 'deep-sea fish plate, scientific names' : 'lámina peces abisales, nombres científicos'].filter(Boolean).join(', '),
           robots: 'index, follow, max-image-preview:large',
           canonical: cCanon,
           altEs: `${SITE_ORIGIN}${cPathEs}`,
@@ -654,7 +791,7 @@ for (const zKey of ZONE_ORDER) {
 }
 
 /* 3) Species Index (/es/especies/ and /en/species/) */
-registerSitemap('/es/especies/', '/en/species/');
+registerSitemap('/es/especies/', '/en/species/', '/lt/species/');
 for (const lang of ['es', 'en']) {
   const w = translations[lang];
   const prefix = '../'.repeat(2);
@@ -695,7 +832,7 @@ for (const lang of ['es', 'en']) {
       ? `<h2 class="species-index-letter is-noname"><span>${escHtml(noNameLabel)}</span><i aria-hidden="true"></i><small>${g.entries.length}</small></h2>`
       : `<h2 class="species-index-letter"><span>${escHtml(g.letter)}</span><i aria-hidden="true"></i><small>${g.entries.length}</small></h2>`;
     const rows = g.entries.map((e) => {
-      const href = `${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(e.sp)}/`;
+      const href = `${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(e.sp, lang)}/`;
       const row = e.noName
         ? speciesRowHtml(href, counter, (e.latin || e.common).toUpperCase(), e.alt, { nameLatin: true, subCommon: true })
         : speciesRowHtml(href, counter, (e.common || e.latin).toUpperCase(), e.latin);
@@ -721,8 +858,8 @@ for (const lang of ['es', 'en']) {
     ? `Deep-sea species index (${speciesList.length}) | Scientific & common fish names — ABYSSDB`
     : `Índice de especies abisales (${speciesList.length}) | Nombres científicos y comunes — ABYSSDB`;
   const description = lang === 'en'
-    ? `Alphabetical encyclopedia index of ${speciesList.length} abyssal and deep-sea marine species. Sort by scientific name or common name and filter by taxonomic family.`
-    : `Índice alfabético de ${speciesList.length} especies marinas y peces de aguas profundas. Ordena por nombre científico o común y filtra por familia taxonómica.`;
+    ? `Alphabetical index of ${speciesList.length} abyssal and deep-sea fish species. Search by scientific (Latin) or common name and filter by taxonomic family.`
+    : `Índice alfabético de ${speciesList.length} especies de peces abisales y de aguas profundas. Búscalas por nombre científico (latín) o común y filtra por familia.`;
   const canonical = `${SITE_ORIGIN}${lang === 'en' ? '/en/species/' : '/es/especies/'}`;
 
   writePage(`${lang === 'en' ? 'en/species' : 'es/especies'}/index.html`, {
@@ -742,6 +879,7 @@ for (const lang of ['es', 'en']) {
       canonical,
       altEs: `${SITE_ORIGIN}/es/especies/`,
       altEn: `${SITE_ORIGIN}/en/species/`,
+      altLt: `${SITE_ORIGIN}/lt/species/`,
       routeMeta: `<meta name="abyss-route" data-view="species-index" data-lang="${lang}">`,
       image: DEFAULT_OG_IMAGE,
       imageAlt: title,
@@ -759,10 +897,13 @@ for (const lang of ['es', 'en']) {
 
 /* 4) Individual Species Profiles (75 ES + 75 EN = 150 pages) */
 for (const sp of speciesList) {
-  const sSlug = speciesSlug(sp);
-  const pathEs = `/es/especies/${sSlug}/`;
-  const pathEn = `/en/species/${sSlug}/`;
-  registerSitemap(pathEs, pathEn);
+  const slugs = { es: speciesSlug(sp, 'es'), en: speciesSlug(sp, 'en'), lt: speciesSlug(sp, 'lt') };
+  const sSlug = slugs.lt;
+  const pathEs = `/es/especies/${slugs.es}/`;
+  const pathEn = `/en/species/${slugs.en}/`;
+  const hasLt = !!(sp.latin && !isBlankName(sp.latin));
+  const pathLt = hasLt ? `/lt/species/${sSlug}/` : null;
+  registerSitemap(pathEs, pathEn, pathLt);
 
   const zKey = normalizeZone(sp.zone);
   const zc = ZONE_CONFIG[zKey];
@@ -784,19 +925,28 @@ for (const sp of speciesList) {
     const diet = String((lang === 'en' ? (sp.diet_en || sp.dieta) : (sp.dieta || sp.diet_en)) || '').trim();
     const depthTxt = String((lang === 'en' ? (sp.depth_en || sp.depth) : sp.depth) || '').trim();
 
+    /* Para el meta description y el dato estructurado (lo que se ve en Google) no se usa el texto del otro idioma:
+       una página /en/ con descripción en castellano posiciona peor y confunde al buscador. */
+    const ownField = (v) => { const s = String(v || '').trim(); return s === '-' ? '' : s; };
+    const notesOwn = ownField(lang === 'en' ? sp.notes_en : sp.notes_es);
+    const distOwn = ownField(lang === 'en' ? sp.distribucion_en : sp.distribucion);
+    const extraFacts = (notesOwn || distOwn) ? '' : [
+      sp.length ? `${w.uiLength || ''}: ${sp.length}` : '',
+      sp.IUCN ? `IUCN: ${sp.IUCN}` : ''
+    ].filter(Boolean).join('. ');
     const title = lang === 'en'
       ? `${displayName} | Deep-sea fish — ABYSSDB`
       : `${displayName} | Pez abisal — ABYSSDB`;
     const description = truncateDesc(lang === 'en'
-      ? `${displayName}: deep-sea fish${fam ? ' of family ' + fam : ''}${zName ? ' in the ' + zName.toLowerCase() + ' zone' : ''}${depthTxt ? ' (' + depthTxt + ')' : ''}. ${notes && notes !== '-' ? notes : dist}`
-      : `${displayName}: pez abisal${fam ? ' de la familia ' + fam : ''}${zName ? ' en la zona ' + zName.toLowerCase() : ''}${depthTxt ? ' (' + depthTxt + ')' : ''}. ${notes && notes !== '-' ? notes : dist}`, 160);
+      ? `${displayName}: deep-sea fish${fam ? ' of family ' + fam : ''}${zName ? ' in the ' + zName.toLowerCase() + ' zone' : ''}${depthTxt ? ' (' + depthTxt + ')' : ''}. ${notesOwn || distOwn || extraFacts}`
+      : `${displayName}: pez abisal${fam ? ' de la familia ' + fam : ''}${zName ? ' en la zona ' + zName.toLowerCase() : ''}${depthTxt ? ' (' + depthTxt + ')' : ''}. ${notesOwn || distOwn || extraFacts}`, 160);
     const canonical = `${SITE_ORIGIN}${lang === 'en' ? pathEn : pathEs}`;
     const altText = speciesAltText(sp, lang);
 
     const sameFamLinks = speciesList
       .filter((o) => o !== sp && familyNameOf(o) && familyNameOf(o) === familyNameOf(sp))
       .slice(0, 8)
-      .map((o) => `<a href="${escAttr(`${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(o)}/`)}">${escHtml(capitalize(commonName(o, lang)))} (<em>${escHtml(capitalize(o.latin))}</em>)</a>`)
+      .map((o) => `<a href="${escAttr(`${prefix}${lang === 'en' ? 'en/species' : 'es/especies'}/${speciesSlug(o, lang)}/`)}">${escHtml(capitalize(commonName(o, lang)))} (<em>${escHtml(capitalize(o.latin))}</em>)</a>`)
       .join(' · ');
 
     const zoneLink = zc ? `<a href="${escAttr(`${prefix}${lang === 'en' ? 'en/zones/' + zc.slugEn : 'es/zonas/' + zc.slugEs}/`)}">${escHtml(zName)}</a>` : escHtml(zName);
@@ -831,16 +981,20 @@ for (const sp of speciesList) {
       mainEntityOfPage: canonical
     };
     if (alts.length) taxon.alternateName = alts.length === 1 ? alts[0] : alts;
-    if (notes && notes !== '-') taxon.description = notes;
-    else if (dist) taxon.description = dist;
+    if (notesOwn) taxon.description = notesOwn;
+    else if (distOwn) taxon.description = distOwn;
     if (spImgRel) taxon.image = ogImg;
-    if (fam) taxon.parentTaxon = { '@type': 'Taxon', name: fam, taxonRank: 'family' };
+    const chain = parentTaxonChain(sp);
+    if (chain) taxon.parentTaxon = chain;
+    else if (fam) taxon.parentTaxon = { '@type': 'Taxon', name: fam, taxonRank: 'family' };
+    /* Mismo nombre científico en los dos idiomas: ayuda a los buscadores a unir /es/ y /en/ como la misma especie. */
+    taxon.identifier = { '@type': 'PropertyValue', propertyID: 'scientificName', value: latin };
 
     const crumbs = [{ name: 'ABYSSDB', url: `${SITE_ORIGIN}${lang === 'en' ? '/en/' : '/es/'}` }];
     if (zc) crumbs.push({ name: zName, url: `${SITE_ORIGIN}${lang === 'en' ? `/en/zones/${zc.slugEn}/` : `/es/zonas/${zc.slugEs}/`}` });
     crumbs.push({ name: displayName, url: canonical });
 
-    writePage(`${lang === 'en' ? 'en/species' : 'es/especies'}/${sSlug}/index.html`, {
+    writePage(`${lang === 'en' ? 'en/species' : 'es/especies'}/${slugs[lang]}/index.html`, {
       lang,
       view: 'species-detail',
       preRendered: {
@@ -850,12 +1004,13 @@ for (const sp of speciesList) {
       },
       meta: {
         lang, title, description,
-        keywords: [latin, own, other, fam, lang === 'en' ? 'deep-sea fish, abyssal fish' : 'pez abisal, peces de aguas profundas'].filter(Boolean).join(', '),
+        keywords: [latin, genusOf(sp), own, other, fam, lang === 'en' ? 'deep-sea fish, abyssal fish, scientific name' : 'pez abisal, peces de aguas profundas, nombre científico'].filter((v, i, a) => v && a.indexOf(v) === i).join(', '),
         robots: 'index, follow, max-image-preview:large',
         canonical,
         altEs: `${SITE_ORIGIN}${pathEs}`,
         altEn: `${SITE_ORIGIN}${pathEn}`,
-        routeMeta: `<meta name="abyss-route" data-view="species-detail" data-lang="${lang}" data-species="${sSlug}">`,
+        altLt: pathLt ? `${SITE_ORIGIN}${pathLt}` : null,
+        routeMeta: `<meta name="abyss-route" data-view="species-detail" data-lang="${lang}" data-species="${slugs[lang]}">`,
         image: ogImg,
         imageAlt: altText,
         twitterCard: spImgRel ? 'summary_large_image' : 'summary',
@@ -874,6 +1029,157 @@ for (const sp of speciesList) {
       }
     });
   }
+
+  /* Versión en latín: /lt/species/<slug>/ con solo el nombre científico. Las páginas /es/ y /en/
+     mantienen cada una los nombres de su idioma; esta es la que se encuentra buscando en latín. */
+  if (hasLt) {
+    const w = translations.en;
+    const prefix = '../'.repeat(3);
+    const latin = capitalize(sp.latin);
+    const fam = capitalize(familyNameOf(sp));
+    const zName = zc ? (w[zc.labelKey] || '') : '';
+    const clean = (v) => { const t = String(v || '').trim(); return t === '-' ? '' : t; };
+    const notes = clean(sp.notes_en);
+    const dist = clean(sp.distribucion_en);
+    const habitat = clean(sp.habitat_en);
+    const diet = clean(sp.diet_en);
+    const depthTxt = clean(sp.depth_en || sp.depth);
+    const canonical = `${SITE_ORIGIN}${pathLt}`;
+    const title = `${latin} | Scientific name — ABYSSDB`;
+    const description = truncateDesc(`${latin}: deep-sea fish${fam ? ' of family ' + fam : ''}${zName ? ' in the ' + zName.toLowerCase() + ' zone' : ''}${depthTxt ? ' (' + depthTxt + ')' : ''}. ${notes || dist}`, 160);
+    const altText = `${latin} — deep-sea fish${zName ? ' of the ' + zName.toLowerCase() + ' zone' : ''}`;
+    const sameFamLinks = speciesList
+      .filter((o) => o !== sp && o.latin && !isBlankName(o.latin) && familyNameOf(o) && familyNameOf(o) === familyNameOf(sp))
+      .slice(0, 8)
+      .map((o) => `<a href="${escAttr(`${prefix}lt/species/${speciesSlug(o)}/`)}"><em lang="la">${escHtml(capitalize(o.latin))}</em></a>`)
+      .join(' · ');
+    const zoneLink = zc ? `<a href="${escAttr(`${prefix}en/zones/${zc.slugEn}/`)}">${escHtml(zName)}</a>` : escHtml(zName);
+    const detailHtml = [
+      `<article class="species-detail-card">`,
+      `<div class="species-detail-media">${spImgRel ? `<img src="${escAttr(prefix + spImgRel)}" alt="${escAttr(altText)}" decoding="async">` : ''}</div>`,
+      `<div class="species-detail-copy">`,
+      `<div class="species-detail-head"><div class="species-detail-title-row"><p class="species-detail-latin" lang="la">${escHtml(latin)}</p></div></div>`,
+      `<div class="species-detail-meta">`,
+      zName ? `<div class="species-meta-item"><span>${escHtml(w.uiZone || 'Zone')}</span><strong>${zoneLink}</strong></div>` : '',
+      depthTxt ? `<div class="species-meta-item"><span>${escHtml(w.uiDepth || 'Depth')}</span><strong>${escHtml(depthTxt)}</strong></div>` : '',
+      sp.length ? `<div class="species-meta-item"><span>${escHtml(w.uiLength || 'Length')}</span><strong>${escHtml(sp.length)}</strong></div>` : '',
+      sp.weight ? `<div class="species-meta-item"><span>${escHtml(w.uiWeight || 'Weight')}</span><strong>${escHtml(sp.weight)}</strong></div>` : '',
+      habitat ? `<div class="species-meta-item"><span>${escHtml(w.uiHabitat || 'Habitat')}</span><strong>${escHtml(habitat)}</strong></div>` : '',
+      diet ? `<div class="species-meta-item"><span>${escHtml(w.uiDiet || 'Diet')}</span><strong>${escHtml(diet)}</strong></div>` : '',
+      dist ? `<div class="species-meta-item is-wide"><span>${escHtml(w.uiDistribution || 'Distribution')}</span><strong>${escHtml(dist)}</strong></div>` : '',
+      sp.IUCN ? `<div class="species-meta-item"><span>IUCN</span><strong>${escHtml(sp.IUCN)}</strong></div>` : '',
+      sp.taxonomy ? `<div class="species-meta-item is-wide"><span>${escHtml(w.uiTaxonomy || 'Taxonomy')}</span><strong>${escHtml(sp.taxonomy)}</strong></div>` : '',
+      notes ? `<div class="species-meta-item is-wide"><span>${escHtml(w.uiNotes || 'Notes')}</span><strong>${escHtml(notes)}</strong></div>` : '',
+      sameFamLinks ? `<div class="species-meta-item is-wide"><span>${escHtml(w.uiSameFamily || fam)}</span><strong>${sameFamLinks}</strong></div>` : '',
+      `</div></div></article>`
+    ].join('');
+    const taxon = {
+      '@type': 'Taxon', '@id': `${canonical}#taxon`, name: latin, taxonRank: 'species',
+      url: canonical, mainEntityOfPage: canonical,
+      sameAs: [`${SITE_ORIGIN}${pathEs}`, `${SITE_ORIGIN}${pathEn}`]
+    };
+    if (notes) taxon.description = notes;
+    else if (dist) taxon.description = dist;
+    if (spImgRel) taxon.image = ogImg;
+    const chain = parentTaxonChain(sp);
+    if (chain) taxon.parentTaxon = chain;
+    else if (fam) taxon.parentTaxon = { '@type': 'Taxon', name: fam, taxonRank: 'family' };
+    taxon.identifier = { '@type': 'PropertyValue', propertyID: 'scientificName', value: latin };
+    const crumbs = [
+      { name: 'ABYSSDB', url: `${SITE_ORIGIN}/en/` },
+      { name: 'Scientific names (Latin)', url: `${SITE_ORIGIN}/lt/species/` },
+      { name: latin, url: canonical }
+    ];
+    writePage(`lt/species/${sSlug}/index.html`, {
+      lang: 'en', uiLang: 'en',
+      view: 'species-detail',
+      preRendered: {
+        speciesDetailKicker: escHtml(w.uiSpeciesProfile || ''),
+        speciesDetailTitle: escHtml(latin),
+        speciesDetailContent: detailHtml
+      },
+      meta: {
+        lang: 'en', title, description,
+        keywords: [latin, genusOf(sp), fam, 'scientific name, nomen, deep-sea fish, abyssal fish, pez abisal'].filter((v, i, a) => v && a.indexOf(v) === i).join(', '),
+        robots: 'index, follow, max-image-preview:large',
+        canonical,
+        altEs: `${SITE_ORIGIN}${pathEs}`,
+        altEn: `${SITE_ORIGIN}${pathEn}`,
+        altLt: canonical,
+        routeMeta: `<meta name="abyss-route" data-view="species-detail" data-lang="en" data-names="latin" data-species="${sSlug}">`,
+        image: ogImg,
+        imageAlt: altText,
+        twitterCard: spImgRel ? 'summary_large_image' : 'summary',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            { '@type': 'WebPage', '@id': canonical, url: canonical, name: title, description, inLanguage: 'la', isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, mainEntity: { '@id': `${canonical}#taxon` } },
+            taxon,
+            breadcrumbSchema(crumbs)
+          ]
+        }
+      }
+    });
+  }
+}
+
+/* 4b) Índice de especies en latín: /lt/species/ */
+{
+  const w = translations.en;
+  const prefix = '../'.repeat(2);
+  const collator = new Intl.Collator('la', { sensitivity: 'base' });
+  const items = speciesList.filter((sp) => sp.latin && !isBlankName(sp.latin))
+    .map((sp) => ({ sp, latin: capitalize(sp.latin) }))
+    .sort((a, b) => collator.compare(a.latin, b.latin));
+  const groups = [];
+  const groupMap = Object.create(null);
+  items.forEach((e) => {
+    const letter = fold(e.latin).charAt(0).toUpperCase();
+    if (!groupMap[letter]) { groupMap[letter] = { letter, entries: [] }; groups.push(groupMap[letter]); }
+    groupMap[letter].entries.push(e);
+  });
+  let counter = 0;
+  const listHtml = groups.map((g) => {
+    const rows = g.entries.map((e) => speciesRowHtml(`${prefix}lt/species/${speciesSlug(e.sp)}/`, counter++, e.latin.toUpperCase(), '', { nameLatin: true })).join('');
+    return `<section class="species-index-group" data-letter="${escAttr(g.letter)}"><h2 class="species-index-letter"><span>${escHtml(g.letter)}</span><i aria-hidden="true"></i><small>${g.entries.length}</small></h2><div class="species-index-list">${rows}</div></section>`;
+  }).join('');
+  const lettersHtml = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')].map((letter) => {
+    const attrs = `type="button" data-letter="${escAttr(letter)}"${letter === '#' ? ' class="is-current"' : ''}`;
+    if (letter === '#') return `<button ${attrs} aria-label="${escAttr((w.familyAll || '#') + ' · ' + items.length)}">#</button>`;
+    const n = groupMap[letter] ? groupMap[letter].entries.length : 0;
+    return n ? `<button ${attrs} aria-label="${letter} · ${n}">${letter}</button>` : `<button ${attrs} disabled>${letter}</button>`;
+  }).join('');
+  const title = `Species in Latin (${items.length}) | Scientific names of deep-sea fish — ABYSSDB`;
+  const description = `Alphabetical index of ${items.length} abyssal and deep-sea fish species by scientific (Latin) name: genus and species, with links to the Spanish and English versions.`;
+  const canonical = `${SITE_ORIGIN}/lt/species/`;
+  writePage('lt/species/index.html', {
+    lang: 'en', uiLang: 'en',
+    view: 'species-index',
+    preRendered: {
+      speciesIndexCount: escHtml(String(w.speciesCountMany || '{n}').replace('{n}', items.length)),
+      speciesLetters: lettersHtml,
+      speciesIndexList: listHtml
+    },
+    meta: {
+      lang: 'en', title, description,
+      keywords: ['scientific fish names, nomina piscium, deep-sea species index, abyssal fish list, binomial nomenclature', ...items.slice(0, 60).map((e) => e.latin)].join(', '),
+      robots: 'index, follow, max-image-preview:large',
+      canonical,
+      altEs: `${SITE_ORIGIN}/es/especies/`,
+      altEn: `${SITE_ORIGIN}/en/species/`,
+      altLt: canonical,
+      routeMeta: `<meta name="abyss-route" data-view="species-index" data-lang="en" data-names="latin">`,
+      image: DEFAULT_OG_IMAGE, imageAlt: title, twitterCard: 'summary',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'CollectionPage', '@id': canonical, url: canonical, name: title, description, inLanguage: 'la', isPartOf: { '@id': `${SITE_ORIGIN}/#website` } },
+          { '@type': 'ItemList', name: title, numberOfItems: items.length, itemListElement: items.map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_ORIGIN}/lt/species/${speciesSlug(e.sp)}/`, name: e.latin })) },
+          breadcrumbSchema([{ name: 'ABYSSDB', url: `${SITE_ORIGIN}/en/` }, { name: 'Scientific names (Latin)', url: canonical }])
+        ]
+      }
+    }
+  });
 }
 
 /* 5) Archive Index & Entries */
@@ -883,7 +1189,7 @@ for (const lang of ['es', 'en']) {
   const prefix = '../'.repeat(2);
   const listHtml = (archive.entries || []).map((e) => {
     const et = e[lang] || e.es || {};
-    const href = `${prefix}${lang === 'en' ? 'en/archive' : 'es/archivo'}/${e.id}/`;
+    const href = `${prefix}${lang === 'en' ? 'en/archive' : 'es/archivo'}/${archiveSlug(e, lang)}/`;
     return `<article class="arc-card"><div class="arc-card-body"><h2 class="arc-card-title"><a href="${escAttr(href)}">${escHtml(et.title || '')}</a></h2><p class="arc-card-text">${escHtml(et.excerpt || '')}</p></div></article>`;
   }).join('');
   const title = `${w.archiveTitle || (lang === 'en' ? 'Archive' : 'Archivo')} | ABYSSDB`;
@@ -913,12 +1219,16 @@ for (const lang of ['es', 'en']) {
   });
 }
 
+/* Por defecto la URL usa el id de la entrada en los dos idiomas. Si la entrada trae `slugEn`,
+   la versión inglesa usa ese slug (p. ej. slugEn: 'about-abyssdb'); el enrutador de la web debe conocerlo. */
+function archiveSlug(entry, lang) { return lang === 'en' ? (entry.slugEn || entry.id) : entry.id; }
+
 for (const entry of (archive.entries || [])) {
   const hasEs = !!entry.es;
   const hasEn = !!entry.en;
   if (!hasEn) console.warn(`AVISO: la entrada de archivo «${entry.id}» no tiene versión en inglés (en: {...}); /en/archive/${entry.id}/ saldrá en castellano.`);
   const pathEs = `/es/archivo/${entry.id}/`;
-  const pathEn = `/en/archive/${entry.id}/`;
+  const pathEn = `/en/archive/${archiveSlug(entry, 'en')}/`;
   if (hasEs && hasEn) registerSitemap(pathEs, pathEn);
   else if (hasEs) registerSitemap(pathEs, null);
   else if (hasEn) registerSitemap(null, pathEn);
@@ -936,7 +1246,7 @@ for (const entry of (archive.entries || [])) {
     }).join('');
     const articleHtml = `<h1 class="arc-article-title">${escHtml(et.title || '')}</h1><div class="arc-prose">${bodyHtml}</div>`;
 
-    writePage(`${lang === 'en' ? 'en/archive' : 'es/archivo'}/${entry.id}/index.html`, {
+    writePage(`${lang === 'en' ? 'en/archive' : 'es/archivo'}/${archiveSlug(entry, lang)}/index.html`, {
       lang,
       view: 'archive',
       preRendered: { archiveArticleBody: articleHtml },
@@ -1057,7 +1367,8 @@ const sitemapXml = [
     ];
     if (u.es) lines.push(`    <xhtml:link rel="alternate" hreflang="es" href="${escAttr(u.es)}" />`);
     if (u.en) lines.push(`    <xhtml:link rel="alternate" hreflang="en" href="${escAttr(u.en)}" />`);
-    if (u.es && u.en) lines.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${escAttr(u.es)}" />`);
+    if (u.lt) lines.push(`    <xhtml:link rel="alternate" hreflang="la" href="${escAttr(u.lt)}" />`);
+    if (u.es && u.en) lines.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${escAttr(xDefaultHref(u.es, u.en))}" />`);
     lines.push('  </url>');
     return lines.join('\n');
   }),
@@ -1065,5 +1376,22 @@ const sitemapXml = [
 ].join('\n');
 
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemapXml, 'utf8');
+
+/* robots.txt: se crea si no existe; si ya existe solo se le añade la línea Sitemap cuando falta
+   (nunca se tocan las reglas que ya tenga). */
+{
+  const robotsPath = path.join(ROOT, 'robots.txt');
+  const sitemapLine = `Sitemap: ${SITE_ORIGIN}/sitemap.xml`;
+  if (!fs.existsSync(robotsPath)) {
+    fs.writeFileSync(robotsPath, `User-agent: *\nAllow: /\n\n${sitemapLine}\n`, 'utf8');
+    console.log('robots.txt creado.');
+  } else {
+    const current = fs.readFileSync(robotsPath, 'utf8');
+    if (!/^\s*Sitemap:/im.test(current)) {
+      fs.writeFileSync(robotsPath, current.replace(/\s*$/, '\n') + `\n${sitemapLine}\n`, 'utf8');
+      console.log('robots.txt: añadida la línea Sitemap.');
+    }
+  }
+}
 fs.writeFileSync(HASHES, JSON.stringify(nextHashes, null, 1) + '\n', 'utf8');
 console.log(`Generated ${written.size} static bilingual SEO pages and ${sitemapEntries.length} sitemap URLs; removed ${removed} obsolete pages.`);
