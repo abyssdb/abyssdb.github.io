@@ -102,7 +102,8 @@
     // La superficie completa genera burbujas, pero ahora todas obedecen a la
     // flotabilidad: ascienden. Un grupo estalla en mitad del recorrido y otro
     // continúa hasta atravesar el borde superior.
-    var targetCount = Math.max(200, Math.min(600, Math.round(area / 1800)));
+    var lite = document.documentElement.classList.contains('perf-lite');
+    var targetCount = lite ? 45 : Math.max(200, Math.min(600, Math.round(area / 1800)));
     var spacing = Math.sqrt(area / targetCount);
     var columns = Math.max(1, Math.ceil(rect.width / spacing));
     var rows = Math.max(1, Math.ceil(rect.height / spacing));
@@ -161,7 +162,7 @@
         if (burstsBeforeTop) {
           // Microburbujas lanzadas en abanico ascendente al estallar.
           // Se calculan una sola vez para evitar trabajo aleatorio por frame.
-          var bitCount = 7 + Math.floor(Math.random() * 5);
+          var bitCount = lite ? 3 : 7 + Math.floor(Math.random() * 5);
           for (var bit = 0; bit < bitCount; bit++) {
             burstBits.push({
               vx: (Math.random() - .5) * (260 + Math.random() * 320),

@@ -122,7 +122,7 @@
       var hx = X(u);
       var pk = S.press ? ease((u - S.pressT) / 0.12) : 1 - ease((u - S.pressT) / 0.18);
       var motion = clamp(1 - dt / 0.9);
-      var moving = dt < 1.4;                 /* pasado ese tiempo no hay estela ni chispas que calcular */
+      var moving = dt < 1.4;                /* pasado ese tiempo no hay estela ni chispas que calcular */
 
       /* Pastilla */
       var pw = bw * (1 - 0.06 * pk), ph = (H - 4) * (1 - 0.1 * pk);

@@ -424,7 +424,9 @@
     // ~15 FPS en reposo, cuando solo derivan las partículas (movimiento de décimas de píxel).
     var settled = Math.abs(mouse.tx - mouse.x) < .5 && Math.abs(mouse.ty - mouse.y) < .5 &&
                   Math.abs(mouse.ta - mouse.a) < .01;
-    var minGap = (settled && !bioEvent.active && !pulseActiveAt(now / 1000)) ? 83 : 27;
+    var idle = settled && !bioEvent.active && !pulseActiveAt(now / 1000);
+    var lite = document.documentElement.classList.contains('perf-lite');
+    var minGap = lite ? (idle ? 110 : 45) : (idle ? 83 : 27);
     if (now - _lastFrameMs < minGap) { frameRaf = requestAnimationFrame(frame); return; }
     _k = Math.min(4, (now - _lastFrameMs) / 33.3);
     _lastFrameMs = now;
@@ -452,7 +454,7 @@
     var m = reduce ? 0 : _k;
     var hasWaves = waterPulse.liveWaves.length > 0;
     var hasMouse = mouse.a > .01;
-    for (var i = 0; i < parts.length; i++) {
+    for (var i = 0; i < parts.length; i += lite ? 4 : 1) {   // modo ligero: 1 de cada 4
       var p = parts[i];
       p.x += (p.vx + Math.sin(t * p.sp + p.ph) * .08) * m;
       p.y += p.vy * m;
@@ -674,6 +676,8 @@
     // Optimización: throttle spotlight a ~30 FPS (33 ms)
     // En reposo (muelle asentado y sin ondas) solo se anima el polvo del haz: ~12 FPS bastan.
     var spotGap = (spotState.initialized && !spotState.ripples.length && (nowMs / 1000 - spotState.t0) > 2.2) ? 80 : 33;
+    var liteSpot = document.documentElement.classList.contains('perf-lite');
+    if (liteSpot && spotGap === 80) spotGap = 160;   // en reposo se redibuja menos
     if (nowMs - _lastSpotMs < spotGap) { spotRaf = requestAnimationFrame(renderSpotlight); return; }
     _lastSpotMs = nowMs;
     if (menuWrap) {
@@ -681,6 +685,7 @@
       var mH = menu.clientHeight;
       if (mW > 0 && mH > 0) {
         initMenuDust();
+        if (liteSpot && spotState.dust.length > 4) spotState.dust.length = 4;
         if (spotCv.width !== mW || spotCv.height !== mH) {
           spotCv.width = mW;
           spotCv.height = mH;

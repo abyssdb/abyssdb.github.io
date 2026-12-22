@@ -1099,7 +1099,9 @@
             raf = 0;
             if (!running) return;
             // Throttle: salta frames para mantenerse cerca de 30 FPS (33 ms/frame)
-            if (now - _plkLastMs < 33) { raf = requestAnimationFrame(frame); return; }
+            var lite = document.documentElement.classList.contains('perf-lite');
+            if (lite && snow.length > 12) snow.length = 12;
+            if (now - _plkLastMs < (lite ? 45 : 33)) { raf = requestAnimationFrame(frame); return; }
             _plkLastMs = now;
             var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
             last = now;
