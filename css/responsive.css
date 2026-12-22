@@ -1702,7 +1702,7 @@
   }
 
   .search-icon {
-    top: calc((var(--tb-h) - 36px - 15px) / 2);
+    top: calc((100% - 36px) / 2); /* centro del input */
   }
 
   .search-mode-toggle {
@@ -1720,7 +1720,7 @@
   }
 
   .search-icon {
-    top: calc((var(--tb-h) - 36px - 14px) / 2);
+    top: calc((100% - 36px) / 2); /* centro del input */
   }
 }
 
@@ -1763,7 +1763,7 @@
   }
 
   .search-icon {
-    top: 13px;
+    top: 50%;
   }
 
   .language-toggle {
