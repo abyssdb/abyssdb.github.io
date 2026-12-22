@@ -1,0 +1,22 @@
+/* Móviles en horizontal: se tapa la web y se pide girar el teléfono.
+   Ordenadores y tabletas no se ven afectados. El ancho mínimo evita que salte en vertical
+   cuando el teclado reduce la altura visible. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 540px) and (pointer: coarse) {
+  body::after {
+    content: "↻\A Gira el móvil\A Esta web se usa en vertical";
+    white-space: pre;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #01050a;
+    color: #c4e5f1;
+    font: 500 1.2rem/2 var(--font-ui, system-ui);
+    touch-action: none;
+  }
+
+  html[lang="en"] body::after { content: "↻\A Rotate your phone\A This site works in portrait"; }
+}
