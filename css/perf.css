@@ -10,18 +10,3 @@ html.perf-lite *::after {
 html.perf-lite .ci-bubbles i:nth-child(n+6),
 html.perf-lite .iv-particles i:nth-child(n+7),
 html.perf-lite .suggestion-particles i:nth-child(n+4) { display: none; }
-
-/* Botón para activar o desactivar el modo */
-.perf-toggle {
-  position: fixed;
-  right: calc(10px + env(safe-area-inset-right, 0px));
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  z-index: 5;
-  padding: 6px 10px;
-  border: 1px solid rgba(132, 182, 204, .3);
-  border-radius: 999px;
-  background: rgba(3, 14, 22, .85);
-  color: #9fc7d4;
-  font: 500 .7rem var(--font-ui, system-ui);
-  cursor: pointer;
-}

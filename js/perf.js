@@ -1,24 +1,16 @@
-/* Modo ligero (html.perf-lite). Se carga en el <head>.
-   Se activa solo en equipos que van lentos, o a mano con el botón o con ?lite=true / ?lite=false.
-   La elección manual se recuerda y manda sobre la detección automática. */
+/* Modo ligero (html.perf-lite). Se carga en el <head>. Totalmente automático:
+   1) mira lo que el navegador deja saber del equipo y 2) mide si la web va fluida.
+   Solo para pruebas (no se recuerda): ?lite=true o ?lite=false. */
 (function () {
   'use strict';
-  var KEY = 'abyss-perf-lite';          /* '1' activado, '0' desactivado a mano */
-  var AUTO = 'abyss-perf-auto';         /* activado por la detección */
+  var AUTO = 'abyss-perf-auto';          /* fecha en que la medición activó el modo */
+  var CADUCA = 7 * 24 * 60 * 60 * 1000;  /* a la semana se vuelve a medir */
   var root = document.documentElement;
-  var button = null;
 
-  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function write(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
-  function isLite() { return root.classList.contains('perf-lite'); }
-
-  function label() {
-    if (!button) return;
-    var en = root.lang === 'en';
-    button.textContent = (en ? 'Light mode: ' : 'Modo ligero: ') + (isLite() ? 'ON' : 'OFF');
-    button.setAttribute('aria-pressed', String(isLite()));
+  function measuredSlow() {
+    try { return Date.now() - Number(localStorage.getItem(AUTO) || 0) < CADUCA; } catch (e) { return false; }
   }
-  function set(on) { root.classList.toggle('perf-lite', on); label(); }
+  function enable() { root.classList.add('perf-lite'); }
 
   /* Indicios claros de equipo o conexión limitados. */
   function weakDevice() {
@@ -40,7 +32,7 @@
   function watch() {
     var last = 0, total = 0, slow = 0, bad = 0, end = performance.now() + 20000;
     function tick(now) {
-      if (read(KEY) !== null || isLite()) return;
+      if (root.classList.contains('perf-lite')) return;
       if (document.hidden) last = 0;
       else {
         if (last) { total++; if (now - last > 28) slow++; }
@@ -49,7 +41,7 @@
       if (total >= 60) {
         bad = slow / total > 0.2 ? bad + 1 : 0;
         total = slow = 0;
-        if (bad >= 2) { write(AUTO, '1'); set(true); return; }
+        if (bad >= 2) { try { localStorage.setItem(AUTO, String(Date.now())); } catch (e) { } enable(); return; }
       }
       if (now < end) requestAnimationFrame(tick);
     }
@@ -57,25 +49,10 @@
   }
 
   var forced = /[?&]lite=(true|false)(?=&|$)/.exec(location.search);
-  if (forced) write(KEY, forced[1] === 'true' ? '1' : '0');
-  var choice = forced ? (forced[1] === 'true' ? '1' : '0') : read(KEY);
-  if (choice !== null) set(choice === '1');
-  else if (read(AUTO) === '1' || weakDevice()) set(true);
+  if (forced) { if (forced[1] === 'true') enable(); return; }
+  if (measuredSlow() || weakDevice()) { enable(); return; }
 
-  function ready() {
-    button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'perf-toggle';
-    button.addEventListener('click', function () {
-      var on = !isLite();
-      write(KEY, on ? '1' : '0');
-      set(on);
-    });
-    document.body.appendChild(button);
-    label();
-    window.addEventListener('abyss:languagechange', label);
-    if (choice === null && !isLite()) setTimeout(watch, 1500);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
-  else ready();
+  function start() { setTimeout(watch, 1500); }
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
 })();
