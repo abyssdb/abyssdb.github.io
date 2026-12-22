@@ -1,0 +1,30 @@
+/* Móvil en horizontal: muy poca altura. Se carga el último, después de responsive.css y perf.css. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  /* Casi todos los tamaños van en rem: así se reduce texto, botones y espacios a la vez. */
+  html { font-size: 13px; }
+  :root { --stage-top: 44px !important; }
+
+  .topbar { top: calc(4px + env(safe-area-inset-top, 0px)) !important; height: 34px !important; }
+  .search-shell { height: 34px !important; }
+  .search-mode-toggle { height: 26px !important; }
+  .language-toggle { height: 32px !important; }
+
+  .stage {
+    top: calc(var(--stage-top) + env(safe-area-inset-top, 0px)) !important;
+    bottom: calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 16px;
+  }
+  /* Sin remaches ni difuminado, que tapaban el contenido. */
+  .stage::before { display: none; }
+  .stage-body {
+    padding: 10px 14px !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  .v-kicker { margin-bottom: 4px; }
+  .v-title { font-size: 1.5rem !important; margin-bottom: 6px !important; }
+  .v-title::after { margin-top: 4px; }
+  .v-lead { font-size: .98rem !important; line-height: 1.45 !important; margin-bottom: 10px !important; }
+  .v-sub { margin: 14px 0 8px !important; }
+}
