@@ -23,17 +23,31 @@
   let preserveOpen = false;
 
   const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  const getLang = () => ((document.documentElement.lang || 'es').toLowerCase().startsWith('en') ? 'en' : 'es');
+  const getLang = () => (window.abyssLang ? window.abyssLang() : (document.documentElement.lang || 'es'));
+  const getChain = () => (window.abyssFallbackChain ? window.abyssFallbackChain(getLang()) : [getLang(), 'en', 'es']);
+  const getContent = () => (window.TRANSLATIONS && window.TRANSLATIONS.content) || {};
   const norm = (s) => String(s || '').trim().toLowerCase();
 
   const ui = (key) => {
-    const l = getLang();
-    return (data.ui && ((data.ui[l] && data.ui[l][key]) || (data.ui.es && data.ui.es[key]))) || '';
+    const content = getContent();
+    for (const c of getChain()) {
+      const ov = content[c] && content[c].collections && content[c].collections.ui && content[c].collections.ui[key];
+      if (ov) return ov;
+      if (data.ui && data.ui[c] && data.ui[c][key]) return data.ui[c][key];
+    }
+    return '';
   };
 
-  const paragraphs = (entry) => {
-    const raw = entry[getLang()] || entry.es || entry.en || [];
-    return Array.isArray(raw) ? raw : String(raw).split(/\n{2,}/);
+  const paragraphs = (entry, collKey) => {
+    const content = getContent();
+    for (const c of getChain()) {
+      const ov = collKey && content[c] && content[c].collections && content[c].collections.items && content[c].collections.items[collKey];
+      const raw = ov || (entry && entry[c]);
+      if (raw && (!Array.isArray(raw) || raw.length)) {
+        return Array.isArray(raw) ? raw : String(raw).split(/\n{2,}/);
+      }
+    }
+    return [];
   };
 
   /* ---------- Efecto de letras: se reutiliza el de i18n.js ---------- */
@@ -114,7 +128,8 @@
     const open = card.classList.contains('ci-desc-open');
     const overlay = card.querySelector('.ci-overlay');
     if (!overlay) return;
-    const list = entry ? paragraphs(entry) : [ui('empty')];
+    const key = card.dataset.ciKey || '';
+    const list = entry ? paragraphs(entry, key) : [ui('empty')];
 
     setText(card.querySelector('.ci-toggle-label'), ui('show'), animate && !open);
     setText(overlay.querySelector('.ci-title-text'), ui('title'), animate && open);
@@ -268,6 +283,5 @@
     try { scan(); } finally { preserveOpen = false; }
     relabel(!!(e.detail && e.detail.animate));
   });
-  console.info('[collection-info] módulo cargado');
   schedule();
 })();

@@ -5,18 +5,32 @@
   <meta charset="utf-8">
   <!-- abyss-root-redirect -->
   <script>
-    /* Solo en la raíz «/»: envía a /es/ o /en/ según el idioma guardado o el del navegador.
-       Las páginas generadas por build-seo.mjs eliminan este bloque. */
+    /* Solo en la raíz «/»: redirige al idioma guardado o al del navegador según public/data/languages.js. */
     (function () {
       var p = location.pathname;
       if (p !== '/' && p !== '/index.html') return;
+      var LANGS = [{"code":"es","dir":"es","match":["^es\\b"]},{"code":"en","dir":"en","match":["^en\\b"]}];
+      var DEFAULT_LANG = "en";
+      var byCode = {};
+      for (var i = 0; i < LANGS.length; i++) byCode[LANGS[i].code] = LANGS[i];
       var lang = '';
       try { lang = localStorage.getItem('abyssal-language') || ''; } catch (e) { }
-      if (lang !== 'es' && lang !== 'en') {
-        var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
-        lang = /^es\b/i.test(l) ? 'es' : 'en';
+      if (!byCode[lang]) {
+        var navList = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || DEFAULT_LANG];
+        lang = '';
+        for (var n = 0; n < navList.length && !lang; n++) {
+          var cand = String(navList[n] || '');
+          for (var j = 0; j < LANGS.length && !lang; j++) {
+            var patterns = LANGS[j].match || [];
+            for (var k = 0; k < patterns.length; k++) {
+              if (new RegExp(patterns[k], 'i').test(cand)) { lang = LANGS[j].code; break; }
+            }
+          }
+        }
+        if (!byCode[lang]) lang = DEFAULT_LANG;
       }
-      location.replace('/' + lang + '/' + location.search + location.hash);
+      var dir = (byCode[lang] && byCode[lang].dir) || lang;
+      location.replace('/' + dir + '/' + location.search + location.hash);
     })();
   </script>
   <noscript><meta http-equiv="refresh" content="0;url=/en/"></noscript>
@@ -111,7 +125,11 @@
   <div class="turn-device" role="alert">
     <span class="turn-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
     <svg class="turn-art" viewBox="0 0 200 200" aria-hidden="true">
-      <g class="turn-sonar"><circle cx="100" cy="100" r="68" /><circle cx="100" cy="100" r="68" /><circle cx="100" cy="100" r="68" /></g>
+      <g class="turn-sonar">
+        <circle cx="100" cy="100" r="68" />
+        <circle cx="100" cy="100" r="68" />
+        <circle cx="100" cy="100" r="68" />
+      </g>
       <path class="turn-arrow" d="M140 28a84 84 0 0 1 38 46M166 70l12 6 4-13" />
       <path class="turn-arrow" d="M60 172a84 84 0 0 1-38-46M34 130l-12-6-4 13" />
       <g class="turn-phone">
@@ -133,7 +151,12 @@
             <stop offset=".5" stop-color="#fff" stop-opacity=".22" />
             <stop offset="1" stop-color="#fff" stop-opacity="0" />
           </linearGradient>
-          <clipPath id="turnClip"><rect x="66" y="38" width="68" height="124" rx="12" /></clipPath><clipPath id="turnLogoClip"><rect x="89.5" y="51.5" width="21" height="21" rx="3.5" /></clipPath>
+          <clipPath id="turnClip">
+            <rect x="66" y="38" width="68" height="124" rx="12" />
+          </clipPath>
+          <clipPath id="turnLogoClip">
+            <rect x="89.5" y="51.5" width="21" height="21" rx="3.5" />
+          </clipPath>
         </defs>
         <path class="turn-keys" d="M61.6 64v7M61.6 77v12M61.6 93v12M138.4 82v18" />
         <rect class="turn-body" x="62" y="34" width="76" height="132" rx="16" fill="url(#turnFrame)" />
@@ -145,24 +168,41 @@
             <circle class="turn-round" cx="124" cy="52" r="4" />
             <path class="turn-chev" d="M125 50l-2 2 2 2" />
             <rect class="turn-logo" x="88" y="50" width="24" height="24" rx="5" />
-            <image href="public/logo/logos/logo.png" x="89.5" y="51.5" width="21" height="21" preserveAspectRatio="xMidYMid meet" clip-path="url(#turnLogoClip)" />
+            <image href="public/logo/logos/logo.png" x="89.5" y="51.5" width="21" height="21"
+              preserveAspectRatio="xMidYMid meet" clip-path="url(#turnLogoClip)" />
             <rect class="turn-item is-on" x="70" y="76.0" width="60" height="11.2" rx="3.6" />
-            <g class="turn-icon" transform="translate(74 78.1) scale(.29)"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></g>
+            <g class="turn-icon" transform="translate(74 78.1) scale(.29)">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5M12 8h.01" />
+            </g>
             <text class="turn-label" x="84.5" y="83.6" data-i18n="information">Información</text>
             <rect class="turn-item" x="70" y="88.8" width="60" height="11.2" rx="3.6" />
-            <g class="turn-icon" transform="translate(74 90.9) scale(.29)"><path d="M3 7c3-2 6 2 9 0s6-2 9 0M3 12c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0" /></g>
+            <g class="turn-icon" transform="translate(74 90.9) scale(.29)">
+              <path d="M3 7c3-2 6 2 9 0s6-2 9 0M3 12c3-2 6 2 9 0s6-2 9 0M3 17c3-2 6 2 9 0s6-2 9 0" />
+            </g>
             <text class="turn-label" x="84.5" y="96.4" data-i18n="zones">Zonas</text>
             <rect class="turn-item" x="70" y="101.6" width="60" height="11.2" rx="3.6" />
-            <g class="turn-icon" transform="translate(74 103.7) scale(.29)"><path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z" /><path d="M8 11h.01" /></g>
+            <g class="turn-icon" transform="translate(74 103.7) scale(.29)">
+              <path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z" />
+              <path d="M8 11h.01" />
+            </g>
             <text class="turn-label" x="84.5" y="109.2" data-i18n="species">Especies</text>
             <rect class="turn-item" x="70" y="114.4" width="60" height="11.2" rx="3.6" />
-            <g class="turn-icon" transform="translate(74 116.5) scale(.29)"><rect x="3" y="4" width="18" height="5" rx="1.5" /><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4" /></g>
+            <g class="turn-icon" transform="translate(74 116.5) scale(.29)">
+              <rect x="3" y="4" width="18" height="5" rx="1.5" />
+              <path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4" />
+            </g>
             <text class="turn-label" x="84.5" y="122.0" data-i18n="archive">Archivo</text>
             <rect class="turn-item" x="70" y="127.2" width="60" height="11.2" rx="3.6" />
-            <g class="turn-icon" transform="translate(74 129.3) scale(.29)"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.5" /></g>
+            <g class="turn-icon" transform="translate(74 129.3) scale(.29)">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="2.5" />
+            </g>
             <text class="turn-label" x="84.5" y="134.8" data-i18n="about">Acerca de</text>
             <rect class="turn-item" x="70" y="140.0" width="60" height="11.2" rx="3.6" />
-            <g class="turn-icon" transform="translate(74 142.1) scale(.29)"><path d="M12 20s-8-4.8-8-10.6A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z" /></g>
+            <g class="turn-icon" transform="translate(74 142.1) scale(.29)">
+              <path d="M12 20s-8-4.8-8-10.6A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 8 2.6C20 15.2 12 20 12 20z" />
+            </g>
             <text class="turn-label" x="84.5" y="147.6" data-i18n="support">Apoyar</text>
           </g>
           <path class="turn-glare" d="M30 38h26L36 162H10z" fill="url(#turnGlare)" />
@@ -205,9 +245,10 @@
           data-i18n-aria-label="searchLatinLabel"><span data-i18n="searchLatin">LATÍN</span></button>
       </div>
     </div>
-    <button type="button" class="language-toggle" id="languageToggle" aria-label="Cambiar a inglés"
-      title="Cambiar a inglés" data-i18n-aria-label="languageToggleTitle" data-i18n-title="languageToggleTitle">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
+    <button type="button" class="language-toggle" id="languageToggle" aria-label="Change language"
+      title="Change language"
+      data-i18n-aria-label="languageToggleTitle" data-i18n-title="languageToggleTitle">
+      <svg class="language-toggle-globe" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="9"></circle>
         <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
       </svg>
@@ -3022,7 +3063,8 @@
       <section class="view collection-detail-view" data-view="collection-detail" id="collectionDetailView"
         aria-live="polite">
         <div class="species-detail-nav collection-detail-nav">
-          <button type="button" class="species-back-button" id="collectionDetailBack" data-i18n="uiBackToZone">← Volver a la zona</button>
+          <button type="button" class="species-back-button" id="collectionDetailBack" data-i18n="uiBackToZone">← Volver
+            a la zona</button>
           <span class="nav-esc-hint" id="collectionDetailEscHint"></span>
           <div class="species-pager" id="collectionDetailPager" role="group" hidden></div>
         </div>
@@ -3034,14 +3076,16 @@
       </section>
       <section class="view species-detail-view" data-view="species-detail" id="speciesDetailView" aria-live="polite">
         <div class="species-detail-nav">
-          <button type="button" class="species-back-button" id="speciesDetailBack" data-i18n="uiBackToCollection">← Volver a la colección</button>
+          <button type="button" class="species-back-button" id="speciesDetailBack" data-i18n="uiBackToCollection">←
+            Volver a la colección</button>
           <button type="button" class="species-back-button is-hidden" id="speciesDetailToCollection" hidden><svg
               class="species-btn-icon" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
               <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
               <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
               <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-            </svg><span id="speciesDetailToCollectionText" data-i18n="uiViewCollection">Ficha de la colección</span></button>
+            </svg><span id="speciesDetailToCollectionText" data-i18n="uiViewCollection">Ficha de la
+              colección</span></button>
           <span class="nav-esc-hint" id="speciesDetailEscHint"></span>
           <div class="species-pager" id="speciesDetailPager" role="group" hidden></div>
         </div>
@@ -3119,7 +3163,17 @@
   </main>
   <p class="hint" id="hint" data-i18n="hint">Desciende y mueve el cursor para explorar</p>
   <script src="public/data/species.js"></script>
-  <script src="public/data/translations.js"></script>
+  <script src="public/data/languages.js"></script>
+  <!-- abyss-locales -->
+  <script src="public/data/locales/es/ui.js"></script>
+  <script src="public/data/locales/es/timeline.js"></script>
+  <script src="public/data/locales/es/collections.js"></script>
+  <script src="public/data/locales/es/archive.js"></script>
+  <script src="public/data/locales/en/ui.js"></script>
+  <script src="public/data/locales/en/timeline.js"></script>
+  <script src="public/data/locales/en/collections.js"></script>
+  <script src="public/data/locales/en/archive.js"></script>
+  <!-- /abyss-locales -->
   <script src="public/data/timeline.js"></script>
   <script src="js/data-loader.js"></script>
   <script src="js/i18n.js"></script>

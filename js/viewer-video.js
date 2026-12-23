@@ -9,7 +9,7 @@
    «Restablecer zoom» sin zoom. Al cerrar el visor o abrir otra especie se vuelve a la imagen.
    Ubicación: js/viewer-video.js (se carga DESPUÉS de js/image-viewer.js).
    No modifica image-viewer.js: mejora cada .iv cuando aparece. Estilos en css/image-viewer.css.
-   Textos opcionales en translations (ivVideo / ivImage); si faltan, se usan los de abajo. */
+   Textos en translations.json (ivVideo, ivImage, ivNoVideo). */
 (function () {
   'use strict';
 
@@ -26,11 +26,8 @@
 
   var states = new WeakMap();
 
-  function lang() { return document.documentElement.lang === 'en' ? 'en' : 'es'; }
-
-  function label(key, es, en) {
-    var s = (typeof window.abyssT === 'function') ? window.abyssT(key) : '';
-    return s || (lang() === 'en' ? en : es);
+  function label(key) {
+    return (typeof window.abyssT === 'function') ? window.abyssT(key) : '';
   }
 
   function videoUrlFor(src) {
@@ -41,9 +38,9 @@
   /* ---------- Textos del botón ---------- */
   function labels(st) {
     var isVideo = st.mode === 'video';
-    var text = isVideo ? label('ivImage', 'Ver imagen', 'View image')
-             : st.ready ? label('ivVideo', 'Ver vídeo', 'View video')
-             : label('ivNoVideo', 'Sin vídeo disponible', 'No video available');
+    var text = isVideo ? label('ivImage')
+             : st.ready ? label('ivVideo')
+             : label('ivNoVideo');
     st.btn.disabled = !st.ready;
     st.btn.setAttribute('aria-label', text);
     st.btn.title = text;

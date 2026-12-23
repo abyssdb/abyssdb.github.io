@@ -12,7 +12,6 @@
      (/en/archive/…): abyssAsset (i18n.js) las resuelve. */
   function asset(p) { return window.abyssAsset ? window.abyssAsset(p) : p; }
 
-  console.info('[archive-view] versión con vídeo cargada');
 
   var view = document.querySelector('.view[data-view="archive"]');
   var list = document.getElementById('archiveList');
@@ -41,6 +40,7 @@
   var sortDir = 'asc';                   /* por defecto: más antiguas primero · 'desc': más nuevas primero */
   try { if (window.localStorage.getItem('abyssal-archive-order') === 'desc') sortDir = 'desc'; } catch (e) { }
   var TR = null;
+  var TR_CONTENT = null;
   var blobCache = {};
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -48,14 +48,27 @@
   var ICON_FISH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><path d="M8 11h.01"/></svg>';
 
   /* ---------- Idioma y textos ---------- */
-  function lang() { return document.documentElement.lang === 'en' ? 'en' : 'es'; }
-  function tr(key, vars) {
+  function loadTrData() {
     if (!TR) {
-      try { TR = JSON.parse(document.getElementById('translation-data').textContent).languages || {}; }
-      catch (e) { TR = {}; }
+      try {
+        var parsed = JSON.parse(document.getElementById('translation-data').textContent);
+        TR = parsed.languages || {};
+        TR_CONTENT = parsed.content || {};
+      } catch (e) {
+        TR = {};
+        TR_CONTENT = {};
+      }
     }
-    var s = (TR[lang()] || {})[key];
-    if (s == null) s = (TR.es || {})[key];
+  }
+  function lang() { return window.abyssLang ? window.abyssLang() : (document.documentElement.lang || 'es'); }
+  function chain() { return window.abyssFallbackChain ? window.abyssFallbackChain(lang()) : [lang(), 'en', 'es']; }
+  function tr(key, vars) {
+    if (typeof window.abyssT === 'function') return window.abyssT(key, vars);
+    loadTrData();
+    var c = chain(), s = null;
+    for (var i = 0; i < c.length; i++) {
+      if (TR[c[i]] && TR[c[i]][key] != null) { s = TR[c[i]][key]; break; }
+    }
     s = s == null ? '' : String(s);
     if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); });
     return s;
@@ -76,7 +89,19 @@
   entries.forEach(function (e, i) { if (!e.id) e.id = 'entry-' + (i + 1); fileOrder[e.id] = i; });
   entries.sort(function (a, b) { return dateKey(b.date) - dateKey(a.date); });
 
-  function text(entry) { return entry[lang()] || entry.es || entry.en || {}; }
+  function text(entry) {
+    loadTrData();
+    var c = chain();
+    var out = {};
+    for (var i = c.length - 1; i >= 0; i--) {
+      var lg = c[i];
+      var inlineBlock = entry[lg];
+      var overlayBlock = TR_CONTENT[lg] && TR_CONTENT[lg].archive && TR_CONTENT[lg].archive.entries && TR_CONTENT[lg].archive.entries[entry.id];
+      if (inlineBlock) Object.assign(out, inlineBlock);
+      if (overlayBlock) Object.assign(out, overlayBlock);
+    }
+    return out;
+  }
   function byId(id) { return entries.filter(function (e) { return e.id === id; })[0] || null; }
   function norm(s) {
     s = String(s || '').toLowerCase();
@@ -84,16 +109,25 @@
   }
 
   function tagLabel(key) {
+    loadTrData();
     var d = tagDefs[key];
-    return (d && (d[lang()] || d.es || d.en)) || key;
+    var c = chain();
+    for (var i = 0; i < c.length; i++) {
+      var lg = c[i];
+      var ov = TR_CONTENT[lg] && TR_CONTENT[lg].archive && TR_CONTENT[lg].archive.tags && TR_CONTENT[lg].archive.tags[key];
+      if (ov) return ov;
+      if (d && d[lg]) return d[lg];
+    }
+    return key;
   }
 
   function formatDate(str) {
     var p = parseDate(str);
     if (!p) return { label: String(str || ''), iso: '' };
     var two = function (n) { return (n < 10 ? '0' : '') + n; };
-    /* Español: DD/MM/AAAA · Inglés: MM/DD/YYYY */
-    var label = lang() === 'en' ? two(p.m) + '/' + two(p.d) + '/' + p.y : two(p.d) + '/' + two(p.m) + '/' + p.y;
+    var label = window.abyssFormatDate
+      ? window.abyssFormatDate(p, lang())
+      : (lang() === 'en' ? two(p.m) + '/' + two(p.d) + '/' + p.y : two(p.d) + '/' + two(p.m) + '/' + p.y);
     return { label: label, iso: p.y + '-' + two(p.m) + '-' + two(p.d) };
   }
 
@@ -436,8 +470,7 @@
         var abs = sources.map(function (src) { try { return new URL(asset(src), location.href).href; } catch (e) { return src; } });
         console.warn('[archive] No se pudo reproducir el vídeo (' + why + '):', abs.join(' | '));
         var box = el('div', 'arc-video-error');
-        box.appendChild(el('strong', null, lang() === 'en' ? 'The video could not be loaded' : 'No se pudo cargar el vídeo'));
-        box.appendChild(el('code', null, sources.join(' · ')));
+        box.appendChild(el('strong', null, window.abyssT ? window.abyssT('arcVideoError') : ''));
         v.parentNode.insertBefore(box, v);
       };
       v.addEventListener('error', function () { failed('formato o códec no compatible'); });
@@ -609,13 +642,33 @@
     if (!view.classList.contains('active') && currentId !== null) stopMedia();
   }).observe(view, { attributes: true, attributeFilter: ['class'] });
 
-  /* Al cambiar de idioma se vuelve a pintar con los textos del idioma nuevo. */
-  window.addEventListener('abyss:languagechange', function () {
+  /* Anima los textos visibles del archivo con el mismo efecto scramble que el resto de la web. */
+  function scrambleArchiveScope(scope, selectors) {
+    if (!scope || typeof window.abyssScramble !== 'function') return;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    scope.querySelectorAll(selectors).forEach(function (node) {
+      if (!node.textContent || !node.getClientRects().length) return;
+      /* Solo nodos hoja (evita destruir hijos HTML si los hubiera). */
+      if (node.children && node.children.length) return;
+      var r = node.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
+      window.abyssScramble(node, node.textContent);
+    });
+  }
+
+  /* Al cambiar de idioma se vuelve a pintar con los textos del idioma nuevo y efecto scramble. */
+  window.addEventListener('abyss:languagechange', function (e) {
+    var shouldAnimate = !!(e && e.detail && e.detail.animate && view.classList.contains('active'));
     blobCache = {};
     refreshList();
     if (currentId !== null) {
       var entry = byId(currentId), keep = articleBody.scrollTop;
       if (entry) { renderArticle(entry); articleBody.scrollTop = keep; }
+      if (shouldAnimate) {
+        scrambleArchiveScope(view, '.arc-kicker-min, .arc-article-title, figcaption, .arc-read, .arc-date, .arc-chip, .arc-prose p, .arc-prose h2');
+      }
+    } else if (shouldAnimate) {
+      scrambleArchiveScope(view, '.arc-tag, .arc-card-title, .arc-card-excerpt, .arc-date, .arc-chip, .arc-empty');
     }
   });
 

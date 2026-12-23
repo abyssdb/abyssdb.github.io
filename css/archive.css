@@ -213,7 +213,9 @@
 }
 
 .arc-article-body {
-  max-width: 760px;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
   animation: viewIn .55s cubic-bezier(.2, .7, .2, 1) both;
 }
 
@@ -536,12 +538,14 @@
 .view[data-view="archive"].is-reading .arc-article-body {
   flex: 1 1 auto;
   min-height: 0;
-  max-width: 760px;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 14px 10px 28px 0;
+  padding: 14px 0 28px 0;
   scrollbar-width: thin;
   scrollbar-color: rgba(120, 165, 185, .4) transparent;
   -webkit-mask-image: linear-gradient(transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);

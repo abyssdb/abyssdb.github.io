@@ -32,7 +32,7 @@
 - **Colecciones ilustradas**: láminas de especies con visor de imagen ampliable, zoom y marcadores interactivos que señalan cada especie en la lámina.
 - **Fichas detalladas de especies**: taxonomía (familia), zona de profundidad, tipo de hábitat, longitud, peso, dieta, distribución geográfica y estado de conservación (**IUCN**).
 - **Índice alfabético completo**: listado filtrable por familia y ordenable por nombre común o científico.
-- **Bilingüe (ES / EN)**: cambio de idioma en tiempo real con efecto *scramble* y persistencia en `localStorage`.
+- **Multilingüe (ES / EN y extensible)**: selector de idioma desplegable en tiempo real con efecto *scramble*, persistencia en `localStorage` y soporte sencillo para añadir nuevos idiomas con `node tools/add-language.mjs`.
 - **Diseño adaptable**: interfaz responsiva para escritorio, tableta y móvil, con soporte para navegación por teclado (`←` / `→` y `Esc`).
 
 ---
@@ -64,7 +64,7 @@
 │   └── collection-info.js      # Descripciones extendidas de colecciones
 └── public/
     ├── cursor/                 # Cursores personalizados
-    ├── data/                   # Datos de especies, descripciones y translations.json
+    ├── data/                   # Datos de especies, registro de idiomas y locales/<lang>/
     ├── galleries/              # Láminas por zona
     ├── species_galleries/      # Fotografías e ilustraciones de especies
     └── logo/
@@ -127,7 +127,7 @@ Desarrollado por **IMC89**.
 - **Illustrated Collections**: species plates with an expandable image viewer, zoom controls, and interactive markers highlighting each species on the plate.
 - **Detailed Species Profiles**: taxonomy (family), depth zone, habitat type, length, weight, diet, geographic distribution, and **IUCN** conservation status.
 - **Complete Alphabetical Index**: filterable by family and sortable by common or scientific name.
-- **Bilingual (ES / EN)**: real-time language switching with a *scramble* effect and persistence in `localStorage`.
+- **Multilingual (ES / EN & extensible)**: real-time language dropdown switcher with a *scramble* effect, `localStorage` persistence, and easy language scaffolding via `node tools/add-language.mjs`.
 - **Responsive Design**: adaptive layout for desktop, tablet, and mobile, with keyboard navigation support (`←` / `→` and `Esc`).
 
 ---
@@ -159,7 +159,7 @@ Desarrollado por **IMC89**.
 │   └── collection-info.js      # Extended collection descriptions
 └── public/
     ├── cursor/                 # Custom cursors
-    ├── data/                   # Species data, descriptions, and translations.json
+    ├── data/                   # Species data, language registry, and locales/<lang>/
     ├── galleries/              # Zone illustration plates
     ├── species_galleries/      # Species photographs and illustrations
     └── logo/

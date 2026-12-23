@@ -37,7 +37,11 @@
   }
 
   function labelTextField() {
-    return ['coalesce', ['get', 'name:' + lang()], ['get', 'name:latin'], ['get', 'name']];
+    var chain = window.abyssFallbackChain ? window.abyssFallbackChain(lang()) : [lang(), 'en', 'es'];
+    var expr = ['coalesce'];
+    chain.forEach(function (c) { expr.push(['get', 'name:' + c]); });
+    expr.push(['get', 'name:latin'], ['get', 'name']);
+    return expr;
   }
 
   /* Códigos de las zonas FAO; sus nombres están en translations.json (fpArea18 … fpArea88). */
@@ -66,13 +70,16 @@
   var data = window.FAO_PRESENCE || null;
   if (!data) console.warn('[fao-presence] Falta public/data/fao-presence.js (node tools/build-fao-presence.mjs)');
 
-  function lang() { return document.documentElement.lang === 'en' ? 'en' : 'es'; }
+  function lang() { return window.abyssLang ? window.abyssLang() : (document.documentElement.lang || 'es'); }
   function t(key, vars) {
     var s = tr('fp' + key.charAt(0).toUpperCase() + key.slice(1));
     if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', vars[k]); });
     return s;
   }
-  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, lang() === 'en' ? ',' : '.'); }
+  function fmt(n) {
+    if (window.abyssFormatNumber) return window.abyssFormatNumber(n, lang());
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, lang() === 'en' ? ',' : '.');
+  }
   function recs(n) { return fmt(n) + ' ' + t(n === 1 ? 'record' : 'records'); }
   function areaName(code) { return (AREA_CODES.indexOf(code) !== -1 && tr('fpArea' + code)) || t('unknown'); }
   function el(tag, cls, text) {
@@ -152,9 +159,10 @@
     if (mlPromise) return mlPromise;
     mlPromise = new Promise(function (resolve, reject) {
       var css = document.createElement('link');
-      css.rel = 'stylesheet'; css.href = ML_CSS;
+      css.rel = 'stylesheet'; css.integrity = 'sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V'; css.crossOrigin = 'anonymous'; css.href = ML_CSS;
       document.head.appendChild(css);
       var s = document.createElement('script');
+      s.integrity = 'sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj'; s.crossOrigin = 'anonymous';
       s.src = ML_JS; s.async = true;
       s.onload = function () { window.maplibregl ? resolve(window.maplibregl) : reject(new Error('maplibregl')); };
       s.onerror = function () { mlPromise = null; reject(new Error('No se pudo cargar MapLibre')); };

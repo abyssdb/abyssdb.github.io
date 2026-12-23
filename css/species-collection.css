@@ -749,14 +749,6 @@ a.species-list-item {
   filter: brightness(1.2);
 }
 
-html[lang="en"] .species-collection-heading .species-collection-chevron::before {
-  content: "VIEW SPECIES";
-}
-
-html[lang="en"] .species-collection-card.is-list-open .species-collection-heading .species-collection-chevron::before {
-  content: "HIDE";
-}
-
 /* DESPLEGABLE DE COLECCIÓN — indicador convencional y discreto.
    La cabecera completa sigue siendo el control interactivo; este span
    solo representa visualmente el estado abierto/cerrado. */

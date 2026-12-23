@@ -568,17 +568,27 @@
     return aliases[normalized] || normalized;
   }
 
+  function activeLang() {
+    return window.abyssLang ? window.abyssLang() : (document.documentElement.lang || 'es');
+  }
+
+  function speciesField(item, field, lang) {
+    if (window.abyssSpeciesField) return window.abyssSpeciesField(item, field, lang || activeLang());
+    return '';
+  }
+
   function currentWords() {
-    var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
-    return translations[lang] || translations.es;
+    var lang = activeLang();
+    return translations[lang] || translations.es || {};
   }
 
   function speciesCountText(n) { return tx(n === 1 ? 'uiSpeciesOne' : 'uiSpeciesMany', { n: n }); }
 
   // Texto de la interfaz desde translations.json (idioma activo; {n}, {zone}… se sustituyen con vars).
   function tx(key, vars) {
+    if (typeof window.abyssT === 'function') return window.abyssT(key, vars);
     var s = currentWords()[key];
-    if (s == null) s = translations.es[key];
+    if (s == null && translations.es) s = translations.es[key];
     s = s == null ? '' : String(s);
     if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); });
     return s;
@@ -685,6 +695,7 @@
   }
 
   function formatDepthTick(n, lang) {
+    if (window.abyssFormatNumber) return window.abyssFormatNumber(n, lang);
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'en' ? ',' : '.');
   }
 
@@ -1509,8 +1520,8 @@
     var list = Array.isArray(items) ? items : selectedCollection;
     var imageItem = representative || selectedCollectionRepresentative || list[0];
     if (!list.length || !imageItem) return;
-    var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
-    var commonName = lang === 'en' ? (imageItem.name || imageItem.nombre || tx('uiSpeciesCollection')) : (imageItem.nombre || imageItem.name || tx('uiSpeciesCollection'));
+    var lang = activeLang();
+    var commonName = speciesCommonName(imageItem, lang) || tx('uiSpeciesCollection');
     collectionDetailKicker.textContent = tx('uiSpeciesCollection');
     var zonePluralKey = zoneConfig[activeZone] ? 'uiZoneSpecies_' + zoneConfig[activeZone].labelKey : '';
     collectionDetailTitle.textContent = (zonePluralKey && currentWords()[zonePluralKey]) ? tx(zonePluralKey) : tx('uiSpeciesInThisZone');
@@ -1632,7 +1643,7 @@
   }
 
   function createSpeciesRowButton(item, index, lang, onSelect) {
-    var name = lang === 'en' ? (item.name || item.nombre || item.latin) : (item.nombre || item.name || item.latin);
+    var name = speciesCommonName(item, lang);
     var row = document.createElement('button'); row.type = 'button'; row.className = 'species-list-item';
 
     var particleLayer = document.createElement('span');
@@ -1806,14 +1817,12 @@
     });
   }
 
-  /* ---------- Notas de la especie (notes_es / notes_en) ---------- */
+  /* ---------- Notas de la especie (notes_<lang>) ---------- */
   // Devuelve el texto de notas en el idioma activo, o '' si no hay ("-" o vacío = sin notas).
   var speciesNotesOpenFor = null;   // especie cuyas notas están abiertas
   var keepNotesOpen = false;        // true solo mientras se repinta la ficha por un cambio de idioma
   function getSpeciesNotes(item, lang) {
-    function clean(v) { v = v == null ? '' : String(v).trim(); return v === '-' ? '' : v; }
-    var es = clean(item.notes_es), en = clean(item.notes_en);
-    return lang === 'en' ? (en || es) : (es || en);
+    return speciesField(item, 'notes', lang);
   }
 
   /* ---------- Taxonomía (species.js: "taxonomy") ----------
@@ -1919,8 +1928,8 @@
 
   function renderSpeciesDetail(item) {
     if (!item || !detailContent) return;
-    var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
-    var commonName = lang === 'en' ? (item.name || item.nombre || item.latin) : (item.nombre || item.name || item.latin);
+    var lang = activeLang();
+    var commonName = speciesCommonName(item, lang);
     var zoneWords = currentWords();
     var itemZone = normalizeZone(item.zone);
     var zoneName = zoneConfig[itemZone] ? (zoneWords[zoneConfig[itemZone].labelKey] || item.zone) : item.zone;
@@ -2020,7 +2029,7 @@
       titleRow.appendChild(latin);
       head.appendChild(titleRow);
     }
-    var fallbackStatus = iucnCode ? '' : (lang === 'en' ? (item.status_en || item.status || item.estado) : (item.estado || item.status));
+    var fallbackStatus = iucnCode ? '' : speciesField(item, 'status', lang);
     if (fallbackStatus) {
       var status = document.createElement('span'); status.className = 'species-detail-status';
       status.textContent = fallbackStatus;
@@ -2117,7 +2126,7 @@
     var depthRange = parseDepthRange(depthRaw);
     var meta = document.createElement('div'); meta.className = 'species-detail-meta';
     addMeta(meta, tx('uiZone'), zoneName, 'zone', false, noData);
-    addMeta(meta, tx('uiHabitatType'), habitatLabel(lang === 'en' ? (item.range_en || item.range) : (item.range || item.range_en), lang), 'habitat', false, noData);
+    addMeta(meta, tx('uiHabitatType'), habitatLabel(speciesField(item, 'range', lang), lang), 'habitat', false, noData);
     // Bioluminiscencia: casilla normal; en lugar de icono, un punto de luz encendido (sí) o apagado (no).
     addMeta(meta, tx('uiBiolumLabel'), hasBiolum ? tx('uiBiolum') : tx('uiBiolumNo'), null, false, noData);
     var biolumItem = meta.lastChild;
@@ -2129,11 +2138,11 @@
       if (biolumLabel) biolumLabel.insertBefore(orb, biolumLabel.firstChild);
       if (hasBiolum) biolumItem.title = tx('uiBiolumTitle');
     }
-    // Hábitat descriptivo (texto de species.js, con su traducción *_en), junto a longitud y peso.
-    addMeta(meta, tx('uiHabitat'), lang === 'en' ? (item.habitat_en || item.habitat) : (item.habitat || item.habitat_en), 'habitat', false, noData);
+    // Hábitat descriptivo (texto de species.js), junto a longitud y peso.
+    addMeta(meta, tx('uiHabitat'), speciesField(item, 'habitat', lang), 'habitat', false, noData);
     addMeta(meta, tx('uiLength'), formatMeasure(item.size || item.tamano || item.length), 'length', false, noData);
     addMeta(meta, tx('uiWeight'), formatMeasure(item.weight || item.peso), 'weight', false, noData);
-    addMeta(meta, tx('uiDiet'), lang === 'en' ? (item.diet_en || item.diet || item.dieta) : (item.dieta || item.diet), 'diet');
+    addMeta(meta, tx('uiDiet'), speciesField(item, 'diet', lang), 'diet');
     Array.prototype.forEach.call(meta.children, reveal);
 
     // Todo el bloque de datos va en un contenedor general con dos vistas:
@@ -2148,11 +2157,9 @@
     viewMain.appendChild(meta);
 
     var infoMeta = document.createElement('div'); infoMeta.className = 'species-detail-meta sd-info-meta';
-    // Temperatura (species.js: temperature / temperature_en). A su derecha, js/fao-presence.js añade
+    // Temperatura (species.js: temperature / temperature_<lang>). A su derecha, js/fao-presence.js añade
     // los desplegables «Zonas FAO» y «Registros aislados».
-    var temperatureText = lang === 'en'
-      ? (item.temperature_en || item.temperature)
-      : (item.temperature || item.temperature_en);
+    var temperatureText = speciesField(item, 'temperature', lang);
 
     // Categoría de temperatura: el nombre sale de translations.json (uiTemp…); si no hay clave se usa el texto de species.js.
     var TEMP_KEYS = {
@@ -2184,7 +2191,7 @@
     } else viewMain.appendChild(reveal(createEmptyDepth(lang)));
 
     // Distribución geográfica (a todo el ancho).
-    var distribution = lang === 'en' ? (item.distribucion_en || item.distribution_en || item.distribution || item.distribucion) : (item.distribucion || item.distribution);
+    var distribution = speciesField(item, 'distribution', lang);
     var geo = document.createElement('div'); geo.className = 'species-detail-meta species-detail-geo';
     addMeta(geo, tx('uiDistribution'), distribution, 'distribution', true, noData);
     Array.prototype.forEach.call(geo.children, reveal);
@@ -2235,7 +2242,7 @@
     if (!config || !zoneGrid) return;
     activeZone = key;
     var words = currentWords();
-    var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
+    var lang = activeLang();
     var allSpecies = (window.ABYSS_DATA && Array.isArray(window.ABYSS_DATA.species)) ? window.ABYSS_DATA.species : [];
     var matching = allSpecies.filter(function (item) { return normalizeZone(item.zone) === key });
     var groups = groupSpeciesByImage(matching);
@@ -2256,9 +2263,7 @@
 
     groups.forEach(function (group, groupIndex) {
       var representative = group.representative || group.items[0];
-      var commonName = lang === 'en'
-        ? (representative.name || representative.nombre || representative.latin)
-        : (representative.nombre || representative.name || representative.latin);
+      var commonName = speciesCommonName(representative, lang);
       var card = document.createElement('article');
       card.className = 'species-collection-card';
       if (detailRevealEnabled && !reducedMotion) {
@@ -2353,19 +2358,22 @@
 
   /* ---------- Índice alfabético de especies ---------- */
 
-  // Nombre común según el idioma activo (es → nombre, en → name).
+  // Nombre común según el idioma activo.
   function speciesCommonName(item, lang) {
+    if (window.abyssSpeciesField) return window.abyssSpeciesField(item, 'commonName', lang);
     return String(lang === 'en'
       ? (item.name || item.nombre || item.latin || '')
       : (item.nombre || item.name || item.latin || '')).trim();
   }
 
-  // Nombre común SOLO del idioma activo ('' si no tiene) y del otro idioma.
+  // Nombre común SOLO del idioma activo ('' si no tiene) y de respaldo en otro idioma.
   function ownCommonName(item, lang) {
+    if (window.abyssSpeciesField) return window.abyssSpeciesField(item, 'ownCommonName', lang);
     var v = lang === 'en' ? item.name : item.nombre;
     return isBlankName(v) ? '' : String(v).trim();
   }
   function otherCommonName(item, lang) {
+    if (window.abyssSpeciesField) return window.abyssSpeciesField(item, 'otherCommonName', lang);
     var v = lang === 'en' ? item.nombre : item.name;
     return isBlankName(v) ? '' : String(v).trim();
   }
@@ -2517,7 +2525,8 @@
 
   function renderSpeciesIndex(listOnly) {
     if (!speciesIndexView || !indexList || !indexLetters) return;
-    var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
+    var lang = activeLang();
+    var intlLocale = (window.abyssLangMeta && window.abyssLangMeta(lang).intl) || lang;
     var words = currentWords();
     var all = (window.ABYSS_DATA && Array.isArray(window.ABYSS_DATA.species)) ? window.ABYSS_DATA.species : [];
     var byLatin = speciesIndexSort === 'latin';
@@ -2529,7 +2538,7 @@
       if (!familyMap[f.key]) familyMap[f.key] = { key: f.key, label: f.label, count: 0 };
       familyMap[f.key].count++;
     });
-    var familyCollator = new Intl.Collator(lang, { sensitivity: 'base' });
+    var familyCollator = new Intl.Collator(intlLocale, { sensitivity: 'base' });
     var families = Object.keys(familyMap).map(function (k) { return familyMap[k] }).sort(function (a, b) {
       if (a.key === '__none') return 1;
       if (b.key === '__none') return -1;
@@ -2559,13 +2568,13 @@
         key: byLatin ? (latin || common) : (common || latin)
       };
     });
-    var collator = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
+    var collator = new Intl.Collator(intlLocale, { sensitivity: 'base', numeric: true });
     entries.sort(function (a, b) {
       if (a.noName !== b.noName) return a.noName ? 1 : -1;           // «sin nombre» siempre al final
       if (a.noName) return collator.compare(a.latin, b.latin);       // y entre ellas, por nombre en latín
       return collator.compare(a.key, b.key) || collator.compare(a.latin, b.latin);
     });
-    var noNameLabel = words.speciesNoName || (lang === 'en' ? 'No common name' : 'Sin nombre común');
+    var noNameLabel = words.speciesNoName || tx('speciesNoName');
 
     speciesIndexView.setAttribute('data-sort', speciesIndexSort);
     indexSortButtons.forEach(function (button) {
@@ -2667,7 +2676,9 @@
     if (listOnly) return;
 
     // Barra de letras: '#' (todas) al inicio; solo están activas las letras que tienen especies.
-    var alphabet = ['#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), [NONAME_LETTER]);   // «-» = sin nombre común, al final
+    var alphabet = ['#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
+    if (groupMap['0-9']) alphabet.push('0-9');
+    alphabet.push(NONAME_LETTER);   // «-» = sin nombre común, al final
     if (letterTravel) { clearInterval(letterTravel); letterTravel = 0 }
     lettersThumb = document.createElement('span');
     lettersThumb.className = 'species-letters-thumb';
@@ -2883,7 +2894,99 @@
     if (name === 'soon' && label) soonTitle.textContent = label;
     body.scrollTop = 0;
     syncMenu(name);
+    recordRoute(name);
   }
+
+  /* ---------- Historial del navegador ----------
+     Cada vista tiene su ancla (#zona=…, #especie=…): así funcionan Atrás/Adelante,
+     se puede compartir el enlace y recargar. Se usa el ancla y no rutas nuevas para
+     no depender de que exista una página generada para cada estado. */
+  var routeSilent = false;
+
+  function routeSlug(str) {
+    var t = String(str == null ? '' : str).trim().toLowerCase();
+    if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return t.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function slugOfSpecies(item) { return routeSlug(item.latin || item.nombre || item.name || item.id); }
+  function slugOfGroup(group) {
+    var stem = String(group.image || '').split(/[?#]/)[0].split('/').pop().replace(/\.[^.]+$/, '');
+    return routeSlug(stem || group.key);
+  }
+
+  function routeFor(name) {
+    if (name === 'zone') return activeZone ? '#zona=' + encodeURIComponent(activeZone) : '#info';
+    if (name === 'species-detail' && selectedSpecies) return '#especie=' + slugOfSpecies(selectedSpecies);
+    if (name === 'collection-detail' && selectedCollection.length) {
+      var group = findCollectionForSpecies(selectedCollectionRepresentative || selectedCollection[0]);
+      if (group && activeZone) return '#coleccion=' + encodeURIComponent(activeZone) + '/' + slugOfGroup(group);
+    }
+    return '#' + name;
+  }
+
+  function recordRoute(name) {
+    if (routeSilent) return;
+    var hash = routeFor(name);
+    if (hash === location.hash) return;
+    if (hash === '#info' && !location.hash && !document.querySelector('meta[name="abyss-route"]')) return;
+    try { history.pushState(null, '', location.pathname + location.search + hash); } catch (e) { }
+  }
+
+  /* Muestra el estado pedido sin añadir entradas al historial. */
+  function openRoute(view, zone, collSlug, speciesSlug) {
+    var all = (window.ABYSS_DATA && Array.isArray(window.ABYSS_DATA.species)) ? window.ABYSS_DATA.species : [];
+    if (view === 'zone' && zoneConfig[zone]) {
+      renderZone(zone);
+      showView('zone');
+    } else if (view === 'collection-detail' && zoneConfig[zone]) {
+      renderZone(zone);
+      var group = getZoneGroups(zone).find(function (g) { return slugOfGroup(g) === collSlug; });
+      if (group) openCollectionDetail(group.items, group.representative);
+      else showView('zone');
+    } else if (view === 'species-index') {
+      renderSpeciesIndex();
+      showView('species-index');
+    } else if (view === 'species-detail') {
+      var item = all.find(function (it) { return slugOfSpecies(it) === speciesSlug; });
+      if (!item) return;
+      var z = normalizeZone(item.zone);
+      if (zoneConfig[z]) renderZone(z);
+      openSpeciesDetail(item, 'zone');
+    } else if (stage.querySelector('.view[data-view="' + view + '"]')) {
+      showView(view);
+    }
+  }
+
+  function routeFromHash() {
+    var m = /^#([a-z-]+)(?:=([^/]*)(?:\/(.*))?)?$/.exec(location.hash);
+    if (!m) return null;
+    var value;
+    try { value = decodeURIComponent(m[2] || ''); } catch (e) { return null; }
+    if (m[1] === 'zona') return ['zone', value];
+    if (m[1] === 'coleccion') return ['collection-detail', value, m[3]];
+    if (m[1] === 'especie') return ['species-detail', '', '', value];
+    return stage.querySelector('.view[data-view="' + m[1] + '"]') ? [m[1]] : null;
+  }
+
+  function routeFromPage() {
+    var meta = document.querySelector('meta[name="abyss-route"]');
+    if (!meta) return null;
+    return ['data-view', 'data-zone', 'data-collection', 'data-species'].map(function (a) { return meta.getAttribute(a); });
+  }
+
+  function applyRoute(route) {
+    routeSilent = true;
+    try { openRoute.apply(null, route); } finally { routeSilent = false; }
+  }
+
+  window.addEventListener('popstate', function () {
+    /* Las ventanas superpuestas se cierran al navegar. */
+    closeSpeciesFamilyModal(false);
+    var viewerClose = document.querySelector('.iv:not([hidden]) .iv-close');
+    if (viewerClose) viewerClose.click();
+    var route = routeFromHash() || (location.hash ? null : routeFromPage() || ['info']);
+    if (route) applyRoute(route);
+  });
 
   if (detailBack) {
     detailBack.addEventListener('click', function () {
@@ -3042,49 +3145,13 @@
      tarjetas con desplegable, haz de luz y marcador sobre la imagen, ficha, etc. Sin esto las
      filas seguían siendo enlaces estáticos y los efectos de JavaScript no existían. */
   (function hydrateStaticRoute() {
-    var meta = document.querySelector('meta[name="abyss-route"]');
-    if (!meta) return;
-    var view = meta.getAttribute('data-view');
-    var zone = meta.getAttribute('data-zone');
-    var collSlug = meta.getAttribute('data-collection');
-    var speciesSlug = meta.getAttribute('data-species');
-    if (!view || view === 'info') return;
-
-    function slug(str) {
-      var t = String(str == null ? '' : str).trim().toLowerCase();
-      if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      return t.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    }
-    function slugOfSpecies(item) { return slug(item.latin || item.nombre || item.name || item.id); }
-    function slugOfGroup(group) {
-      var stem = String(group.image || '').split(/[?#]/)[0].split('/').pop().replace(/\.[^.]+$/, '');
-      return slug(stem || group.key);
-    }
-
+    /* El ancla de la dirección manda sobre la ruta de la página. */
+    var route = routeFromHash() || routeFromPage();
+    if (!route || !route[0] || (route[0] === 'info' && !location.hash)) return;
     try {
       /* Sin animaciones de entrada: la página ya estaba pintada y no debe "parpadear". */
       detailRevealEnabled = false;
-      var all = (window.ABYSS_DATA && Array.isArray(window.ABYSS_DATA.species)) ? window.ABYSS_DATA.species : [];
-
-      if (view === 'zone' && zone) {
-        renderZone(zone);
-        showView('zone');
-      } else if (view === 'collection-detail' && zone) {
-        renderZone(zone);
-        var group = getZoneGroups(zone).find(function (g) { return slugOfGroup(g) === collSlug; });
-        if (group) openCollectionDetail(group.items, group.representative);
-        else showView('zone');
-      } else if (view === 'species-index') {
-        renderSpeciesIndex();
-        showView('species-index');
-      } else if (view === 'species-detail' && speciesSlug) {
-        var item = all.find(function (it) { return slugOfSpecies(it) === speciesSlug; });
-        if (item) {
-          var z = normalizeZone(item.zone);
-          if (zoneConfig[z]) renderZone(z);
-          openSpeciesDetail(item, 'zone');
-        }
-      }
+      applyRoute(route);
     } catch (error) {
       try { console.warn('[hydrate] no se pudo activar la versión interactiva de la ruta', error); } catch (_) { }
     } finally {

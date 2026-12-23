@@ -403,8 +403,9 @@
                 lastNowTxt = '';
             }
             var dd = Math.round(hov.d / 10) * 10;
-            var lang = document.documentElement.lang || 'es';
-            var txt = nowLabel() + ' ' + (dd.toLocaleString ? dd.toLocaleString(lang) : dd) + ' m';
+            var lang = window.abyssLang ? window.abyssLang() : (document.documentElement.lang || 'es');
+            var intl = (window.abyssLangMeta && window.abyssLangMeta(lang).intl) || lang;
+            var txt = nowLabel() + ' ' + (dd.toLocaleString ? dd.toLocaleString(intl) : dd) + ' m';
             if (txt !== lastNowTxt) { tipTx.now.textContent = txt; lastNowTxt = txt; }
             tip.classList.add('is-on');
             var w = tip.offsetWidth, h = tip.offsetHeight;
@@ -935,10 +936,11 @@
             if (hudT <= 0) {
                 hudT = 0.3;
                 var tot = epi + meso || 1;
-                var pe = epi / tot, pm = meso / tot, lang = document.documentElement.lang || 'es';
+                var pe = epi / tot, pm = meso / tot, lang = window.abyssLang ? window.abyssLang() : (document.documentElement.lang || 'es');
                 if (barEpi) barEpi.style.setProperty('--v', pe.toFixed(3));
                 if (barMeso) barMeso.style.setProperty('--v', pm.toFixed(3));
-                var sfx = lang.indexOf('en') === 0 ? '%' : ' %';
+                var spacePct = window.abyssLangMeta ? !!window.abyssLangMeta(lang).percentSpace : (lang.indexOf('en') !== 0);
+                var sfx = spacePct ? ' %' : '%';
                 if (pctEpi) pctEpi.textContent = Math.round(pe * 100) + sfx;
                 if (pctMeso) pctMeso.textContent = Math.round(pm * 100) + sfx;
             }

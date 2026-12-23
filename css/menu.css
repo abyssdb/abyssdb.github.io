@@ -494,3 +494,11 @@ a,
   animation: none;
 }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-logo,
+  .menu button,
+  .menu-open-btn {
+    animation: none !important;
+  }
+}

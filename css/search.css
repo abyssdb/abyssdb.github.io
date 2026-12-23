@@ -437,3 +437,69 @@
   outline: 1px solid rgba(170, 220, 242, .8);
   outline-offset: -2px;
 }
+/* Sugerencia elegida con el teclado */
+.search-suggestion-item.is-active {
+  color: #fff;
+  border-color: rgba(115, 205, 240, .42);
+  background: linear-gradient(100deg, rgba(0, 105, 180, .25), rgba(0, 55, 105, .14));
+}
+
+.search-suggestions-note {
+  padding: 10px 14px;
+  color: rgba(145, 195, 220, .85);
+  font: 500 .8rem/1.4 var(--font-ui);
+}
+
+.search-suggestions-note.is-empty {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid rgba(110, 200, 240, .28);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse 75% 110% at 50% 50%, rgba(0, 140, 240, .15), transparent 74%),
+    linear-gradient(100deg, rgba(255, 255, 255, .015), rgba(15, 55, 85, .2) 50%, rgba(255, 255, 255, .015));
+  box-shadow:
+    inset 0 1px 0 rgba(220, 245, 255, .1),
+    0 0 14px rgba(0, 140, 240, .14);
+  color: #e2f5fc;
+  font: 600 .76rem/1.3 var(--font-ui);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: 0 0 8px rgba(105, 210, 255, .52), 0 0 18px rgba(0, 140, 240, .32);
+  animation: suggestionCascadeIn .45s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+
+.search-suggestions-note.is-empty::before,
+.search-suggestions-note.is-empty::after {
+  content: "";
+  flex: 1;
+  max-width: 56px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.search-suggestions-note.is-empty::before {
+  background: linear-gradient(90deg, transparent, rgba(115, 210, 250, .55));
+  box-shadow: 0 0 6px rgba(0, 145, 225, .35);
+}
+
+.search-suggestions-note.is-empty::after {
+  background: linear-gradient(90deg, rgba(115, 210, 250, .55), transparent);
+  box-shadow: 0 0 6px rgba(0, 145, 225, .35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-shell,
+  .search-shell.is-input-focused,
+  .search-mode-toggle button,
+  .search-suggestion-item,
+  .search-suggestions-note.is-empty,
+  .suggestion-particles i {
+    animation: none !important;
+  }
+}

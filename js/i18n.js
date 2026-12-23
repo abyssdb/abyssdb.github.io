@@ -10,9 +10,58 @@
     return;
   }
 
+  var langsMap = dictionaries.languages || {};
+  var metaMap = dictionaries.languageMeta || {};
+  var langCodes = Object.keys(metaMap).filter(function (c) { return !!langsMap[c]; });
+  Object.keys(langsMap).forEach(function (c) {
+    if (langCodes.indexOf(c) === -1) langCodes.push(c);
+  });
+
+  var defaultLang = (dictionaries.defaultLanguage && langsMap[dictionaries.defaultLanguage])
+    ? dictionaries.defaultLanguage
+    : (langCodes[0] || 'es');
+  var fallbackLang = (dictionaries.fallbackLanguage && langsMap[dictionaries.fallbackLanguage])
+    ? dictionaries.fallbackLanguage
+    : (langsMap.en ? 'en' : defaultLang);
+
+  function metaOf(code) {
+    var c = (code && langsMap[code]) ? code : currentLanguage;
+    return metaMap[c] || {
+      code: c,
+      name: (c || '').toUpperCase(),
+      shortCode: (c || '').split('-')[0].toUpperCase(),
+      locale: c,
+      intl: c,
+      fallback: fallbackLang,
+      dateFormat: c === 'en' ? 'mdy' : 'dmy',
+      thousandsSep: c === 'en' ? ',' : '.',
+      percentSpace: c !== 'en'
+    };
+  }
+
+  var chainCache = {};
+  function fallbackChain(code) {
+    var c = (code && langsMap[code]) ? code : currentLanguage;
+    if (chainCache[c]) return chainCache[c];
+    var out = [];
+    function push(x) {
+      if (x && langsMap[x] && out.indexOf(x) === -1) out.push(x);
+    }
+    push(c);
+    var m = metaMap[c];
+    if (m && m.fallback) push(m.fallback);
+    push(fallbackLang);
+    push(defaultLang);
+    push('en');
+    push('es');
+    langCodes.forEach(push);
+    chainCache[c] = out;
+    return out;
+  }
+
   var toggle = document.getElementById('languageToggle');
   var searchShell = document.getElementById('searchShell');
-  var currentLanguage = 'es';
+  var currentLanguage = defaultLang;
 
   /* Raíz del sitio (la carpeta que contiene js/ y public/). Las páginas estáticas viven en
      /en/…, /especies/…, etc., así que las rutas relativas no pueden resolverse contra la URL
@@ -29,21 +78,38 @@
     try { return new URL(p.replace(/^\.\//, ''), siteRoot).href; } catch (error) { return p; }
   };
 
+  function detectBrowserLanguage() {
+    var navList = (navigator.languages && navigator.languages.length)
+      ? navigator.languages
+      : [navigator.language || ''];
+    for (var i = 0; i < navList.length; i++) {
+      var cand = String(navList[i] || '').trim();
+      if (!cand) continue;
+      for (var j = 0; j < langCodes.length; j++) {
+        var code = langCodes[j];
+        var m = metaOf(code);
+        var patterns = Array.isArray(m.match) && m.match.length ? m.match : ['^' + code.split('-')[0] + '\\b'];
+        for (var k = 0; k < patterns.length; k++) {
+          try {
+            if (new RegExp(patterns[k], 'i').test(cand)) return code;
+          } catch (e) { }
+        }
+      }
+    }
+    return fallbackLang;
+  }
+
   try {
     var savedLanguage = window.localStorage.getItem('abyssal-language');
-    if (savedLanguage === 'es' || savedLanguage === 'en') currentLanguage = savedLanguage;
-    else {
-      /* Primera visita sin idioma guardado: el del navegador (castellano → es, el resto → en). */
-      var navLang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-      currentLanguage = /^es\b/i.test(navLang) ? 'es' : 'en';
-    }
+    if (savedLanguage && langsMap[savedLanguage]) currentLanguage = savedLanguage;
+    else currentLanguage = detectBrowserLanguage();
   } catch (error) { }
 
   /* Las páginas generadas por build-seo (/en/…, /especies/…) declaran su idioma en
      <meta name="abyss-route" data-lang>. Manda el de la URL, no el guardado en el navegador. */
   var routeMeta = document.querySelector('meta[name="abyss-route"]');
   var routeLanguage = routeMeta ? routeMeta.getAttribute('data-lang') : '';
-  if (routeLanguage === 'es' || routeLanguage === 'en') currentLanguage = routeLanguage;
+  if (routeLanguage && langsMap[routeLanguage]) currentLanguage = routeLanguage;
 
   /* ── Efecto scramble: caracteres aleatorios parpadean hasta que cada letra
         cristaliza en su posición final de forma aleatoria ── */
@@ -121,44 +187,344 @@
     return true;
   }
 
-  /* Lector de textos para los demás scripts (fao-presence.js…): devuelve la clave en el idioma
-     actual, o en el idioma por defecto si falta. Lee siempre el diccionario vigente. */
-  window.abyssT = function (key) {
-    var langs = dictionaries.languages;
-    var s = (langs[currentLanguage] || {})[key];
-    if (s == null) s = (langs[dictionaries.defaultLanguage] || {})[key];
-    return s == null ? '' : String(s);
+  function resolveKey(key, code) {
+    var chain = fallbackChain(code || currentLanguage);
+    for (var i = 0; i < chain.length; i++) {
+      var dict = langsMap[chain[i]];
+      if (dict && Object.prototype.hasOwnProperty.call(dict, key)) {
+        var val = dict[key];
+        if (val != null && val !== '') return val;
+      }
+    }
+    return null;
+  }
+
+  /* API pública de idioma para todos los módulos JS */
+  window.abyssLang = function () { return currentLanguage; };
+  window.abyssLangMeta = function (code) { return metaOf(code || currentLanguage); };
+  window.abyssLanguages = function () {
+    return langCodes.map(function (c) { return metaOf(c); });
+  };
+  window.abyssFallbackChain = function (code) {
+    return fallbackChain(code || currentLanguage).slice();
+  };
+
+  window.abyssT = function (key, vars) {
+    var raw = resolveKey(key, currentLanguage);
+    var s = raw == null ? '' : String(raw);
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        s = s.split('{' + k + '}').join(vars[k]);
+      });
+    }
+    return s;
+  };
+
+  window.abyssFormatNumber = function (n, code) {
+    var meta = metaOf(code || currentLanguage);
+    var sep = meta.thousandsSep != null ? meta.thousandsSep : ',';
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  };
+
+  window.abyssFormatDate = function (p, code) {
+    if (!p) return '';
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    var fmt = metaOf(code || currentLanguage).dateFormat || 'dmy';
+    if (fmt === 'mdy') return two(p.m) + '/' + two(p.d) + '/' + p.y;
+    if (fmt === 'ymd') return p.y + '/' + two(p.m) + '/' + two(p.d);
+    return two(p.d) + '/' + two(p.m) + '/' + p.y;
+  };
+
+  function isBlankVal(v, treatDashBlank) {
+    if (v === undefined || v === null) return true;
+    var s = String(v).trim();
+    if (!s) return true;
+    if (treatDashBlank && /^[-\u2010-\u2015\u2212]+$/.test(s)) return true;
+    return false;
+  }
+
+  function rawSpeciesFieldForLang(item, field, lang) {
+    if (!item) return '';
+    var nested = item.i18n && item.i18n[lang];
+    var v = '';
+    switch (field) {
+      case 'commonName':
+      case 'ownCommonName':
+        if (lang === 'es') v = item.nombre || item.name_es || (nested && nested.name);
+        else if (lang === 'en') v = item.name || item.name_en || (nested && nested.name);
+        else v = item['name_' + lang] || item['nombre_' + lang] || (nested && nested.name);
+        return isBlankVal(v, true) ? '' : String(v).trim();
+      case 'notes':
+        v = item['notes_' + lang] || (nested && nested.notes);
+        return isBlankVal(v, true) ? '' : String(v).trim();
+      case 'habitat':
+        if (lang === 'es') v = item.habitat;
+        else if (lang === 'en') v = item.habitat_en;
+        else v = item['habitat_' + lang] || (nested && nested.habitat);
+        return isBlankVal(v, false) ? '' : String(v).trim();
+      case 'diet':
+        if (lang === 'es') v = item.dieta || item.diet;
+        else if (lang === 'en') v = item.diet_en;
+        else v = item['diet_' + lang] || item['dieta_' + lang] || (nested && nested.diet);
+        return isBlankVal(v, false) ? '' : String(v).trim();
+      case 'distribution':
+        if (lang === 'es') v = item.distribucion || item.distribution;
+        else if (lang === 'en') v = item.distribucion_en || item.distribution_en;
+        else v = item['distribucion_' + lang] || item['distribution_' + lang] || (nested && nested.distribution);
+        return isBlankVal(v, false) ? '' : String(v).trim();
+      case 'range':
+        if (lang === 'es') v = item.range;
+        else if (lang === 'en') v = item.range_en;
+        else v = item['range_' + lang] || (nested && nested.range);
+        return isBlankVal(v, false) ? '' : String(v).trim();
+      case 'temperature':
+        if (lang === 'es') v = item.temperature;
+        else if (lang === 'en') v = item.temperature_en;
+        else v = item['temperature_' + lang] || (nested && nested.temperature);
+        return isBlankVal(v, false) ? '' : String(v).trim();
+      case 'depth':
+        if (lang === 'es') v = item.depth || item.profundidad;
+        else if (lang === 'en') v = item.depth_en;
+        else v = item['depth_' + lang] || (nested && nested.depth);
+        return isBlankVal(v, false) ? '' : String(v).trim();
+      case 'status':
+        if (lang === 'es') v = item.estado || item.status;
+        else if (lang === 'en') v = item.status_en;
+        else v = item['status_' + lang] || item['estado_' + lang] || (nested && nested.status);
+        return isBlankVal(v, false) ? '' : String(v).trim();
+      default:
+        return '';
+    }
+  }
+
+  window.abyssSpeciesField = function (item, field, code) {
+    if (!item) return '';
+    var lang = (code && langsMap[code]) ? code : currentLanguage;
+    if (field === 'ownCommonName') {
+      return rawSpeciesFieldForLang(item, 'ownCommonName', lang);
+    }
+    var chain = fallbackChain(lang);
+    for (var i = 0; i < chain.length; i++) {
+      if (field === 'otherCommonName' && chain[i] === lang) continue;
+      var val = rawSpeciesFieldForLang(item, field === 'otherCommonName' ? 'ownCommonName' : field, chain[i]);
+      if (val) return val;
+    }
+    if (field === 'commonName') return String(item.latin || '').trim();
+    if (field === 'diet' && !isBlankVal(item.diet, false)) return String(item.diet).trim();
+    if (field === 'distribution' && !isBlankVal(item.distribution, false)) return String(item.distribution).trim();
+    if (field === 'depth' && !isBlankVal(item.depth, false)) return String(item.depth).trim();
+    if (field === 'status' && !isBlankVal(item.status, false)) return String(item.status).trim();
+    return '';
   };
 
   window.abyssScramble = scrambleText;
   window.abyssScrambleCancel = function (element) { active.delete(element); };
 
-  function applyAttr(attr, target) {
-    var words = dictionaries.languages[currentLanguage];
+  function applyAttr(attr, target, lang) {
     document.querySelectorAll('[' + attr + ']').forEach(function (element) {
       var key = element.getAttribute(attr);
-      if (Object.prototype.hasOwnProperty.call(words, key)) element.setAttribute(target, words[key]);
+      var val = resolveKey(key, lang);
+      if (val != null) element.setAttribute(target, String(val));
     });
   }
 
+  /* ── Selector de idioma directo (sin desplegable ni listados) ──
+        - Con 2 idiomas: interruptor deslizante táctil (ES | EN) con cápsula luminosa.
+        - Con 3+ idiomas: conmutador circular de 1 clic (rueda del ratón + puntos de progreso).
+        En ambos casos muestra un pulso sonar y un breve aviso flotante con el nombre nativo. */
+  var langMode = langCodes.length === 2 ? 'switch' : (langCodes.length > 2 ? 'cycle' : 'single');
+  var langToast = null;
+  var langToastTimer = 0;
+  var langPulseTimer = 0;
+  var langSwitchItems = [];
+  var langCycleDots = [];
+  var langWheelLock = 0;
+
+  function nextLanguageCode(fromCode, step) {
+    if (!langCodes.length) return currentLanguage;
+    var delta = typeof step === 'number' ? step : 1;
+    var idx = langCodes.indexOf(fromCode || currentLanguage);
+    if (idx === -1) idx = 0;
+    return langCodes[(idx + delta + langCodes.length) % langCodes.length];
+  }
+
+  function ensureLanguageToast() {
+    if (langToast) return langToast;
+    langToast = document.createElement('div');
+    langToast.className = 'lang-switch-toast';
+    langToast.setAttribute('aria-live', 'polite');
+    langToast.setAttribute('role', 'status');
+    langToast.hidden = true;
+    document.body.appendChild(langToast);
+    return langToast;
+  }
+
+  function positionLanguageToast() {
+    if (!toggle || !langToast) return;
+    var r = toggle.getBoundingClientRect();
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    if (r.top + r.height + 44 < vh) {
+      langToast.style.top = Math.round(r.bottom + 8) + 'px';
+    } else {
+      langToast.style.top = Math.max(8, Math.round(r.top - 34)) + 'px';
+    }
+    langToast.style.right = Math.max(8, Math.round(vw - r.right)) + 'px';
+  }
+
+  function flashLanguageFeedback(code) {
+    if (!toggle) return;
+    var meta = metaOf(code);
+    toggle.classList.remove('is-pulsing');
+    if (!reducedMotion) {
+      /* Reinicia la animación del pulso sonar */
+      void toggle.offsetWidth;
+      toggle.classList.add('is-pulsing');
+      clearTimeout(langPulseTimer);
+      langPulseTimer = setTimeout(function () {
+        if (toggle) toggle.classList.remove('is-pulsing');
+      }, 620);
+    }
+
+    var toast = ensureLanguageToast();
+    toast.textContent = meta.name || meta.shortCode || String(code || '').toUpperCase();
+    toast.hidden = false;
+    positionLanguageToast();
+    requestAnimationFrame(function () {
+      if (toast) toast.classList.add('is-visible');
+    });
+    clearTimeout(langToastTimer);
+    langToastTimer = setTimeout(function () {
+      if (!toast) return;
+      toast.classList.remove('is-visible');
+      setTimeout(function () {
+        if (toast && !toast.classList.contains('is-visible')) toast.hidden = true;
+      }, 240);
+    }, 1150);
+  }
+
+  function buildLanguageControl() {
+    if (!toggle) return;
+    /* Elimina atributos y chevron de la versión antigua con menú desplegable (páginas estáticas). */
+    toggle.removeAttribute('aria-haspopup');
+    toggle.removeAttribute('aria-expanded');
+    toggle.removeAttribute('aria-controls');
+    var oldChev = toggle.querySelector('.language-toggle-chev');
+    if (oldChev) oldChev.remove();
+
+    var globe = toggle.querySelector('svg');
+    if (globe) globe.classList.add('language-toggle-globe');
+
+    var oldCode = toggle.querySelector('#languageToggleCode');
+
+    if (langMode === 'switch') {
+      toggle.classList.add('is-lang-switch');
+      toggle.classList.remove('is-lang-cycle');
+      if (globe) globe.setAttribute('aria-hidden', 'true');
+
+      var track = toggle.querySelector('.lang-switch-track');
+      if (!track) {
+        track = document.createElement('span');
+        track.className = 'lang-switch-track';
+        track.setAttribute('aria-hidden', 'true');
+
+        var thumb = document.createElement('span');
+        thumb.className = 'lang-switch-thumb';
+        track.appendChild(thumb);
+
+        langSwitchItems = langCodes.map(function (code) {
+          var m = metaOf(code);
+          var item = document.createElement('span');
+          item.className = 'lang-switch-opt';
+          item.setAttribute('data-lang', code);
+          item.textContent = (m.shortCode || code.split('-')[0].toUpperCase()).slice(0, 3);
+          track.appendChild(item);
+          return item;
+        });
+
+        toggle.appendChild(track);
+      }
+      if (oldCode) oldCode.classList.add('lang-sr-only');
+    } else if (langMode === 'cycle') {
+      toggle.classList.add('is-lang-cycle');
+      toggle.classList.remove('is-lang-switch');
+      var dots = toggle.querySelector('.lang-cycle-dots');
+      if (!dots) {
+        dots = document.createElement('span');
+        dots.className = 'lang-cycle-dots';
+        dots.setAttribute('aria-hidden', 'true');
+        langCycleDots = langCodes.map(function (code) {
+          var d = document.createElement('span');
+          d.className = 'lang-cycle-dot';
+          d.setAttribute('data-lang', code);
+          dots.appendChild(d);
+          return d;
+        });
+        toggle.appendChild(dots);
+      }
+    }
+  }
+
+  function updateLanguageControlState() {
+    if (!toggle) return;
+    var idx = langCodes.indexOf(currentLanguage);
+    if (idx === -1) idx = 0;
+
+    if (langMode === 'switch') {
+      toggle.setAttribute('data-lang-index', String(idx));
+      toggle.setAttribute('data-active-lang', currentLanguage);
+      langSwitchItems.forEach(function (el) {
+        el.classList.toggle('is-active', el.getAttribute('data-lang') === currentLanguage);
+      });
+    } else if (langMode === 'cycle') {
+      langCycleDots.forEach(function (el) {
+        el.classList.toggle('is-active', el.getAttribute('data-lang') === currentLanguage);
+      });
+    }
+
+    var nextCode = nextLanguageCode(currentLanguage, 1);
+    var curMeta = metaOf(currentLanguage);
+    var nextMeta = metaOf(nextCode);
+    var baseLabel = resolveKey('languageToggleTitle', currentLanguage) || resolveKey('languageSelectorLabel', currentLanguage) || 'Language';
+    var hintLabel = (nextCode !== currentLanguage)
+      ? (baseLabel + ' (' + (curMeta.shortCode || currentLanguage.toUpperCase()) + ' → ' + (nextMeta.name || nextCode.toUpperCase()) + ')')
+      : String(baseLabel);
+    toggle.setAttribute('aria-label', hintLabel);
+    toggle.setAttribute('title', hintLabel);
+  }
+
+  function cycleLanguage(step) {
+    if (langCodes.length < 2) return;
+    var next = nextLanguageCode(currentLanguage, step);
+    if (next && next !== currentLanguage) {
+      flashLanguageFeedback(next);
+      window.abyssSetLanguage(next, true);
+    }
+  }
+
   function applyLanguage(language, animate) {
-    var safeLanguage = dictionaries.languages[language] ? language : dictionaries.defaultLanguage;
-    var words = dictionaries.languages[safeLanguage];
+    var safeLanguage = langsMap[language] ? language : defaultLang;
+    var words = langsMap[safeLanguage];
+    var meta = metaOf(safeLanguage);
     currentLanguage = safeLanguage;
     document.documentElement.lang = safeLanguage;
     /* En una página generada, su <title> y su descripción son los suyos (ficha, zona…): solo se
        sustituyen por los genéricos si la persona cambia de idioma respecto al de la página. */
     if (!routeLanguage || routeLanguage !== safeLanguage) {
-      document.title = words.pageTitle;
+      var titleText = resolveKey('pageTitle', safeLanguage);
+      if (titleText) document.title = String(titleText);
       var metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc && words.metaDescription) metaDesc.setAttribute('content', words.metaDescription);
+      var descText = resolveKey('metaDescription', safeLanguage);
+      if (metaDesc && descText) metaDesc.setAttribute('content', String(descText));
     }
 
     /* Lectura (sin escribir) y escritura por separado: evita layout forzado. */
     var pending = [];
     document.querySelectorAll('[data-i18n]').forEach(function (element) {
       var key = element.getAttribute('data-i18n');
-      if (Object.prototype.hasOwnProperty.call(words, key)) pending.push([element, words[key]]);
+      if (key === 'languageToggleCode') return;
+      var val = resolveKey(key, safeLanguage);
+      if (val != null) pending.push([element, String(val)]);
     });
     var flags = null;
     if (animate && !reducedMotion) {
@@ -172,23 +538,64 @@
       else { active.delete(p[0]); setText(p[0], p[1]); }
     });
 
-    applyAttr('data-i18n-placeholder', 'placeholder');
-    applyAttr('data-i18n-title', 'title');
-    applyAttr('data-i18n-aria-label', 'aria-label');
+    applyAttr('data-i18n-placeholder', 'placeholder', safeLanguage);
+    applyAttr('data-i18n-title', 'title', safeLanguage);
+    applyAttr('data-i18n-aria-label', 'aria-label', safeLanguage);
 
     var codeEl = toggle && toggle.querySelector('#languageToggleCode');
+    var codeText = (words && words.languageToggleCode) || meta.shortCode || safeLanguage.toUpperCase();
     if (codeEl) {
-      if (animate) scrambleText(codeEl, words.languageToggleCode);
-      else codeEl.textContent = words.languageToggleCode;
+      active.delete(codeEl);
+      setText(codeEl, codeText);
     }
+    updateLanguageControlState();
     try { window.localStorage.setItem('abyssal-language', safeLanguage); } catch (error) { }
-    window.dispatchEvent(new CustomEvent('abyss:languagechange', { detail: { animate: !!animate } }));
+    window.dispatchEvent(new CustomEvent('abyss:languagechange', { detail: { lang: safeLanguage, animate: !!animate } }));
   }
 
+  window.abyssSetLanguage = function (next, animate) {
+    if (!next || !langsMap[next]) return;
+    /* En una página generada manda la dirección: se va a su equivalente en el otro idioma
+       para que al recargar no vuelva el anterior. */
+    var alt = routeLanguage && document.querySelector('link[rel="alternate"][hreflang="' + next + '"]');
+    if (alt) {
+      var path = new URL(alt.href, window.location.href).pathname;
+      if (path !== window.location.pathname) {
+        try { window.localStorage.setItem('abyssal-language', next); } catch (error) { }
+        window.location.assign(path + window.location.search + window.location.hash);
+        return;
+      }
+    }
+    applyLanguage(next, animate !== false);
+  };
+
   if (toggle) {
-    toggle.addEventListener('click', function () {
-      applyLanguage(currentLanguage === 'es' ? 'en' : 'es', true);
+    buildLanguageControl();
+    updateLanguageControlState();
+    toggle.addEventListener('click', function (event) {
+      event.stopPropagation();
+      cycleLanguage(1);
     });
+    toggle.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        cycleLanguage(1);
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        cycleLanguage(-1);
+      }
+    });
+    /* Rueda del ratón sobre el botón para cambiar de idioma al instante (escritorio) */
+    toggle.addEventListener('wheel', function (event) {
+      if (langCodes.length < 2) return;
+      var now = Date.now();
+      if (now - langWheelLock < 280) return;
+      if (Math.abs(event.deltaY) < 6 && Math.abs(event.deltaX) < 6) return;
+      event.preventDefault();
+      langWheelLock = now;
+      cycleLanguage((event.deltaY > 0 || event.deltaX > 0) ? 1 : -1);
+    }, { passive: false });
+    window.addEventListener('resize', positionLanguageToast, { passive: true });
   }
 
   /* ── Buscador ── */
@@ -208,6 +615,19 @@
   function normalizeSearchText(str) {
     var text = String(str || '').trim().toLowerCase();
     return text.normalize ? text.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : text;
+  }
+
+  function speciesCommonMatches(item, q) {
+    var checked = [];
+    for (var i = 0; i < langCodes.length; i++) {
+      var name = window.abyssSpeciesField(item, 'ownCommonName', langCodes[i]);
+      if (name && checked.indexOf(name) === -1) {
+        checked.push(name);
+        if (normalizeSearchText(name).indexOf(q) !== -1) return true;
+      }
+    }
+    return normalizeSearchText(item.nombre).indexOf(q) !== -1 ||
+      normalizeSearchText(item.name).indexOf(q) !== -1;
   }
 
   if (searchModeToggle && futureSearch && searchSuggestions) {
@@ -233,8 +653,51 @@
       });
     });
 
+    var MAX_SUGGESTIONS = 30;
+    var activeSuggestion = -1;
+    searchSuggestions.setAttribute('role', 'listbox');
+    if (!searchSuggestions.id) searchSuggestions.id = 'searchSuggestions';
+    futureSearch.setAttribute('role', 'combobox');
+    futureSearch.setAttribute('aria-autocomplete', 'list');
+    futureSearch.setAttribute('aria-controls', searchSuggestions.id);
+    futureSearch.setAttribute('aria-expanded', 'false');
+    futureSearch.setAttribute('autocomplete', 'off');
+
     var hideSuggestions = function () {
       searchSuggestions.style.display = 'none';
+      activeSuggestion = -1;
+      futureSearch.setAttribute('aria-expanded', 'false');
+      futureSearch.removeAttribute('aria-activedescendant');
+    };
+
+    var setActive = function (index) {
+      var options = searchSuggestions.querySelectorAll('.search-suggestion-item');
+      if (!options.length) return;
+      activeSuggestion = (index + options.length) % options.length;
+      options.forEach(function (option, i) {
+        var on = i === activeSuggestion;
+        option.classList.toggle('is-active', on);
+        option.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      futureSearch.setAttribute('aria-activedescendant', options[activeSuggestion].id);
+      options[activeSuggestion].scrollIntoView({ block: 'nearest' });
+    };
+
+    var openSuggestion = function (index) {
+      var entry = shown[index];
+      if (!entry) return;
+      futureSearch.value = '';
+      futureSearch.blur();
+      filterAndShowSuggestions('');
+      window.dispatchEvent(new CustomEvent('abyss:open-species', { detail: { item: entry.item } }));
+    };
+
+    var addNote = function (text, extraClass) {
+      var note = document.createElement('div');
+      note.className = extraClass ? 'search-suggestions-note ' + extraClass : 'search-suggestions-note';
+      note.setAttribute('role', 'status');
+      note.textContent = text;
+      searchSuggestions.appendChild(note);
     };
 
     var buildSuggestion = function (entry, index) {
@@ -243,10 +706,11 @@
       div.className = 'search-suggestion-item';
       div.style.setProperty('--i', index);
       div.dataset.index = index;
+      div.id = 'searchOption' + index;
+      div.setAttribute('role', 'option');
+      div.setAttribute('aria-selected', 'false');
 
-      var baseCommon = currentLanguage === 'en'
-        ? (item.name || item.nombre || item.latin || '')
-        : (item.nombre || item.name || item.latin || '');
+      var baseCommon = window.abyssSpeciesField(item, 'commonName', currentLanguage);
       var baseLatin = item.latin || '';
       var depth = item.depth ? ' (' + item.depth + ')' : '';
       var main, sub;
@@ -274,25 +738,29 @@
       var q = normalizeSearchText(query);
       searchSuggestions.textContent = '';
       shown = [];
-      if (!q) { hideSuggestions(); return; }
+      hideSuggestions();
+      if (!q) return;
 
       getSpecies().forEach(function (item) {
         var hit;
         if (currentSearchMode === 'latin') {
           hit = normalizeSearchText(item.latin).indexOf(q) !== -1;
         } else {
-          hit = normalizeSearchText(item.nombre).indexOf(q) !== -1 ||
-            normalizeSearchText(item.name).indexOf(q) !== -1;
+          hit = speciesCommonMatches(item, q);
         }
         if (hit) shown.push({ item: item, label: '' });
       });
 
-      if (!shown.length) { hideSuggestions(); return; }
+      var total = shown.length;
+      shown = shown.slice(0, MAX_SUGGESTIONS);
 
       var fragment = document.createDocumentFragment();
       shown.forEach(function (entry, index) { fragment.appendChild(buildSuggestion(entry, index)); });
       searchSuggestions.appendChild(fragment);
+      if (!total) addNote(window.abyssT('searchNoResults'), 'is-empty');
+      else if (total > shown.length) addNote(window.abyssT('searchMore').replace('{n}', total - shown.length));
       searchSuggestions.style.display = 'block';
+      futureSearch.setAttribute('aria-expanded', 'true');
     };
 
     /* Polvo luminoso abisal: solo se crea la primera vez que el cursor pasa por una sugerencia
@@ -340,12 +808,24 @@
     searchSuggestions.addEventListener('click', function (event) {
       var div = event.target.closest && event.target.closest('.search-suggestion-item');
       if (!div) return;
-      var entry = shown[Number(div.dataset.index)];
-      if (!entry) return;
-      futureSearch.value = '';
-      futureSearch.blur();
-      filterAndShowSuggestions('');
-      window.dispatchEvent(new CustomEvent('abyss:open-species', { detail: { item: entry.item } }));
+      openSuggestion(Number(div.dataset.index));
+    });
+
+    futureSearch.addEventListener('keydown', function (event) {
+      if (event.isComposing) return;
+      var open = searchSuggestions.style.display === 'block';
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!open) { filterAndShowSuggestions(futureSearch.value); return; }
+        var down = event.key === 'ArrowDown';
+        setActive(activeSuggestion < 0 ? (down ? 0 : -1) : activeSuggestion + (down ? 1 : -1));
+      } else if (event.key === 'Enter' && open) {
+        event.preventDefault();
+        openSuggestion(activeSuggestion < 0 ? 0 : activeSuggestion);
+      } else if (event.key === 'Escape' && open) {
+        event.preventDefault();
+        hideSuggestions();
+      }
     });
 
     futureSearch.addEventListener('input', function () {
@@ -381,24 +861,6 @@
       futureSearch.addEventListener('focus', function () { searchShell.classList.add('is-input-focused'); });
       futureSearch.addEventListener('blur', function () { searchShell.classList.remove('is-input-focused'); });
     }
-  }
-
-  if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-    fetch(new URL('public/data/translations.json', siteRoot || window.location.href), { cache: 'no-store' })
-      .then(function (response) {
-        if (!response.ok) throw new Error('No se pudo cargar public/data/translations.json');
-        return response.json();
-      })
-      .then(function (data) {
-        if (data && data.languages && data.languages.es && data.languages.en) {
-          /* Se fusiona: sustituir el diccionario borraba las claves de la línea temporal (data-loader). */
-          Object.keys(data.languages).forEach(function (lg) {
-            dictionaries.languages[lg] = Object.assign({}, dictionaries.languages[lg], data.languages[lg]);
-          });
-          applyLanguage(currentLanguage);
-        }
-      })
-      .catch(function () { });
   }
 
   applyLanguage(currentLanguage);

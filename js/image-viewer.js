@@ -17,17 +17,18 @@
 
   /* Textos: salen de translations.json (bloque #translation-data de index.html), claves «iv…» y «uiSpecies…». */
   var TR = null;
-  function lang() { return document.documentElement.lang === 'en' ? 'en' : 'es'; }
+  function lang() { return window.abyssLang ? window.abyssLang() : (document.documentElement.lang || 'es'); }
   function words() {
     if (!TR) {
       try { TR = JSON.parse(document.getElementById('translation-data').textContent).languages || {}; }
       catch (e) { TR = {}; }
     }
-    return TR[lang()] || TR.es || {};
+    return TR[lang()] || TR.en || TR.es || {};
   }
   function tr(key, vars) {
+    if (typeof window.abyssT === 'function') return window.abyssT(key, vars);
     var s = words()[key];
-    if (s == null) s = (TR && TR.es || {})[key];
+    if (s == null) s = (TR && (TR.en || TR.es) || {})[key];
     s = s == null ? '' : String(s);
     if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); });
     return s;
@@ -94,7 +95,9 @@
   }
 
   function speciesName(item) {
-    var n = lang() === 'en' ? (item.name || item.nombre || item.latin) : (item.nombre || item.name || item.latin);
+    var n = window.abyssSpeciesField
+      ? window.abyssSpeciesField(item, 'commonName', lang())
+      : (lang() === 'en' ? (item.name || item.nombre || item.latin) : (item.nombre || item.name || item.latin));
     n = String(n || '').trim();
     return n ? n.charAt(0).toUpperCase() + n.slice(1) : '';
   }

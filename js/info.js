@@ -6,7 +6,7 @@
 
   var body = document.getElementById('stageBody');
   var reducedMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  var isEn = function () { return document.documentElement.lang === 'en'; };
+  var t = function (key) { return window.abyssT ? window.abyssT(key) : ''; };
 
   /* Marca/desmarca una clase temporal sin que los temporizadores se pisen. */
   function flash(el, cls, ms) {
@@ -47,10 +47,9 @@
     var playing = !reduced;
     var holdHover = false, holdFocus = false, holdView = false;
 
-    var segLabel = function (n) { return (isEn() ? 'Go to fact ' : 'Ir al dato ') + n; };
+    var segLabel = function (n) { return t('curioGoTo') + ' ' + n; };
     var toggleLabel = function () {
-      return playing ? (isEn() ? 'Pause autoplay' : 'Pausar avance automático')
-                     : (isEn() ? 'Resume autoplay' : 'Reanudar avance automático');
+      return t(playing ? 'curioPause' : 'curioResume');
     };
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
@@ -188,7 +187,7 @@
     };
 
     var tSubLabel = function () {
-      if (tSub) tSub.setAttribute('aria-label', isEn() ? 'Milestones of this year' : 'Hitos de este año');
+      if (tSub) tSub.setAttribute('aria-label', t('tlYearMilestones'));
     };
 
     var buildSub = function (yi) {

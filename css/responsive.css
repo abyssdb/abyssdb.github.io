@@ -1150,6 +1150,11 @@
     font-size: .65rem;
   }
 
+  .language-toggle svg.language-toggle-chev {
+    width: 9px;
+    height: 9px;
+  }
+
   .search-mode-toggle {
     width: 134px;
     height: 24px;
@@ -2665,6 +2670,7 @@ html {
 @media (pointer: coarse) {
   .stage-body .species-detail-view .species-back-button { min-height: 40px !important; }
   .species-detail-titlebar > .sd-tax-toggle { min-height: 30px; }
+  .language-menu-item { min-height: 44px; padding: 10px 12px; }
 }
 
 /* ---------- 2. Menú lateral en tablets apaisadas bajas (769-900 px de ancho, 561-760 px de alto) ----------

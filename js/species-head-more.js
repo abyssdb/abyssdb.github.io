@@ -23,16 +23,17 @@
   var ICON_COPY = '<svg class="ic-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>' +
                   '<svg class="ic-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-  function lang() { return document.documentElement.lang === 'en' ? 'en' : 'es'; }
+  function lang() { return window.abyssLang ? window.abyssLang() : (document.documentElement.lang || 'es'); }
 
   function tr(key) {
+    if (typeof window.abyssT === 'function') return window.abyssT(key);
     var src = window.TRANSLATIONS && window.TRANSLATIONS.languages;
     if (!src) {
       try { src = JSON.parse(document.getElementById('translation-data').textContent).languages; }
       catch (e) { src = {}; }
     }
     var s = (src[lang()] || {})[key];
-    if (s == null) s = (src.es || {})[key];
+    if (s == null) s = (src.en || src.es || {})[key];
     return s == null ? '' : String(s);
   }
 

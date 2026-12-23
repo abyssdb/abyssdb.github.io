@@ -30,7 +30,7 @@
 ### Principios de diseño técnico
 - **Cero dependencias en tiempo de compilación**: no utiliza `webpack`, `vite` ni `node_modules`. El único recurso externo cargado bajo demanda en el navegador es **MapLibre GL `4.7.1`** (`unpkg.com`) junto con las teselas vectoriales y fuentes de **OpenFreeMap** (`tiles.openfreemap.org`) al abrir la vista de datos extra (`⇄`) de una ficha.
 - **Compatibilidad total con `file://`**: todos los conjuntos de datos de `public/data/*.js` exponen sus objetos directamente sobre `window` (`window.ABYSS_DATA`, `window.TRANSLATIONS`, `window.TIMELINE_DATA`, `window.FAO_PRESENCE`, `window.ARCHIVE_DATA`, `window.COLLECTION_DESCRIPTIONS`), evitando bloqueos CORS al abrir `index.html` sin servidor.
-  - Cuando la web corre sobre `http://` o `https://`, `js/i18n.js` realiza además un `fetch` opcional de `public/data/translations.json` (`cache: 'no-store'`) para refrescar traducciones.
+  - La fuente de verdad de los textos son [public/data/languages.js](public/data/languages.js) y [public/data/locales/](public/data/locales/) (`<lang>.js` y `<lang>.content.js` opcional). Se cargan directamente con `<script>` sin paso de compilación ni `translations.js`, manteniendo compatibilidad total con `file://`. `tools/build-seo.mjs` lee esos mismos archivos directamente.
 - **Desacoplamiento por eventos y `MutationObserver`**: los módulos complementarios (`species-head-more.js`, `fao-presence.js`, `collection-info.js`, `image-viewer.js`, `search-toggle-fx.js`) no modifican `app.js`; observan el DOM con `MutationObserver` / `ResizeObserver` y escuchan eventos personalizados globales.
 
 ### Vistas de la SPA (`data-view`)
@@ -89,7 +89,7 @@ Las hojas de [css/](css/) se aplican en cascada modular sin preprocesador:
 
 ## Pipeline de presencia FAO (`build-fao-presence.mjs`)
 
-El script [js/build-fao-presence.mjs](js/build-fao-presence.mjs) precalcula fuera del navegador los datos geográficos de presencia marina siguiendo la lógica de Halios, de modo que la web solo pinta datos ya cruzados y sigue funcionando bajo `file://`.
+El script [tools/build-fao-presence.mjs](tools/build-fao-presence.mjs) precalcula fuera del navegador los datos geográficos de presencia marina siguiendo la lógica de Halios, de modo que la web solo pinta datos ya cruzados y sigue funcionando bajo `file://`.
 
 ### Requisitos
 - **Node.js 18 o superior** (usa `fetch` nativo y módulos integrados `node:fs`, `node:path`, `node:vm`, **sin `npm install`**).
@@ -131,24 +131,24 @@ Ejecutar siempre desde la **raíz del proyecto**:
 
 ```bash
 # 1. Regenerar TODAS las especies (OBIS)
-node js/build-fao-presence.mjs
+node tools/build-fao-presence.mjs
 
 # 2. Procesar o actualizar SOLO una especie (conserva todas las demás existentes)
-node js/build-fao-presence.mjs --only "Eptatretus atami"
+node tools/build-fao-presence.mjs --only "Eptatretus atami"
 
 # 3. Incluir muestra de registros de GBIF además de OBIS
-node js/build-fao-presence.mjs --gbif
+node tools/build-fao-presence.mjs --gbif
 
 # 4. Combinar --only y --gbif con límite personalizado de registros GBIF
-node js/build-fao-presence.mjs --only "Macroramphosus scolopax" --gbif --gbif-max 5000
+node tools/build-fao-presence.mjs --only "Macroramphosus scolopax" --gbif --gbif-max 5000
 
 # 5. Usar un GeoJSON local de zonas FAO en lugar de caché/descarga
-node js/build-fao-presence.mjs --fao ruta/a/fao_major.json
+node tools/build-fao-presence.mjs --fao ruta/a/fao_major.json
 ```
 
 ### Añadir datos para especies futuras
 1. Añade la nueva ficha en [public/data/species.js](public/data/species.js) asegurando el campo `"latin": "Genero especie"` (y opcionalmente `"fao_areas": [61, 71]` si deseas fijar sus áreas FAO válidas).
-2. Ejecuta `node js/build-fao-presence.mjs --only "Genero especie"` (o añade `--gbif` si quieres complementar OBIS).
+2. Ejecuta `node tools/build-fao-presence.mjs --only "Genero especie"` (o añade `--gbif` si quieres complementar OBIS).
 3. Recarga la web: [public/data/fao-presence.js](public/data/fao-presence.js) quedará actualizado sin tocar ningún otro archivo.
 
 ---
@@ -159,10 +159,42 @@ node js/build-fao-presence.mjs --fao ruta/a/fao_major.json
 | --- | --- | --- |
 | [public/data/species.js](public/data/species.js) | `window.ABYSS_DATA` | `{ species: [...] }` con `id`, `nombre`, `name`, `latin`, `family`, `zone`, `range`/`range_en`, `habitat`/`habitat_en`, `length`, `weight`, `depth`, `dieta`/`diet_en`, `distribucion`/`distribucion_en`, `IUCN`, `bioluminescence`, `notes_es`/`notes_en`, `image`, `img_specie`, `marker: { x, y }`, opcional `fao_areas`. |
 | [public/data/fao-presence.js](public/data/fao-presence.js) | `window.FAO_PRESENCE` | Celdas `[geohash, n, faoCode, iso]` indexadas por `latin.toLowerCase()`. |
-| [public/data/translations.js](public/data/translations.js) / [translations.json](public/data/translations.json) | `window.TRANSLATIONS` | Diccionario `es` / `en` de toda la interfaz. |
-| [public/data/timeline.js](public/data/timeline.js) | `window.TIMELINE_DATA` | Hitos cronológicos de exploración profunda (`year`, `es`, `en`). |
-| [public/data/collection-descriptions.js](public/data/collection-descriptions.js) | `window.COLLECTION_DESCRIPTIONS` | Textos descriptivos bilingües por lámina de colección. |
-| [public/data/archive.js](public/data/archive.js) | `window.ARCHIVE_DATA` | Etiquetas y artículos del archivo (texto, imágenes y vídeos). |
+| [public/data/languages.js](public/data/languages.js) | `window.ABYSS_LANGUAGES` | Registro central de idiomas (`code`, `name`, `shortCode`, `locale`, `intl`, `fallback`, `match`, `dateFormat`, `thousandsSep`, `percentSpace`, `seo`). |
+| [public/data/locales/](public/data/locales/) (`<lang>/`) | `window.ABYSS_LOCALES` / `window.ABYSS_LOCALE_CONTENT` | Carpeta por idioma con archivos separados: `ui.js`, `timeline.js`, `collections.js` y `archive.js`. |
+| [public/data/timeline.js](public/data/timeline.js) | `window.TIMELINE_DATA` | Índice cronológico de años (`events: [{ year }]`). Los textos viven en `locales/<lang>/timeline.js`. |
+| [public/data/collection-descriptions.js](public/data/collection-descriptions.js) | `window.COLLECTION_DESCRIPTIONS` | Registro de claves de colecciones con descripción. Los textos viven en `locales/<lang>/collections.js`. |
+| [public/data/archive.js](public/data/archive.js) | `window.ARCHIVE_DATA` | Metadatos neutros de idioma del archivo (`id`, `date`, `cover`, `header`, `tags`). Los textos viven en `locales/<lang>/archive.js`. |
+
+---
+
+## Añadir nuevos idiomas (`add-language.mjs`)
+
+La web usa una estructura modular **sin paso de compilación**: cada idioma vive en su propia carpeta `public/data/locales/<lang>/` con 4 archivos (`ui.js`, `timeline.js`, `collections.js`, `archive.js`), mientras que `public/data/species.js` mantiene las fichas como hasta ahora.
+
+```bash
+# Ejemplo: añadir japonés
+node tools/add-language.mjs ja --name "日本語" --code JA --locale ja_JP --date ymd
+
+# Solo sincronizar index.html con public/data/languages.js
+node tools/add-language.mjs --sync
+```
+
+| Opción | Qué hace |
+| --- | --- |
+| `<codigo>` (ej. `ja`) | Código ISO 639-1 del idioma (carpeta en `locales/`, atributo `html[lang]` y ruta SEO `/ja/`). |
+| `--name "日本語"` | Nombre nativo que aparece en el menú desplegable del selector de idioma. |
+| `--code JA` | Etiqueta corta que se muestra en el botón superior (`#languageToggleCode`). |
+| `--locale ja_JP` | Locale Open Graph (`og:locale`) para compartir enlaces. |
+| `--date ymd` | Formato de fechas (`dmy`, `mdy` o `ymd`). |
+| `--intl <tag>` | Etiqueta BCP 47 para ordenación con `Intl.Collator` (por defecto, el código). |
+| `--fallback <lang>` | Idioma de respaldo si falta alguna clave (por defecto, `en`). |
+| `--from <lang>` | Idioma usado como plantilla inicial al generar los archivos (por defecto, `en`). |
+| `--sep <char>` | Separador de miles (`,` o `.`). |
+| `--no-content` | Solo genera `ui.js`, sin crear `timeline.js`, `collections.js` ni `archive.js`. |
+| `--force` | Sobrescribe el idioma si ya existe. |
+| `--sync` | Actualiza los bloques `<!-- abyss-locales -->` y `<!-- abyss-root-redirect -->` de `index.html`. |
+
+Tras traducir los archivos de `public/data/locales/<lang>/`, ejecuta `node tools/build-seo.mjs` cuando quieras generar las páginas estáticas de SEO y actualizar `sitemap.xml`.
 
 ---
 
@@ -192,10 +224,17 @@ node js/build-fao-presence.mjs --fao ruta/a/fao_major.json
 │   ├── info.js / about-video.js / zones-diagram.js / archive-view.js
 │   ├── image-viewer.js / search-toggle-fx.js / collection-info.js
 ├── tools/
+│   ├── add-language.mjs              # CLI para crear y sincronizar idiomas en public/data/locales/<lang>/
+│   ├── build-seo.mjs                 # Generador de páginas estáticas SEO y sitemap.xml
+│   ├── build-fao-presence.mjs        # CLI Node.js generadora de public/data/fao-presence.js
 │   └── cache/fao_major.json          # Caché local GeoJSON de las 19 zonas FAO MAJOR
 └── public/
     ├── cursor/                       # Cursores personalizados (.cur)
-    ├── data/                         # Datasets JS/JSON cargables con <script> y file://
+    ├── data/
+    │   ├── languages.js              # Registro central de idiomas
+    │   ├── locales/<lang>/           # ui.js, timeline.js, collections.js, archive.js
+    │   ├── species.js / fao-presence.js / social.js
+    │   └── timeline.js / collection-descriptions.js / archive.js (solo estructura/metadatos)
     ├── galleries/                    # Láminas de colecciones por zona
     ├── species_galleries/            # Ilustraciones y fotografías por ID de especie
     ├── article_img/ & article_video/ # Multimedia del archivo
@@ -208,12 +247,12 @@ node js/build-fao-presence.mjs --fao ruta/a/fao_major.json
 
 ### Validación rápida de sintaxis JS
 ```bash
-node --check js/app.js && node --check js/i18n.js && node --check js/fao-presence.js && node --check js/species-head-more.js && node --check js/build-fao-presence.mjs
+node --check js/app.js && node --check js/i18n.js && node --check js/fao-presence.js && node --check js/species-head-more.js && node --check tools/build-fao-presence.mjs
 ```
 
 ### Ejecución local
 - **Modo archivo directo**: abrir `index.html` en el navegador (`file://`).
-- **Servidor estático local** *(recomendado para probar `fetch` de `translations.json`)*:
+- **Servidor estático local**:
   ```bash
   python3 -m http.server 8080
   ```
@@ -256,7 +295,7 @@ Definido en [.github/workflows/pages.yml](.github/workflows/pages.yml): cada `pu
 ### Core Technical Principles
 - **Zero build dependencies**: no bundler, no transpiler, no `node_modules`. The only external browser dependency is **MapLibre GL `4.7.1`** (`unpkg.com`) paired with **OpenFreeMap** vector tiles and glyphs (`tiles.openfreemap.org`), lazy-loaded exclusively when opening a species profile's extra-info view (`⇄`).
 - **Full `file://` compatibility**: all datasets in `public/data/*.js` attach their payloads to `window` (`window.ABYSS_DATA`, `window.TRANSLATIONS`, `window.TIMELINE_DATA`, `window.FAO_PRESENCE`, `window.ARCHIVE_DATA`, `window.COLLECTION_DESCRIPTIONS`), avoiding CORS restrictions when opening `index.html` directly from the filesystem.
-  - When served over `http://` or `https://`, `js/i18n.js` optionally performs a `fetch('public/data/translations.json', { cache: 'no-store' })` to pick up live translation updates.
+  - The source of truth for translations lives in [public/data/languages.js](public/data/languages.js) and [public/data/locales/](public/data/locales/) (`<lang>.js` plus optional `<lang>.content.js`). They load directly via `<script>` tags with no build step and no `translations.js`, preserving full `file://` compatibility. `tools/build-seo.mjs` reads those exact same files directly.
 - **Event & Observer decoupling**: enhancement modules (`species-head-more.js`, `fao-presence.js`, `collection-info.js`, `image-viewer.js`, `search-toggle-fx.js`) do not patch `app.js` internals; they attach via `MutationObserver` / `ResizeObserver` and global custom events.
 
 ### SPA Views (`data-view`)
@@ -315,7 +354,7 @@ Stylesheets under [css/](css/) load in cascade order without any CSS preprocesso
 
 ## FAO Presence Data Pipeline (`build-fao-presence.mjs`)
 
-[js/build-fao-presence.mjs](js/build-fao-presence.mjs) precomputes marine occurrence cells and FAO Major Fishing Area assignments offline so the browser renders pre-joined data instantaneously and works over `file://`.
+[tools/build-fao-presence.mjs](tools/build-fao-presence.mjs) precomputes marine occurrence cells and FAO Major Fishing Area assignments offline so the browser renders pre-joined data instantaneously and works over `file://`.
 
 ### Requirements
 - **Node.js 18+** (uses built-in `fetch`, `node:fs`, `node:path`, `node:vm` — **no `npm install` required**).
@@ -357,24 +396,24 @@ Run from the **project root**:
 
 ```bash
 # 1. Rebuild ALL species (OBIS)
-node js/build-fao-presence.mjs
+node tools/build-fao-presence.mjs
 
 # 2. Build or update ONLY one species (preserves all existing species)
-node js/build-fao-presence.mjs --only "Eptatretus atami"
+node tools/build-fao-presence.mjs --only "Eptatretus atami"
 
 # 3. Include GBIF occurrence sample alongside OBIS
-node js/build-fao-presence.mjs --gbif
+node tools/build-fao-presence.mjs --gbif
 
 # 4. Combine --only and --gbif with a custom GBIF record cap
-node js/build-fao-presence.mjs --only "Macroramphosus scolopax" --gbif --gbif-max 5000
+node tools/build-fao-presence.mjs --only "Macroramphosus scolopax" --gbif --gbif-max 5000
 
 # 5. Load FAO Major Areas from a local GeoJSON file
-node js/build-fao-presence.mjs --fao path/to/fao_major.json
+node tools/build-fao-presence.mjs --fao path/to/fao_major.json
 ```
 
 ### Adding Data for Future Species
 1. Add the new species entry to [public/data/species.js](public/data/species.js) with a valid `"latin": "Genus species"` field (and optional `"fao_areas": [61, 71]` if you want strict FAO range validation).
-2. Run `node js/build-fao-presence.mjs --only "Genus species"` (append `--gbif` if desired).
+2. Run `node tools/build-fao-presence.mjs --only "Genus species"` (append `--gbif` if desired).
 3. Reload the app — [public/data/fao-presence.js](public/data/fao-presence.js) is updated in place without modifying HTML or runtime JS.
 
 ---
@@ -385,10 +424,42 @@ node js/build-fao-presence.mjs --fao path/to/fao_major.json
 | --- | --- | --- |
 | [public/data/species.js](public/data/species.js) | `window.ABYSS_DATA` | `{ species: [...] }` (`id`, `nombre`, `name`, `latin`, `family`, `zone`, `range`/`range_en`, `habitat`/`habitat_en`, `length`, `weight`, `depth`, `dieta`/`diet_en`, `distribucion`/`distribucion_en`, `IUCN`, `bioluminescence`, `notes_es`/`notes_en`, `image`, `img_specie`, `marker: { x, y }`, optional `fao_areas`). |
 | [public/data/fao-presence.js](public/data/fao-presence.js) | `window.FAO_PRESENCE` | `[geohash, n, faoCode, iso]` cell tuples keyed by `latin.toLowerCase()`. |
-| [public/data/translations.js](public/data/translations.js) / [translations.json](public/data/translations.json) | `window.TRANSLATIONS` | Bilingual `es` / `en` UI translation tables. |
-| [public/data/timeline.js](public/data/timeline.js) | `window.TIMELINE_DATA` | Deep-sea exploration timeline items (`year`, `es`, `en`). |
-| [public/data/collection-descriptions.js](public/data/collection-descriptions.js) | `window.COLLECTION_DESCRIPTIONS` | Bilingual extended text per collection plate. |
-| [public/data/archive.js](public/data/archive.js) | `window.ARCHIVE_DATA` | Archive tags and entries (prose, images, videos). |
+| [public/data/languages.js](public/data/languages.js) | `window.ABYSS_LANGUAGES` | Central language registry (`code`, `name`, `shortCode`, `locale`, `intl`, `fallback`, `match`, `dateFormat`, `thousandsSep`, `percentSpace`, `seo`). |
+| [public/data/locales/](public/data/locales/) (`<lang>/`) | `window.ABYSS_LOCALES` / `window.ABYSS_LOCALE_CONTENT` | One folder per language with separate files: `ui.js`, `timeline.js`, `collections.js`, and `archive.js`. |
+| [public/data/timeline.js](public/data/timeline.js) | `window.TIMELINE_DATA` | Chronological year index (`events: [{ year }]`). Texts live in `locales/<lang>/timeline.js`. |
+| [public/data/collection-descriptions.js](public/data/collection-descriptions.js) | `window.COLLECTION_DESCRIPTIONS` | Registry of collection description keys. Texts live in `locales/<lang>/collections.js`. |
+| [public/data/archive.js](public/data/archive.js) | `window.ARCHIVE_DATA` | Language-neutral archive metadata (`id`, `date`, `cover`, `header`, `tags`). Texts live in `locales/<lang>/archive.js`. |
+
+---
+
+## Adding New Languages (`add-language.mjs`)
+
+The app uses a **zero-build** modular layout: each language lives in its own `public/data/locales/<lang>/` folder with 4 files (`ui.js`, `timeline.js`, `collections.js`, `archive.js`), while `public/data/species.js` remains untouched.
+
+```bash
+# Example: add Japanese
+node tools/add-language.mjs ja --name "日本語" --code JA --locale ja_JP --date ymd
+
+# Sync index.html with public/data/languages.js only
+node tools/add-language.mjs --sync
+```
+
+| Flag | Purpose |
+| --- | --- |
+| `<code>` (e.g. `ja`) | ISO 639-1 language code (`locales/` folder, `html[lang]`, and `/ja/` SEO path). |
+| `--name "日本語"` | Native display name shown in the language dropdown menu. |
+| `--code JA` | Short badge code shown in the top-bar button (`#languageToggleCode`). |
+| `--locale ja_JP` | Open Graph locale (`og:locale`) for link previews. |
+| `--date ymd` | Date format (`dmy`, `mdy`, or `ymd`). |
+| `--intl <tag>` | BCP 47 tag for `Intl.Collator` sorting (defaults to the code). |
+| `--fallback <lang>` | Fallback language when a key is missing (defaults to `en`). |
+| `--from <lang>` | Template language used when generating files (defaults to `en`). |
+| `--sep <char>` | Thousands separator (`,` or `.`). |
+| `--no-content` | Generate only `ui.js`, skipping `timeline.js`, `collections.js`, and `archive.js`. |
+| `--force` | Overwrite an existing language. |
+| `--sync` | Refresh the `<!-- abyss-locales -->` and `<!-- abyss-root-redirect -->` blocks in `index.html`. |
+
+After translating the files under `public/data/locales/<lang>/`, run `node tools/build-seo.mjs` whenever you want to rebuild the static SEO pages and `sitemap.xml`.
 
 ---
 
@@ -418,10 +489,17 @@ node js/build-fao-presence.mjs --fao path/to/fao_major.json
 │   ├── info.js / about-video.js / zones-diagram.js / archive-view.js
 │   ├── image-viewer.js / search-toggle-fx.js / collection-info.js
 ├── tools/
+│   ├── add-language.mjs              # CLI to scaffold and sync languages in public/data/locales/<lang>/
+│   ├── build-seo.mjs                 # Static multilingual SEO page & sitemap.xml generator
+│   ├── build-fao-presence.mjs        # Node.js CLI to build public/data/fao-presence.js
 │   └── cache/fao_major.json          # Cached GeoJSON of the 19 FAO Major Fishing Areas
 └── public/
     ├── cursor/                       # Custom cursors (.cur)
-    ├── data/                         # Script-loaded datasets compatible with file://
+    ├── data/
+    │   ├── languages.js              # Central language registry
+    │   ├── locales/<lang>/           # ui.js, timeline.js, collections.js, archive.js
+    │   ├── species.js / fao-presence.js / social.js
+    │   └── timeline.js / collection-descriptions.js / archive.js (structure/metadata only)
     ├── galleries/                    # Zone illustration plates
     ├── species_galleries/            # Per-species illustrations/photos
     ├── article_img/ & article_video/ # Archive media assets
@@ -434,12 +512,12 @@ node js/build-fao-presence.mjs --fao path/to/fao_major.json
 
 ### JS Syntax Check
 ```bash
-node --check js/app.js && node --check js/i18n.js && node --check js/fao-presence.js && node --check js/species-head-more.js && node --check js/build-fao-presence.mjs
+node --check js/app.js && node --check js/i18n.js && node --check js/fao-presence.js && node --check js/species-head-more.js && node --check tools/build-fao-presence.mjs
 ```
 
 ### Local Execution
 - **Direct file mode**: open `index.html` in a browser (`file://`).
-- **Local static HTTP server** *(recommended when testing `translations.json` live fetch)*:
+- **Local static HTTP server**:
   ```bash
   python3 -m http.server 8080
   ```
