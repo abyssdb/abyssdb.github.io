@@ -95,11 +95,19 @@
   }
 
   function speciesName(item) {
+    /* Sin nombre común en el idioma activo: en la imagen solo «-» */
+    if (window.abyssSpeciesField && !window.abyssSpeciesField(item, 'ownCommonName', lang())) return '-';
     var n = window.abyssSpeciesField
       ? window.abyssSpeciesField(item, 'commonName', lang())
       : (lang() === 'en' ? (item.name || item.nombre || item.latin) : (item.nombre || item.name || item.latin));
     n = String(n || '').trim();
     return n ? n.charAt(0).toUpperCase() + n.slice(1) : '';
+  }
+
+  /* Título del visor: el H1 de la ficha; sin nombre oficial, solo «-» */
+  function speciesTitle(h1) {
+    if (!h1) return '';
+    return h1.classList.contains('is-noname') ? '-' : h1.textContent.trim();
   }
 
   function countText(n) { return tr(n === 1 ? 'uiSpeciesOne' : 'uiSpeciesMany', { n: n }); }
@@ -396,7 +404,7 @@
       setupPins(list);
     } else {
       var h1 = document.getElementById('speciesDetailTitle');
-      title.textContent = (h1 && h1.textContent.trim()) || src.alt || '';
+      title.textContent = speciesTitle(h1) || src.alt || '';
       var lat = media.closest('.species-detail-card');
       lat = lat && lat.querySelector('.species-detail-latin');
       latinEl.textContent = lat ? lat.textContent.trim() : '';
@@ -585,7 +593,7 @@
           layoutPins(true);
           return;
         }
-        if (h1 && h1.textContent.trim()) title.textContent = h1.textContent.trim();
+        if (speciesTitle(h1)) title.textContent = speciesTitle(h1);
         var c = srcMedia && srcMedia.closest('.species-detail-card');
         var l = c && c.querySelector('.species-detail-latin');
         if (l) latinEl.textContent = l.textContent.trim();

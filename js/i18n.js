@@ -303,13 +303,16 @@
     if (field === 'ownCommonName') {
       return rawSpeciesFieldForLang(item, 'ownCommonName', lang);
     }
+    /* Sin nombre propio («-») se usa el latín de species.js; nunca el nombre de otro idioma. */
+    if (field === 'commonName') {
+      return rawSpeciesFieldForLang(item, 'ownCommonName', lang) || String(item.latin || '').trim();
+    }
     var chain = fallbackChain(lang);
     for (var i = 0; i < chain.length; i++) {
       if (field === 'otherCommonName' && chain[i] === lang) continue;
       var val = rawSpeciesFieldForLang(item, field === 'otherCommonName' ? 'ownCommonName' : field, chain[i]);
       if (val) return val;
     }
-    if (field === 'commonName') return String(item.latin || '').trim();
     if (field === 'diet' && !isBlankVal(item.diet, false)) return String(item.diet).trim();
     if (field === 'distribution' && !isBlankVal(item.distribution, false)) return String(item.distribution).trim();
     if (field === 'depth' && !isBlankVal(item.depth, false)) return String(item.depth).trim();
@@ -712,14 +715,15 @@
 
       var baseCommon = window.abyssSpeciesField(item, 'commonName', currentLanguage);
       var baseLatin = item.latin || '';
+      var hasName = !!window.abyssSpeciesField(item, 'ownCommonName', currentLanguage);
       var depth = item.depth ? ' (' + item.depth + ')' : '';
       var main, sub;
       if (currentSearchMode === 'latin') {
         main = baseLatin.toUpperCase();
-        sub = capitalizeFirst(baseCommon) + depth;
+        sub = (hasName ? capitalizeFirst(baseCommon) + depth : depth.trim());
       } else {
         main = baseCommon.toUpperCase();
-        sub = capitalizeFirst(baseLatin) + depth;
+        sub = (hasName ? capitalizeFirst(baseLatin) + depth : depth.trim());
       }
       entry.label = main;
 

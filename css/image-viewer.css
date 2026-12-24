@@ -596,3 +596,10 @@
   background: rgba(5, 35, 52, .9);
   box-shadow: 0 0 14px rgba(0, 140, 220, .25);
 }
+
+/* Con el visor abierto se oculta el botón flotante del menú (en responsive quedaba por encima). */
+body:has(.iv:not([hidden])) .menu-open-btn {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

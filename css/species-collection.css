@@ -1984,3 +1984,34 @@ a.species-list-item {
     min-height: 100%;
   }
 }
+
+/* Responsive: la descripción abierta ocupa la ficha como contenido normal (sin scroll interno),
+   así se puede subir hasta arriba y leer el texto completo con el scroll de la página. */
+@media (max-width: 900px), (max-height: 560px) {
+  .species-collection-detail-card.ci-card.ci-desc-open {
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  .species-collection-detail-card.ci-desc-open > :not(.ci-overlay) {
+    display: none !important;
+  }
+
+  .species-collection-detail-card.ci-desc-open .ci-overlay {
+    position: relative;
+    inset: auto;
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .species-collection-detail-card.ci-desc-open .ci-text {
+    overflow: visible;
+    overscroll-behavior: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .species-collection-detail-card.ci-desc-open .ci-rail {
+    display: none;
+  }
+}

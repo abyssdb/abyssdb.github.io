@@ -1576,7 +1576,7 @@
       var settled = false, timers = [];
       speciesList.classList.add('is-previewing');
       row.classList.add('is-previewing');
-      var label = capitalizeFirst(speciesCommonName(selected, lang));
+      var label = ownCommonName(selected, lang) ? capitalizeFirst(speciesCommonName(selected, lang)) : '-';
       var finish = function () {
         if (settled) return;
         settled = true;
@@ -1642,6 +1642,11 @@
     requestAnimationFrame(updateMoreHint);
   }
 
+  // Especies sin nombre común en el idioma activo: solo «-» donde iría el nombre.
+  function noOfficialNameText() {
+    return '-';
+  }
+
   function createSpeciesRowButton(item, index, lang, onSelect) {
     var name = speciesCommonName(item, lang);
     var row = document.createElement('button'); row.type = 'button'; row.className = 'species-list-item';
@@ -1662,8 +1667,13 @@
     var badge = document.createElement('span'); badge.className = 'species-list-index'; badge.textContent = String(index + 1).padStart(2, '0');
     var copy = document.createElement('span'); copy.className = 'species-list-copy';
     var title = document.createElement('span'); title.className = 'species-list-name'; title.textContent = name;
+    var hasName = !!ownCommonName(item, lang);
     var latin = document.createElement('span'); latin.className = 'species-list-latin'; latin.textContent = item.latin || '';
     copy.appendChild(title);
+    if (!hasName) {                                       // arriba «-» y debajo el latín en cursiva
+      title.textContent = noOfficialNameText();
+      latin.style.fontStyle = 'italic';
+    }
     if (item.latin) copy.appendChild(latin);
     var arrow = document.createElement('span'); arrow.className = 'species-list-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '›';
 
@@ -1762,9 +1772,10 @@
       btn.style.setProperty('--i', index);
       var isCurrent = other === current;
       var names = document.createElement('span'); names.className = 'sfm-names';
-      var common = document.createElement('strong'); common.textContent = capitalizeFirst(speciesCommonName(other, lang));
+      var common = document.createElement('strong'); common.textContent = capitalizeFirst(ownCommonName(other, lang));
       var latin = document.createElement('em'); latin.textContent = capitalizeFirst(other.latin || '');
-      names.appendChild(common); names.appendChild(latin);
+      if (common.textContent) names.appendChild(common);
+      names.appendChild(latin);
       btn.appendChild(names);
       var code = normalizeIucn(other.IUCN || other.iucn || other.estado || other.status);
       if (code) {
@@ -1934,7 +1945,9 @@
     var itemZone = normalizeZone(item.zone);
     var zoneName = zoneConfig[itemZone] ? (zoneWords[zoneConfig[itemZone].labelKey] || item.zone) : item.zone;
     detailKicker.textContent = tx('uiSpeciesProfile');
-    detailTitle.textContent = commonName;
+    detailTitle.textContent = ownCommonName(item, lang) ? commonName : noOfficialNameText();
+    detailTitle.classList.toggle('is-noname', !ownCommonName(item, lang));
+    detailTitle.style.display = '';
     if (speciesDetailReturnView === 'species-index') {
       detailBack.textContent = zoneWords.backToIndex || (tx('uiBackToIndex'));
     } else if (speciesDetailReturnView === 'collection-detail') {
@@ -2372,11 +2385,6 @@
     var v = lang === 'en' ? item.name : item.nombre;
     return isBlankName(v) ? '' : String(v).trim();
   }
-  function otherCommonName(item, lang) {
-    if (window.abyssSpeciesField) return window.abyssSpeciesField(item, 'otherCommonName', lang);
-    var v = lang === 'en' ? item.nombre : item.name;
-    return isBlankName(v) ? '' : String(v).trim();
-  }
 
   function capitalizeFirst(text) {
     var s = String(text || '').trim();
@@ -2560,7 +2568,7 @@
       return {
         item: item,
         common: common,
-        alt: capitalizeFirst(rawOwn || otherCommonName(item, lang)),   // nombre común real (sin caer al latín)
+        alt: capitalizeFirst(rawOwn),   // nombre común del idioma activo (nunca el de otro idioma)
         latin: latin,
         noName: noName,
         commonUpper: rawCommon.toUpperCase(),
@@ -2637,7 +2645,7 @@
         var subNode = row.querySelector('.species-list-latin');
         if (byLatin || entry.noName) {
           // Ordenado por latín (o especie sin nombre común): el nombre científico en MAYÚSCULAS,
-          // y debajo el nombre común real (del otro idioma si el activo no lo tiene), si existe.
+          // y debajo el nombre común del idioma activo, si existe.
           if (nameNode) {
             nameNode.textContent = entry.latinUpper || entry.commonUpper;
             nameNode.classList.add('is-latin');
@@ -2664,6 +2672,26 @@
             } else {
               subNode.remove();
             }
+          }
+        }
+        // Sin nombre común: ordenando por común va «-» arriba y el latín en cursiva debajo;
+        // ordenando por latín, el latín sigue arriba y «-» debajo.
+        if (!ownCommonName(entry.item, lang)) {
+          var noteNode = row.querySelector('.species-list-latin');
+          if (!noteNode) {
+            noteNode = document.createElement('span');
+            noteNode.className = 'species-list-latin';
+            row.querySelector('.species-list-copy').appendChild(noteNode);
+          }
+          noteNode.classList.remove('is-common');
+          if (byLatin) noteNode.textContent = noOfficialNameText();
+          else {
+            if (nameNode) {
+              nameNode.textContent = noOfficialNameText();
+              nameNode.classList.remove('is-latin');
+            }
+            noteNode.textContent = entry.item.latin || '';
+            noteNode.style.fontStyle = 'italic';
           }
         }
         row.style.setProperty('--i', Math.min(counter, 12));
@@ -2898,7 +2926,7 @@
   }
 
   /* ---------- Historial del navegador ----------
-     Cada vista tiene su ancla (#zona=…, #especie=…): así funcionan Atrás/Adelante,
+     Cada vista tiene su ancla (#zone=…, #species=…, #collection=…): así funcionan Atrás/Adelante,
      se puede compartir el enlace y recargar. Se usa el ancla y no rutas nuevas para
      no depender de que exista una página generada para cada estado. */
   var routeSilent = false;
@@ -2915,11 +2943,11 @@
   }
 
   function routeFor(name) {
-    if (name === 'zone') return activeZone ? '#zona=' + encodeURIComponent(activeZone) : '#info';
-    if (name === 'species-detail' && selectedSpecies) return '#especie=' + slugOfSpecies(selectedSpecies);
+    if (name === 'zone') return activeZone ? '#zone=' + encodeURIComponent(activeZone) : '#info';
+    if (name === 'species-detail' && selectedSpecies) return '#species=' + slugOfSpecies(selectedSpecies);
     if (name === 'collection-detail' && selectedCollection.length) {
       var group = findCollectionForSpecies(selectedCollectionRepresentative || selectedCollection[0]);
-      if (group && activeZone) return '#coleccion=' + encodeURIComponent(activeZone) + '/' + slugOfGroup(group);
+      if (group && activeZone) return '#collection=' + encodeURIComponent(activeZone) + '/' + slugOfGroup(group);
     }
     return '#' + name;
   }
@@ -2932,13 +2960,17 @@
     try { history.pushState(null, '', location.pathname + location.search + hash); } catch (e) { }
   }
 
-  /* Muestra el estado pedido sin añadir entradas al historial. */
+  /* Muestra el estado pedido sin añadir entradas al historial.
+     Devuelve false si lo pedido no existe (zona, especie o vista desconocida). */
   function openRoute(view, zone, collSlug, speciesSlug) {
     var all = (window.ABYSS_DATA && Array.isArray(window.ABYSS_DATA.species)) ? window.ABYSS_DATA.species : [];
-    if (view === 'zone' && zoneConfig[zone]) {
+    var zoneExists = Object.prototype.hasOwnProperty.call(zoneConfig, zone);
+    if (view === 'zone') {
+      if (!zoneExists) return false;
       renderZone(zone);
       showView('zone');
-    } else if (view === 'collection-detail' && zoneConfig[zone]) {
+    } else if (view === 'collection-detail') {
+      if (!zoneExists) return false;
       renderZone(zone);
       var group = getZoneGroups(zone).find(function (g) { return slugOfGroup(g) === collSlug; });
       if (group) openCollectionDetail(group.items, group.representative);
@@ -2947,25 +2979,33 @@
       renderSpeciesIndex();
       showView('species-index');
     } else if (view === 'species-detail') {
-      var item = all.find(function (it) { return slugOfSpecies(it) === speciesSlug; });
-      if (!item) return;
+      var item = speciesSlug && all.find(function (it) { return slugOfSpecies(it) === speciesSlug; });
+      if (!item) return false;
       var z = normalizeZone(item.zone);
       if (zoneConfig[z]) renderZone(z);
       openSpeciesDetail(item, 'zone');
     } else if (stage.querySelector('.view[data-view="' + view + '"]')) {
       showView(view);
+    } else {
+      return false;
     }
+    return true;
   }
+
+  /* Los nombres en español (zona, especie, coleccion) solo se leen para que sigan
+     funcionando los enlaces ya compartidos; la dirección se reescribe en inglés. */
+  var LEGACY_PARAMS = { zona: 'zone', especie: 'species', coleccion: 'collection' };
 
   function routeFromHash() {
     var m = /^#([a-z-]+)(?:=([^/]*)(?:\/(.*))?)?$/.exec(location.hash);
     if (!m) return null;
     var value;
     try { value = decodeURIComponent(m[2] || ''); } catch (e) { return null; }
-    if (m[1] === 'zona') return ['zone', value];
-    if (m[1] === 'coleccion') return ['collection-detail', value, m[3]];
-    if (m[1] === 'especie') return ['species-detail', '', '', value];
-    return stage.querySelector('.view[data-view="' + m[1] + '"]') ? [m[1]] : null;
+    var key = Object.prototype.hasOwnProperty.call(LEGACY_PARAMS, m[1]) ? LEGACY_PARAMS[m[1]] : m[1];
+    if (key === 'zone') return ['zone', value];
+    if (key === 'collection') return ['collection-detail', value, m[3]];
+    if (key === 'species') return ['species-detail', '', '', value];
+    return stage.querySelector('.view[data-view="' + key + '"]') ? [key] : null;
   }
 
   function routeFromPage() {
@@ -2976,7 +3016,24 @@
 
   function applyRoute(route) {
     routeSilent = true;
-    try { openRoute.apply(null, route); } finally { routeSilent = false; }
+    try { return openRoute.apply(null, route); } finally { routeSilent = false; }
+  }
+
+  function replaceHash(hash) {
+    if (hash === location.hash) return;
+    try { history.replaceState(history.state, '', location.pathname + location.search + hash); } catch (e) { }
+  }
+
+  /* Aplica el ancla de la dirección. Si es válida, la deja en su forma canónica; si pide
+     algo que no existe, la borra y muestra la vista propia de la página (o el inicio). */
+  function applyLocation() {
+    var route = routeFromHash();
+    if (route && applyRoute(route)) {
+      replaceHash(routeFor(getActiveViewName()));
+      return;
+    }
+    if (location.hash) replaceHash('');
+    applyRoute(routeFromPage() || ['info']);
   }
 
   window.addEventListener('popstate', function () {
@@ -2984,8 +3041,7 @@
     closeSpeciesFamilyModal(false);
     var viewerClose = document.querySelector('.iv:not([hidden]) .iv-close');
     if (viewerClose) viewerClose.click();
-    var route = routeFromHash() || (location.hash ? null : routeFromPage() || ['info']);
-    if (route) applyRoute(route);
+    applyLocation();
   });
 
   if (detailBack) {
@@ -3146,12 +3202,12 @@
      filas seguían siendo enlaces estáticos y los efectos de JavaScript no existían. */
   (function hydrateStaticRoute() {
     /* El ancla de la dirección manda sobre la ruta de la página. */
-    var route = routeFromHash() || routeFromPage();
-    if (!route || !route[0] || (route[0] === 'info' && !location.hash)) return;
+    var page = routeFromPage();
+    if (!location.hash && (!page || !page[0] || page[0] === 'info')) return;
     try {
       /* Sin animaciones de entrada: la página ya estaba pintada y no debe "parpadear". */
       detailRevealEnabled = false;
-      applyRoute(route);
+      applyLocation();
     } catch (error) {
       try { console.warn('[hydrate] no se pudo activar la versión interactiva de la ruta', error); } catch (_) { }
     } finally {

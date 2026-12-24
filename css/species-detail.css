@@ -2518,3 +2518,12 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Sin nombre oficial: la taxonomía cerrada no reserva alto debajo del aviso. */
+.species-detail-titlebar:not(.is-tax-open) > .v-title.is-noname ~ .species-taxonomy {
+  height: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}

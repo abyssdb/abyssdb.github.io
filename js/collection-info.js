@@ -194,10 +194,11 @@
       }
       if (focus) {
         if (open) {
-          card.scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+          card.scrollIntoView({ block: window.matchMedia('(max-width: 900px), (max-height: 560px)').matches ? 'start' : 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
           back.focus({ preventScroll: true });
         } else {
           toggle.focus({ preventScroll: true });
+          toggle.scrollIntoView({ block: 'nearest' });
         }
       }
     };

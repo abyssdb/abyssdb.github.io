@@ -980,6 +980,7 @@ window.ABYSS_LOCALES["en"] = {
   "searchNoResults": "No results",
   "searchMore": "{n} more: keep typing",
   "speciesNoName": "No common name",
+  "speciesNoOfficialName": "no official name",
   "curioGoTo": "Go to fact",
   "curioPause": "Pause autoplay",
   "curioResume": "Resume autoplay",
