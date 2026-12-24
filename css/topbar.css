@@ -257,6 +257,11 @@
 }
 
 @media (max-width: 900px), (max-height: 560px) {
+  /* En responsive no se muestra el cartel con el nombre del idioma */
+  .lang-switch-toast {
+    display: none;
+  }
+
   .language-toggle:active {
     transform: scale(.95);
   }
