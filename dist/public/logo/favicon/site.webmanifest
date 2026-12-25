@@ -1,0 +1,25 @@
+{
+  "name": "ABYSSDB — Enciclopedia visual de peces abisales",
+  "short_name": "ABYSSDB",
+  "description": "Enciclopedia visual interactiva de peces abisales y de las cinco zonas del océano.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000102",
+  "theme_color": "#000102",
+  "icons": [
+    {
+      "src": "/public/logo/favicon/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/public/logo/favicon/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

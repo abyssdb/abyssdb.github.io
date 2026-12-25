@@ -1,0 +1,97 @@
+// Genera dist/ optimizada. Uso (en la raíz del sitio): npm i -D esbuild sharp && node build.mjs
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { transform } from 'esbuild';
+import sharp from 'sharp';
+
+const ROOT = process.cwd(), DIST = path.join(ROOT, 'dist');
+const SKIP = new Set(['dist', 'node_modules', '.git', 'build.mjs', 'package.json', 'package-lock.json']);
+
+async function walk(dir) {
+  const out = [];
+  for (const e of await fs.readdir(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...await walk(p)); else out.push(p);
+  }
+  return out;
+}
+
+await fs.rm(DIST, { recursive: true, force: true });
+await fs.mkdir(DIST);
+for (const name of await fs.readdir(ROOT))
+  if (!SKIP.has(name)) await fs.cp(path.join(ROOT, name), path.join(DIST, name), { recursive: true });
+
+const files = await walk(DIST);
+
+// 1) Minificar JS y CSS
+for (const f of files.filter(f => /\.(js|css)$/.test(f) && !/\.min\./.test(f))) {
+  const loader = f.endsWith('.js') ? 'js' : 'css';
+  const { code } = await transform(await fs.readFile(f, 'utf8'), { loader, minify: true, charset: 'utf8' });
+  await fs.writeFile(f, code);
+}
+
+// 2) Recomprimir imágenes (mismo nombre y formato; solo si pesan menos)
+for (const f of files.filter(f => /\.(png|jpe?g|webp)$/i.test(f) && !f.includes('favicon'))) {
+  const input = await fs.readFile(f);
+  const width = f.includes(path.join('logo', 'logos')) ? 360 : f.includes('aboutme') ? 640 : 1600;
+  let img = sharp(input).rotate().resize({ width, height: 1600, fit: 'inside', withoutEnlargement: true });
+  if (/png$/i.test(f)) img = img.png({ palette: true, quality: 85, compressionLevel: 9 });
+  else if (/webp$/i.test(f)) img = img.webp({ quality: 80 });
+  else img = img.jpeg({ quality: 80, mozjpeg: true });
+  const output = await img.toBuffer();
+  if (output.length < input.length) await fs.writeFile(f, output);
+}
+
+// 3) HTML: un solo CSS, fuentes sin bloquear, perf.js en línea, logo con medidas
+const local = (page, ref) => ref.startsWith('/') ? path.join(DIST, ref) : path.join(path.dirname(page), ref);
+const exists = p => fs.access(p).then(() => true, () => false);
+
+for (const page of files.filter(f => f.endsWith('.html'))) {
+  let html = await fs.readFile(page, 'utf8');
+
+  const links = [...html.matchAll(/<link rel="stylesheet" href="((?!https?:)[^"]+\.css)">\s*/g)];
+  if (links.length > 1) {
+    let css = '';
+    for (const [, href] of links) css += await fs.readFile(local(page, href), 'utf8');
+    const bundle = links[0][1].replace(/[^/]+$/, 'app.min.css');
+    await fs.writeFile(local(page, bundle), css);
+    links.forEach(([tag], i) => { html = html.replace(tag, () => i ? '' : `<link rel="stylesheet" href="${bundle}">\n  `); });
+  }
+
+  html = html.replace(/<link\b[^>]*fonts\.googleapis\.com\/css[^>]*>/g, tag => {
+    if (!/rel="stylesheet"/.test(tag)) return tag;
+    const t = tag.replace('display=swap', 'display=optional');
+    return t.replace('<link', '<link media="print" onload="this.media=\'all\'"') + `<noscript>${t}</noscript>`;
+  });
+
+  const perf = html.match(/<script src="([^"]*perf\.js)"><\/script>/);
+  if (perf) {
+    const code = await fs.readFile(local(page, perf[1]), 'utf8');
+    html = html.replace(perf[0], () => `<script>${code}</script>`);
+  }
+
+  const logo = html.match(/<img class="menu-logo" src="([^"]+)"/);
+  if (logo && await exists(local(page, logo[1]))) {
+    const { width, height } = await sharp(local(page, logo[1])).metadata();
+    html = html.replace(logo[0], () => `${logo[0]} width="${width}" height="${height}" fetchpriority="high"`);
+  }
+  // En móvil el menú nace oculto: app.js lo ocultaba tras pintarlo y eso causaba el CLS
+  const early = `<script>if(matchMedia('(max-width: 900px), (max-height: 560px)').matches)document.getElementById('menuWrap').classList.add('hidden')</script>`;
+  html = html.replace(/<div class="menu-wrap" id="menuWrap">/, tag => tag + early);
+
+  // La foto de «Acerca de» no se ve al entrar: se pide solo cuando hace falta
+  html = html.replace('<img class="about-photo"', '<img class="about-photo" loading="lazy"');
+  // Los scripts no detienen la lectura del HTML y conservan su orden
+  html = html.replace(/<script src="(?!https?:)/g, '<script defer src="');
+
+  // Carga en calma (móvil): sin animaciones hasta el primer gesto; la de entrada, hasta navegar
+  const calm = `<style>html.calm *,html.calm *::before,html.calm *::after{animation:none!important}html.still .view.active,html.still .info-reveal{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}</style><script>(function(){var d=document.documentElement;if(!matchMedia('(max-width: 900px)').matches)return;d.classList.add('calm','still');addEventListener('pointerdown',function(){d.classList.remove('calm')},{once:true,passive:true});addEventListener('click',function f(e){if(e.target.closest('.menu button')){d.classList.remove('still');removeEventListener('click',f,true)}},true)})()</script>`;
+  html = html.replace('</head>', () => calm + '</head>');
+
+  // Las páginas sin el botón de escala lo reciben aquí
+  if (!html.includes('viewer-scale.js'))
+    html = html.replace(/<script defer src="([^"]*)viewer-video\.js"><\/script>/, (tag, dir) => `${tag}\n  <script defer src="${dir}viewer-scale.js"></script>`);
+
+  await fs.writeFile(page, html);
+}
+console.log('Listo: sube el contenido de dist/');

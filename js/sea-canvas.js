@@ -915,5 +915,17 @@
   spotRaf = requestAnimationFrame(renderSpotlight);
 
   size();
-  frameRaf = requestAnimationFrame(frame);
+  /* La animación de fondo arranca tras la carga (o al primer gesto) para no competir con el primer pintado */
+  var started = false;
+  function startSea() {
+    if (started) return;
+    started = true;
+    if (!frameRaf) frameRaf = requestAnimationFrame(frame);
+  }
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (type) {
+    window.addEventListener(type, startSea, { once: true, passive: true });
+  });
+  function startLater() { setTimeout(startSea, window.matchMedia('(max-width: 900px)').matches ? 12000 : 4000); }
+  if (document.readyState === 'complete') startLater();
+  else window.addEventListener('load', startLater, { once: true });
 })();

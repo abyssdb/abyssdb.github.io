@@ -162,6 +162,8 @@
     card.badge.hidden = active;
     card.foot.hidden = !active;
 
+    if (url && !card.cta.parentNode) card.foot.insertBefore(card.cta, card.copy);
+
     if (card.isMail) {
       card.label.textContent = t(mailOpen ? 'contactEmailHide' : 'contactEmailHint');
       card.cta.setAttribute('aria-expanded', String(mailOpen));
@@ -174,7 +176,7 @@
       card.copy.setAttribute('aria-label', t('contactCopyLink'));
       card.copy.title = t('contactCopyLink');
     } else {
-      card.cta.removeAttribute('href');
+      card.cta.remove();   /* sin destino no se deja un enlace sin href */
     }
   }
 

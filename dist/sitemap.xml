@@ -1,0 +1,2178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://abyssdb.github.io/es/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-1/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-1/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-1/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-1/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-1/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-1/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-1/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-1/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-2/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-2/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-2/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-2/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-2/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-2/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-2/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-2/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-3/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-3/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-3/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-3/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-3/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-3/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-4/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-4/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-4/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-4/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-4/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-4/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-4/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-4/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-5/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-5/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-5/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-5/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-5/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-5/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-5/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-5/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-6/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-6/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-6/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-6/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-6/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-6/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-6/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-6/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-7/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-7/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-7/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-7/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-7/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-7/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-7/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-7/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-8/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-8/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-8/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-8/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-8/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-8/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-8/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-8/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-9/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-9/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-9/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-9/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-9/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-9/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-9/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-9/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-10/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-10/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-10/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-10/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-10/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-10/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-10/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-10/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-11/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-11/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-11/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-11/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-11/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-11/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-11/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-11/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-12/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-12/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-12/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-12/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-12/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-12/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-12/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-12/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-13/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-13/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-13/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-13/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-13/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-13/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-13/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-13/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-14/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-14/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-14/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-14/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-14/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-14/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-14/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-14/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-15/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-15/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-15/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-15/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-15/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-15/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-15/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-15/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-16/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-16/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-16/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-16/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-16/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-16/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-16/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-16/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-17/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-17/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-17/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-17/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-17/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-17/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-17/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-17/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-18/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-18/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-18/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-18/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-18/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-18/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-18/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-18/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-19/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-19/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-19/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-19/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-19/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-19/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-19/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-19/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/zonas/mesopelagica/fishes-20/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-20/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-20/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-20/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/zones/mesopelagic/fishes-20/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/zonas/mesopelagica/fishes-20/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-20/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/zones/mesopelagic/fishes-20/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/mixino-marron/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/mixino-marron/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/brown-hagfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/eptatretus-atami/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/brown-hagfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/brown-hagfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/mixino-marron/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/brown-hagfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/eptatretus-atami/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/brown-hagfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/eptatretus-atami/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/mixino-marron/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/brown-hagfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/eptatretus-atami/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/brown-hagfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/mixino-japones/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/mixino-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-hagfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/eptatretus-okinoseanus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-hagfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/japanese-hagfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/mixino-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-hagfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/eptatretus-okinoseanus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-hagfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/eptatretus-okinoseanus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/mixino-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-hagfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/eptatretus-okinoseanus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-hagfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/tiburon-gato-manchado-japones/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/tiburon-gato-manchado-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-swellshark/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/cephaloscyllium-umbratile/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-swellshark/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/japanese-swellshark/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/tiburon-gato-manchado-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-swellshark/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/cephaloscyllium-umbratile/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-swellshark/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/cephaloscyllium-umbratile/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/tiburon-gato-manchado-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-swellshark/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/cephaloscyllium-umbratile/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-swellshark/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/raya-de-fondo/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-fondo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/bottom-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-bergi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/bottom-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/bottom-skate/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-fondo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/bottom-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-bergi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/bottom-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/bathyraja-bergi/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-fondo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/bottom-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-bergi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/bottom-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/raya-de-matsubara/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-matsubara/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/duskypurple-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-matsubarai/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/duskypurple-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/duskypurple-skate/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-matsubara/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/duskypurple-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-matsubarai/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/duskypurple-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/bathyraja-matsubarai/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-matsubara/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/duskypurple-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-matsubarai/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/duskypurple-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/raya-purpura-negra/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-purpura-negra/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/purple-black-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-caeluronigricans/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/purple-black-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/purple-black-skate/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-purpura-negra/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/purple-black-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-caeluronigricans/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/purple-black-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/bathyraja-caeluronigricans/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-purpura-negra/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/purple-black-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-caeluronigricans/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/purple-black-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/raya-de-notoro/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-notoro/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/notoro-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-notoroensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/notoro-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/notoro-skate/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-notoro/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/notoro-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-notoroensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/notoro-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/bathyraja-notoroensis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-notoro/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/notoro-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/bathyraja-notoroensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/notoro-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/raya-gigante/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-gigante/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/giant-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/dipturus-gigas/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/giant-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/giant-skate/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-gigante/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/giant-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/dipturus-gigas/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/giant-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/dipturus-gigas/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-gigante/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/giant-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/dipturus-gigas/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/giant-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/raya-de-cola-grande/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-cola-grande/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/large-tailed-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/dipturus-macrocauda/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/large-tailed-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/large-tailed-skate/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-cola-grande/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/large-tailed-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/dipturus-macrocauda/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/large-tailed-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/dipturus-macrocauda/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/raya-de-cola-grande/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/large-tailed-skate/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/dipturus-macrocauda/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/large-tailed-skate/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/anguila-de-cola-corta-japonesa/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/anguila-de-cola-corta-japonesa/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-short-tailed-eel/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coloconger-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-short-tailed-eel/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/japanese-short-tailed-eel/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/anguila-de-cola-corta-japonesa/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-short-tailed-eel/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coloconger-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-short-tailed-eel/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/coloconger-japonicus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/anguila-de-cola-corta-japonesa/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-short-tailed-eel/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coloconger-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-short-tailed-eel/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/anguila-de-pico-de-pato-solitaria/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/anguila-de-pico-de-pato-solitaria/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/solitary-duckbill-eel/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/nettastoma-solitarium/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/solitary-duckbill-eel/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/solitary-duckbill-eel/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/anguila-de-pico-de-pato-solitaria/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/solitary-duckbill-eel/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/nettastoma-solitarium/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/solitary-duckbill-eel/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/nettastoma-solitarium/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/anguila-de-pico-de-pato-solitaria/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/solitary-duckbill-eel/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/nettastoma-solitarium/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/solitary-duckbill-eel/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-de-bombay/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-de-bombay/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/bombay-duck-fish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/harpadon-microchir/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/bombay-duck-fish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/bombay-duck-fish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-de-bombay/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/bombay-duck-fish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/harpadon-microchir/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/bombay-duck-fish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/harpadon-microchir/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-de-bombay/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/bombay-duck-fish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/harpadon-microchir/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/bombay-duck-fish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/quimera-plateada/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/quimera-plateada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/silver-chimaera/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chimaera-phantasma/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/silver-chimaera/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/silver-chimaera/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/quimera-plateada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/silver-chimaera/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chimaera-phantasma/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/silver-chimaera/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chimaera-phantasma/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/quimera-plateada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/silver-chimaera/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chimaera-phantasma/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/silver-chimaera/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/bacalao-de-jordan/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/bacalao-de-jordan/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/jordans-cod/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/gadella-jordani/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/jordans-cod/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/jordans-cod/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/bacalao-de-jordan/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/jordans-cod/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/gadella-jordani/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/jordans-cod/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/gadella-jordani/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/bacalao-de-jordan/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/jordans-cod/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/gadella-jordani/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/jordans-cod/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/bacalao-de-aleta-dorsal-de-seda/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/bacalao-de-aleta-dorsal-de-seda/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/silky-dorsal-fin-cod/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/laemonema-filodorsale/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/silky-dorsal-fin-cod/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/silky-dorsal-fin-cod/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/bacalao-de-aleta-dorsal-de-seda/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/silky-dorsal-fin-cod/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/laemonema-filodorsale/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/silky-dorsal-fin-cod/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/laemonema-filodorsale/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/bacalao-de-aleta-dorsal-de-seda/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/silky-dorsal-fin-cod/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/laemonema-filodorsale/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/silky-dorsal-fin-cod/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/gadomus-colletti/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/gadomus-colletti/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/gadomus-colletti/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/gadomus-colletti/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/gadomus-colletti/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/gadomus-colletti/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/gadomus-colletti/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/gadomus-colletti/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/gadomus-colletti/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/gadomus-colletti/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/gadomus-colletti/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/gadomus-colletti/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/gadomus-colletti/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/gadomus-colletti/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/gadomus-colletti/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/granadero-japones/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malacocephalus-nipponensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/japanese-grenadier/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malacocephalus-nipponensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/malacocephalus-nipponensis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malacocephalus-nipponensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/granadero-de-cabeza-alargada/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-cabeza-alargada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longhead-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/hymenocephalus-longiceps/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longhead-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/longhead-grenadier/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-cabeza-alargada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longhead-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/hymenocephalus-longiceps/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longhead-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/hymenocephalus-longiceps/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-cabeza-alargada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longhead-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/hymenocephalus-longiceps/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longhead-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/cola-de-rata-rayada/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/cola-de-rata-rayada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/striped-rattail/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/hymenocephalus-striatissimus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/striped-rattail/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/striped-rattail/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/cola-de-rata-rayada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/striped-rattail/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/hymenocephalus-striatissimus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/striped-rattail/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/hymenocephalus-striatissimus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/cola-de-rata-rayada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/striped-rattail/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/hymenocephalus-striatissimus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/striped-rattail/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/granadero-de-barba-larga/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-barba-larga/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longbeard-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ventrifossa-longibarbata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longbeard-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/longbeard-grenadier/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-barba-larga/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longbeard-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ventrifossa-longibarbata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longbeard-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/ventrifossa-longibarbata/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-barba-larga/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longbeard-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ventrifossa-longibarbata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longbeard-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/granadero-de-sagami/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-sagami/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/sagami-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ventrifossa-garmani/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/sagami-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/sagami-grenadier/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-sagami/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/sagami-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ventrifossa-garmani/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/sagami-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/ventrifossa-garmani/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-sagami/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/sagami-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ventrifossa-garmani/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/sagami-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/granadero-del-pacifico/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-del-pacifico/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pacific-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coryphaenoides-acrolepis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pacific-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/pacific-grenadier/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-del-pacifico/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pacific-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coryphaenoides-acrolepis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pacific-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/coryphaenoides-acrolepis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-del-pacifico/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pacific-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coryphaenoides-acrolepis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pacific-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/granadero-de-matsubara/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-matsubara/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/matsubaras-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coelorinchus-matsubarai/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/matsubaras-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/matsubaras-grenadier/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-matsubara/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/matsubaras-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coelorinchus-matsubarai/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/matsubaras-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/coelorinchus-matsubarai/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-matsubara/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/matsubaras-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coelorinchus-matsubarai/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/matsubaras-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/granadero-de-tokio/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-tokio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/tokyo-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coelorinchus-tokiensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/tokyo-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/tokyo-grenadier/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-tokio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/tokyo-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coelorinchus-tokiensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/tokyo-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/coelorinchus-tokiensis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-tokio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/tokyo-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coelorinchus-tokiensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/tokyo-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/granadero-de-kuma/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-kuma/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/kuma-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/monomitopus-kumae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/kuma-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/kuma-grenadier/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-kuma/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/kuma-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/monomitopus-kumae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/kuma-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/monomitopus-kumae/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/granadero-de-kuma/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/kuma-grenadier/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/monomitopus-kumae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/kuma-grenadier/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/rape-de-boca-negra/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/rape-de-boca-negra/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/blackmouth-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophiomus-setigerus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/blackmouth-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/blackmouth-anglerfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/rape-de-boca-negra/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/blackmouth-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophiomus-setigerus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/blackmouth-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/lophiomus-setigerus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/rape-de-boca-negra/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/blackmouth-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophiomus-setigerus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/blackmouth-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/rape-amarillo/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/rape-amarillo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/yellow-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophius-litulon/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/yellow-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/yellow-anglerfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/rape-amarillo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/yellow-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophius-litulon/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/yellow-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/lophius-litulon/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/rape-amarillo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/yellow-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophius-litulon/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/yellow-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/rape-liso/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/rape-liso/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/smooth-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophiodes-mutilus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/smooth-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/smooth-anglerfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/rape-liso/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/smooth-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophiodes-mutilus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/smooth-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/lophiodes-mutilus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/rape-liso/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/smooth-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophiodes-mutilus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/smooth-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/lophiodes-miacanthus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/lophiodes-miacanthus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/blacklure-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophiodes-miacanthus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/blacklure-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/blacklure-anglerfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/lophiodes-miacanthus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/blacklure-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophiodes-miacanthus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/blacklure-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/lophiodes-miacanthus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/lophiodes-miacanthus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/blacklure-anglerfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lophiodes-miacanthus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/blacklure-anglerfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-ataud-lapiz/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-ataud-lapiz/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pencil-coffinfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chaunax-penicillatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pencil-coffinfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/pencil-coffinfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-ataud-lapiz/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pencil-coffinfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chaunax-penicillatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pencil-coffinfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chaunax-penicillatus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-ataud-lapiz/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pencil-coffinfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chaunax-penicillatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pencil-coffinfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-ataud-de-abe/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-ataud-de-abe/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/abes-coffinfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chaunax-abei/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/abes-coffinfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/abes-coffinfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-ataud-de-abe/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/abes-coffinfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chaunax-abei/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/abes-coffinfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chaunax-abei/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-ataud-de-abe/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/abes-coffinfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chaunax-abei/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/abes-coffinfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-ataud-borlado/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-ataud-borlado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/tasseled-coffinfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chaunax-fimbriatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/tasseled-coffinfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/tasseled-coffinfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-ataud-borlado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/tasseled-coffinfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chaunax-fimbriatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/tasseled-coffinfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chaunax-fimbriatus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-ataud-borlado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/tasseled-coffinfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chaunax-fimbriatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/tasseled-coffinfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-murcielago-jaspeado/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-jaspeado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/marbled-seabat/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/halicmetus-reticulatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/marbled-seabat/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/marbled-seabat/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-jaspeado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/marbled-seabat/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/halicmetus-reticulatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/marbled-seabat/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/halicmetus-reticulatus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-jaspeado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/marbled-seabat/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/halicmetus-reticulatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/marbled-seabat/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-murcielago-triangular-de-dos-espinas/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-triangular-de-dos-espinas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/twospine-triangular-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-mitrigera/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/twospine-triangular-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/twospine-triangular-batfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-triangular-de-dos-espinas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/twospine-triangular-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-mitrigera/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/twospine-triangular-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/malthopsis-mitrigera/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-triangular-de-dos-espinas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/twospine-triangular-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-mitrigera/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/twospine-triangular-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-murcielago-triangular-de-jordan/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-triangular-de-jordan/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/jordans-triangular-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-jordani/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/jordans-triangular-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/jordans-triangular-batfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-triangular-de-jordan/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/jordans-triangular-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-jordani/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/jordans-triangular-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/malthopsis-jordani/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-triangular-de-jordan/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/jordans-triangular-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-jordani/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/jordans-triangular-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-murcielago-triangular-amarillo/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-triangular-amarillo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/yellow-triangular-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-lutea/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/yellow-triangular-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/yellow-triangular-batfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-triangular-amarillo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/yellow-triangular-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-lutea/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/yellow-triangular-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/malthopsis-lutea/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-triangular-amarillo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/yellow-triangular-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-lutea/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/yellow-triangular-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-murcielago-nariz-de-lanza/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-nariz-de-lanza/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/spearnose-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-tiarella/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/spearnose-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/spearnose-batfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-nariz-de-lanza/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/spearnose-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-tiarella/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/spearnose-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/malthopsis-tiarella/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-nariz-de-lanza/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/spearnose-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/malthopsis-tiarella/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/spearnose-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-murcielago-circular/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-circular/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/circular-seabat/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/halieutaea-fitzsimonsi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/circular-seabat/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/circular-seabat/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-circular/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/circular-seabat/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/halieutaea-fitzsimonsi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/circular-seabat/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/halieutaea-fitzsimonsi/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-murcielago-circular/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/circular-seabat/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/halieutaea-fitzsimonsi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/circular-seabat/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/helicolenus-fedorovi/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/helicolenus-fedorovi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/fedorovs-rosefish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/helicolenus-fedorovi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/fedorovs-rosefish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/fedorovs-rosefish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/helicolenus-fedorovi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/fedorovs-rosefish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/helicolenus-fedorovi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/fedorovs-rosefish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/helicolenus-fedorovi/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/helicolenus-fedorovi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/fedorovs-rosefish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/helicolenus-fedorovi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/fedorovs-rosefish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/helicolenus-avius/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/helicolenus-avius/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/minor-rosefish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/helicolenus-avius/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/minor-rosefish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/minor-rosefish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/helicolenus-avius/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/minor-rosefish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/helicolenus-avius/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/minor-rosefish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/helicolenus-avius/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/helicolenus-avius/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/minor-rosefish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/helicolenus-avius/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/minor-rosefish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/scalicus-hians/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/scalicus-hians/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/scalicus-hians/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/scalicus-hians/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/scalicus-hians/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/scalicus-hians/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/scalicus-hians/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/scalicus-hians/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/scalicus-hians/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/scalicus-hians/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/scalicus-hians/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/scalicus-hians/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/scalicus-hians/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/scalicus-hians/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/scalicus-hians/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/scalicus-serrulatus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/scalicus-serrulatus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/spiny-tailed-searobin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/scalicus-serrulatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/spiny-tailed-searobin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/spiny-tailed-searobin/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/scalicus-serrulatus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/spiny-tailed-searobin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/scalicus-serrulatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/spiny-tailed-searobin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/scalicus-serrulatus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/scalicus-serrulatus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/spiny-tailed-searobin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/scalicus-serrulatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/spiny-tailed-searobin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/scalicus-engyceros/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/scalicus-engyceros/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/large-armored-searobin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/scalicus-engyceros/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/large-armored-searobin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/large-armored-searobin/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/scalicus-engyceros/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/large-armored-searobin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/scalicus-engyceros/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/large-armored-searobin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/scalicus-engyceros/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/scalicus-engyceros/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/large-armored-searobin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/scalicus-engyceros/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/large-armored-searobin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/marukawichthys-ambulator/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/marukawichthys-ambulator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/marukawas-sculpin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/marukawichthys-ambulator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/marukawas-sculpin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/marukawas-sculpin/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/marukawichthys-ambulator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/marukawas-sculpin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/marukawichthys-ambulator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/marukawas-sculpin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/marukawichthys-ambulator/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/marukawichthys-ambulator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/marukawas-sculpin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/marukawichthys-ambulator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/marukawas-sculpin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/ereunias-grallator/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ereunias-grallator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/ereunias-grallator/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ereunias-grallator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/ereunias-grallator/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/ereunias-grallator/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ereunias-grallator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/ereunias-grallator/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ereunias-grallator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/ereunias-grallator/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/ereunias-grallator/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ereunias-grallator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/ereunias-grallator/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ereunias-grallator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/ereunias-grallator/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-baboso-barrado/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-baboso-barrado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/barred-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/crystallias-matsushimae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/barred-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/barred-snailfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-baboso-barrado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/barred-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/crystallias-matsushimae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/barred-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/crystallias-matsushimae/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-baboso-barrado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/barred-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/crystallias-matsushimae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/barred-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-baboso-rosado/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-baboso-rosado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/salmon-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/careproctus-rastrinus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/salmon-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/salmon-snailfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-baboso-rosado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/salmon-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/careproctus-rastrinus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/salmon-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/careproctus-rastrinus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-baboso-rosado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/salmon-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/careproctus-rastrinus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/salmon-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pez-baboso-de-cuerpo-rugoso/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-baboso-de-cuerpo-rugoso/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/rough-body-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/careproctus-trachysoma/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/rough-body-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/rough-body-snailfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-baboso-de-cuerpo-rugoso/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/rough-body-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/careproctus-trachysoma/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/rough-body-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/careproctus-trachysoma/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pez-baboso-de-cuerpo-rugoso/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/rough-body-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/careproctus-trachysoma/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/rough-body-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/lycodes-tanakae/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/lycodes-tanakae/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/tanakas-eelpout/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lycodes-tanakae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/tanakas-eelpout/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/tanakas-eelpout/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/lycodes-tanakae/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/tanakas-eelpout/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lycodes-tanakae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/tanakas-eelpout/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/lycodes-tanakae/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/lycodes-tanakae/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/tanakas-eelpout/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lycodes-tanakae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/tanakas-eelpout/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/platija-pelicano/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-pelicano/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pelican-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chascanopsetta-lugubris/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pelican-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/pelican-flounder/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-pelicano/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pelican-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chascanopsetta-lugubris/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pelican-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chascanopsetta-lugubris/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-pelicano/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pelican-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chascanopsetta-lugubris/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pelican-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/chascanopsetta-prognatha/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/chascanopsetta-prognatha/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/indo-west-pacific-pelican-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chascanopsetta-prognatha/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/indo-west-pacific-pelican-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/indo-west-pacific-pelican-flounder/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/chascanopsetta-prognatha/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/indo-west-pacific-pelican-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chascanopsetta-prognatha/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/indo-west-pacific-pelican-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chascanopsetta-prognatha/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/chascanopsetta-prognatha/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/indo-west-pacific-pelican-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chascanopsetta-prognatha/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/indo-west-pacific-pelican-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/platija-de-boca-ancha/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-de-boca-ancha/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/widemouthed-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/kamoharaia-megastoma/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/widemouthed-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/widemouthed-flounder/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-de-boca-ancha/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/widemouthed-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/kamoharaia-megastoma/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/widemouthed-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/kamoharaia-megastoma/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-de-boca-ancha/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/widemouthed-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/kamoharaia-megastoma/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/widemouthed-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/platija-ocelada-del-indo-pacifico/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-ocelada-del-indo-pacifico/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/indo-pacific-ocellated-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/taeniopsetta-ocellata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/indo-pacific-ocellated-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/indo-pacific-ocellated-flounder/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-ocelada-del-indo-pacifico/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/indo-pacific-ocellated-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/taeniopsetta-ocellata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/indo-pacific-ocellated-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/taeniopsetta-ocellata/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-ocelada-del-indo-pacifico/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/indo-pacific-ocellated-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/taeniopsetta-ocellata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/indo-pacific-ocellated-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/platija-coartada/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-coartada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/coarctate-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/parabothus-coarctatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/coarctate-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/coarctate-flounder/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-coartada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/coarctate-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/parabothus-coarctatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/coarctate-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/parabothus-coarctatus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-coartada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/coarctate-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/parabothus-coarctatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/coarctate-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/platija-de-aguas-profundas/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-de-aguas-profundas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/deepsea-sole/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/microstomus-bathybius/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/deepsea-sole/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/deepsea-sole/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-de-aguas-profundas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/deepsea-sole/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/microstomus-bathybius/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/deepsea-sole/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/microstomus-bathybius/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/platija-de-aguas-profundas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/deepsea-sole/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/microstomus-bathybius/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/deepsea-sole/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/halibut-japones/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/halibut-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/kamchatka-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/atheresthes-evermanni/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/kamchatka-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/kamchatka-flounder/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/halibut-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/kamchatka-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/atheresthes-evermanni/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/kamchatka-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/atheresthes-evermanni/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/halibut-japones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/kamchatka-flounder/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/atheresthes-evermanni/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/kamchatka-flounder/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/ojiverde-de-ojos-grandes/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-de-ojos-grandes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/big-eyed-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-albatrossis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/big-eyed-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/big-eyed-greeneye/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-de-ojos-grandes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/big-eyed-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-albatrossis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/big-eyed-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chlorophthalmus-albatrossis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-de-ojos-grandes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/big-eyed-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-albatrossis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/big-eyed-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/paraulopus-japonicus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/paraulopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/paraulopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/paraulopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/paraulopus-japonicus/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/paraulopus-japonicus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/paraulopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/paraulopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/paraulopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/paraulopus-japonicus/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/paraulopus-japonicus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/paraulopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/paraulopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/paraulopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/paraulopus-japonicus/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/ojiverde-de-bordes-negros/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-de-bordes-negros/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/blackedge-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-nigromarginatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/blackedge-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/blackedge-greeneye/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-de-bordes-negros/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/blackedge-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-nigromarginatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/blackedge-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chlorophthalmus-nigromarginatus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-de-bordes-negros/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/blackedge-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-nigromarginatus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/blackedge-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/ojiverde-jorobado/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-jorobado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/humpback-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-acutifrons/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/humpback-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/humpback-greeneye/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-jorobado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/humpback-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-acutifrons/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/humpback-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chlorophthalmus-acutifrons/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-jorobado/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/humpback-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-acutifrons/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/humpback-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/chlorophthalmus-sp/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/chlorophthalmus-sp/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/chlorophthalmus-sp/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-sp/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/chlorophthalmus-sp/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/chlorophthalmus-sp/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/chlorophthalmus-sp/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/chlorophthalmus-sp/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-sp/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/chlorophthalmus-sp/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chlorophthalmus-sp/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/chlorophthalmus-sp/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/chlorophthalmus-sp/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-sp/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/chlorophthalmus-sp/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/chlorophthalmus-borealis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/chlorophthalmus-borealis/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/chlorophthalmus-borealis/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-borealis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/chlorophthalmus-borealis/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/chlorophthalmus-borealis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/chlorophthalmus-borealis/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/chlorophthalmus-borealis/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-borealis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/chlorophthalmus-borealis/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chlorophthalmus-borealis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/chlorophthalmus-borealis/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/chlorophthalmus-borealis/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-borealis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/chlorophthalmus-borealis/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/ojiverde-de-aletas-largas/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-de-aletas-largas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longfin-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-pectoralis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longfin-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/longfin-greeneye/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-de-aletas-largas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longfin-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-pectoralis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longfin-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/chlorophthalmus-pectoralis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ojiverde-de-aletas-largas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longfin-greeneye/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/chlorophthalmus-pectoralis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longfin-greeneye/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/ateleopus-japonicus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ateleopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ateleopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-japonicus/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-japonicus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ateleopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ateleopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-japonicus/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/ateleopus-japonicus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ateleopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ateleopus-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-japonicus/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/ateleopus-tanabensis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ateleopus-tanabensis/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-tanabensis/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ateleopus-tanabensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-tanabensis/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-tanabensis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ateleopus-tanabensis/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-tanabensis/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ateleopus-tanabensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-tanabensis/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/ateleopus-tanabensis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/ateleopus-tanabensis/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-tanabensis/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/ateleopus-tanabensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/pacific-jellynose-fish-ateleopus-tanabensis/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/icelus-cataphractus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/icelus-cataphractus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/thory-sculpin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/icelus-cataphractus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/thory-sculpin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/thory-sculpin/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/icelus-cataphractus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/thory-sculpin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/icelus-cataphractus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/thory-sculpin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/icelus-cataphractus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/icelus-cataphractus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/thory-sculpin/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/icelus-cataphractus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/thory-sculpin/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/solocisquama-stellulata/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/solocisquama-stellulata/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/starry-roughscale-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/solocisquama-stellulata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/starry-roughscale-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/starry-roughscale-batfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/solocisquama-stellulata/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/starry-roughscale-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/solocisquama-stellulata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/starry-roughscale-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/solocisquama-stellulata/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/solocisquama-stellulata/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/starry-roughscale-batfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/solocisquama-stellulata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/starry-roughscale-batfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/suruga-fundicola/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/suruga-fundicola/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/suruga-fundicola/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/suruga-fundicola/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/suruga-fundicola/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/suruga-fundicola/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/suruga-fundicola/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/suruga-fundicola/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/suruga-fundicola/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/suruga-fundicola/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/suruga-fundicola/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/suruga-fundicola/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/suruga-fundicola/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/suruga-fundicola/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/suruga-fundicola/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/coelophrys-bradburyae/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/coelophrys-bradburyae/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/coelophrys-bradburyae/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coelophrys-bradburyae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/coelophrys-bradburyae/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/coelophrys-bradburyae/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/coelophrys-bradburyae/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/coelophrys-bradburyae/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coelophrys-bradburyae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/coelophrys-bradburyae/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/coelophrys-bradburyae/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/coelophrys-bradburyae/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/coelophrys-bradburyae/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/coelophrys-bradburyae/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/coelophrys-bradburyae/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/liparis-ochotensis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/liparis-ochotensis/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/okhotsk-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/liparis-ochotensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/okhotsk-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/okhotsk-snailfish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/liparis-ochotensis/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/okhotsk-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/liparis-ochotensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/okhotsk-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/liparis-ochotensis/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/liparis-ochotensis/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/okhotsk-snailfish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/liparis-ochotensis/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/okhotsk-snailfish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pentaceros-japonicus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pentaceros-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-armorhead/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/pentaceros-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-armorhead/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/japanese-armorhead/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pentaceros-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-armorhead/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/pentaceros-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-armorhead/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/pentaceros-japonicus/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pentaceros-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-armorhead/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/pentaceros-japonicus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-armorhead/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/pentaceros-wheeleri/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pentaceros-wheeleri/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longfin-armorhead/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/pentaceros-wheeleri/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longfin-armorhead/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/longfin-armorhead/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pentaceros-wheeleri/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longfin-armorhead/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/pentaceros-wheeleri/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longfin-armorhead/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/pentaceros-wheeleri/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/pentaceros-wheeleri/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longfin-armorhead/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/pentaceros-wheeleri/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longfin-armorhead/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/trompetero/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/trompetero/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longspine-snipefish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/macroramphosus-scolopax/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longspine-snipefish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/longspine-snipefish/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/trompetero/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longspine-snipefish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/macroramphosus-scolopax/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longspine-snipefish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/macroramphosus-scolopax/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/trompetero/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/longspine-snipefish/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/macroramphosus-scolopax/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/longspine-snipefish/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/lycenchelys-maculata/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/lycenchelys-maculata/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/lycenchelys-maculata/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lycenchelys-maculata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/lycenchelys-maculata/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/lycenchelys-maculata/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/lycenchelys-maculata/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/lycenchelys-maculata/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lycenchelys-maculata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/lycenchelys-maculata/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/lycenchelys-maculata/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/lycenchelys-maculata/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/lycenchelys-maculata/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/lycenchelys-maculata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/lycenchelys-maculata/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/especies/anguila-japonesa/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/anguila-japonesa/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-eel/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/anguilla-japonica/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-eel/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/species/japanese-eel/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/anguila-japonesa/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-eel/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/anguilla-japonica/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-eel/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/lt/species/anguilla-japonica/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/especies/anguila-japonesa/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/species/japanese-eel/" />
+    <xhtml:link rel="alternate" hreflang="la" href="https://abyssdb.github.io/lt/species/anguilla-japonica/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/species/japanese-eel/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/archivo/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/archivo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/archive/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/archive/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/archive/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/archivo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/archive/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/archive/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/archivo/sobre-abyssdb/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/archivo/sobre-abyssdb/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/archive/sobre-abyssdb/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/archive/sobre-abyssdb/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/archive/sobre-abyssdb/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/archivo/sobre-abyssdb/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/archive/sobre-abyssdb/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/archive/sobre-abyssdb/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/es/acerca-de/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/acerca-de/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/about/" />
+  </url>
+  <url>
+    <loc>https://abyssdb.github.io/en/about/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://abyssdb.github.io/es/acerca-de/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://abyssdb.github.io/en/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abyssdb.github.io/en/about/" />
+  </url>
+</urlset>

@@ -1,0 +1,1 @@
+window.ARCHIVE_DATA={tags:{biologia:{},exploracion:{},web:{}},entries:[{id:"sobre-abyssdb",date:"15/12/2026",cover:"public/logo/logos/logo_square.png",header:{video:"public/article_video/video.mp4",autoplay:!1,controls:!1},tags:["web"]}]};

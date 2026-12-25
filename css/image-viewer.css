@@ -603,3 +603,48 @@ body:has(.iv:not([hidden])) .menu-open-btn {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* ================================================================
+   BOTÓN ESCALA / IMAGEN del visor (js/viewer-scale.js)
+   ================================================================ */
+.iv-scale-img {
+  position: absolute;
+  inset: 0;
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.iv[data-iv-scale] .iv-scale-img {
+  display: block;
+}
+
+.iv[data-iv-scale] .iv-img {
+  visibility: hidden;
+}
+
+.iv-scale-btn svg {
+  display: block;
+}
+
+.iv-scale-btn .ic-image,
+.iv-scale-btn[aria-pressed="true"] .ic-scale {
+  display: none;
+}
+
+.iv-scale-btn[aria-pressed="true"] .ic-image {
+  display: block;
+}
+
+.iv-scale-btn[aria-pressed="true"] {
+  color: #fff;
+  border-color: rgba(102, 220, 255, .62);
+  background: rgba(5, 35, 52, .9);
+  box-shadow: 0 0 14px rgba(0, 140, 220, .25);
+}
