@@ -1,6 +1,7 @@
 // Genera dist/ optimizada. Uso (en la raíz del sitio): npm i -D esbuild sharp && node build.mjs
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { transform } from 'esbuild';
 import sharp from 'sharp';
 import ffmpeg from 'ffmpeg-static';
@@ -50,7 +51,9 @@ for (const f of files.filter(f => /\.(png|jpe?g|webp)$/i.test(f) && !f.includes(
 // .cache-video/ para no recodificar lo que no ha cambiado.
 const run = promisify(execFile), CACHE = path.join(ROOT, '.cache-video');
 await fs.mkdir(CACHE, { recursive: true });
-for (const f of files.filter(f => /\.mp4$/i.test(f))) {
+// Varios a la vez: cada «trabajador» toma el siguiente vídeo de la lista al terminar
+const videos = files.filter(f => /\.mp4$/i.test(f));
+async function encode(f) {
   const input = await fs.readFile(f);
   // Los vídeos de especie van sin sonido; el resto conserva el audio
   const audio = f.includes('species_videos') ? ['-an'] : ['-c:a', 'aac', '-b:a', '96k'];
@@ -59,13 +62,17 @@ for (const f of files.filter(f => /\.mp4$/i.test(f))) {
   const key = createHash('sha1').update(input).update(args.join(' ')).digest('hex');
   const cached = path.join(CACHE, key + '.mp4');
   if (!await fs.access(cached).then(() => true, () => false)) {
-    await run(ffmpeg, ['-y', '-v', 'error', '-i', f, ...args, cached + '.tmp.mp4']);
-    await fs.rename(cached + '.tmp.mp4', cached);
+    const tmp = `${cached}.${videos.length}.tmp.mp4`;
+    await run(ffmpeg, ['-y', '-v', 'error', '-i', f, ...args, tmp]);
+    await fs.rename(tmp, cached);
   }
   const { size } = await fs.stat(cached);
   if (size < input.length) await fs.copyFile(cached, f);
   console.log(path.relative(DIST, f), (input.length / 1e6).toFixed(1), '→', (Math.min(size, input.length) / 1e6).toFixed(1), 'MB');
 }
+await Promise.all(Array.from({ length: os.availableParallelism() }, async () => {
+  while (videos.length) await encode(videos.shift());
+}));
 
 // 3) HTML: un solo CSS, fuentes sin bloquear, perf.js en línea, logo con medidas
 const local = (page, ref) => ref.startsWith('/') ? path.join(DIST, ref) : path.join(path.dirname(page), ref);
