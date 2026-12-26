@@ -561,15 +561,19 @@
     /* En una página generada manda la dirección: se va a su equivalente en el otro idioma
        para que al recargar no vuelva el anterior. */
     var alt = routeLanguage && document.querySelector('link[rel="alternate"][hreflang="' + next + '"]');
+    applyLanguage(next, animate !== false);
+    /* Sin recargar: se traduce en el sitio y la dirección pasa a ser la de ese idioma,
+       de modo que al recargar o compartir se mantiene. */
     if (alt) {
       var path = new URL(alt.href, window.location.href).pathname;
-      if (path !== window.location.pathname) {
-        try { window.localStorage.setItem('abyssal-language', next); } catch (error) { }
-        window.location.assign(path + window.location.search + window.location.hash);
-        return;
+      var depth = function (p) { return p.split('/').length; };
+      if (path !== window.location.pathname && depth(path) === depth(window.location.pathname)) {
+        try { history.replaceState(history.state, '', path + window.location.search + window.location.hash); } catch (error) { }
       }
+      var canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.href = alt.href;
+      routeLanguage = next;
     }
-    applyLanguage(next, animate !== false);
   };
 
   if (toggle) {
