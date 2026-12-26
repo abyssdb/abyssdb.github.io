@@ -3,9 +3,13 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { transform } from 'esbuild';
 import sharp from 'sharp';
+import ffmpeg from 'ffmpeg-static';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { createHash } from 'node:crypto';
 
 const ROOT = process.cwd(), DIST = path.join(ROOT, 'dist');
-const SKIP = new Set(['dist', 'node_modules', '.git', 'build.mjs', 'package.json', 'package-lock.json']);
+const SKIP = new Set(['dist', '.cache-video', 'node_modules', '.git', 'build.mjs', 'package.json', 'package-lock.json']);
 
 async function walk(dir) {
   const out = [];
@@ -40,6 +44,27 @@ for (const f of files.filter(f => /\.(png|jpe?g|webp)$/i.test(f) && !f.includes(
   else img = img.jpeg({ quality: 80, mozjpeg: true });
   const output = await img.toBuffer();
   if (output.length < input.length) await fs.writeFile(f, output);
+}
+
+// Vídeos: H.264, máx. 1280 px de ancho y arranque rápido. El resultado se guarda en
+// .cache-video/ para no recodificar lo que no ha cambiado.
+const run = promisify(execFile), CACHE = path.join(ROOT, '.cache-video');
+await fs.mkdir(CACHE, { recursive: true });
+for (const f of files.filter(f => /\.mp4$/i.test(f))) {
+  const input = await fs.readFile(f);
+  // Los vídeos de especie van sin sonido; el resto conserva el audio
+  const audio = f.includes('species_videos') ? ['-an'] : ['-c:a', 'aac', '-b:a', '96k'];
+  const args = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p',
+    '-vf', "scale='trunc(min(1280,iw)/2)*2':-2", ...audio, '-movflags', '+faststart'];
+  const key = createHash('sha1').update(input).update(args.join(' ')).digest('hex');
+  const cached = path.join(CACHE, key + '.mp4');
+  if (!await fs.access(cached).then(() => true, () => false)) {
+    await run(ffmpeg, ['-y', '-v', 'error', '-i', f, ...args, cached + '.tmp.mp4']);
+    await fs.rename(cached + '.tmp.mp4', cached);
+  }
+  const { size } = await fs.stat(cached);
+  if (size < input.length) await fs.copyFile(cached, f);
+  console.log(path.relative(DIST, f), (input.length / 1e6).toFixed(1), '→', (Math.min(size, input.length) / 1e6).toFixed(1), 'MB');
 }
 
 // 3) HTML: un solo CSS, fuentes sin bloquear, perf.js en línea, logo con medidas
