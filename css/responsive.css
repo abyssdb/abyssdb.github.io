@@ -2830,3 +2830,17 @@ html {
     text-align: left !important;
   }
 }
+
+/* ── Abierta como app (icono en la pantalla de inicio): más aire arriba, menos hueco abajo ──
+   En la app no hay barra del navegador, así que el margen inferior solo tiene que salvar
+   el indicador de inicio del móvil. */
+@media (display-mode: standalone) and (max-width: 900px) {
+  html .topbar {
+    top: calc(18px + env(safe-area-inset-top, 0px)) !important;
+  }
+
+  html .stage {
+    top: calc(var(--stage-top) + 10px + env(safe-area-inset-top, 0px)) !important;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
