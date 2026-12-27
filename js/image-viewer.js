@@ -310,7 +310,7 @@
     var w = aw, h = w / ar;
     if (h > ah) { h = ah; w = h * ar; }
     var cap = 2.5;                       /* no ampliar más de 2,5× el tamaño real: evita desenfoque */
-    if (w > nw * cap) { w = nw * cap; h = nh * cap; }
+    if (pic.naturalWidth && w > nw * cap) { w = nw * cap; h = nh * cap; }
     /* Con cromos a los lados, la foto deja sitio para ellos */
     var room = vw - (small ? 24 : 2 * Math.min(264, Math.max(188, vw * .18)) + 112);
     if (!collectionMode && window.abyssCards && window.abyssCards.info() && !small && w > room) { w = room; h = w / ar; }
