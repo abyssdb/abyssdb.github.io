@@ -1728,6 +1728,36 @@
     if (el.textContent !== text) el.textContent = text;
   }
 
+  /* El visor de imagen pasa de especie en especie dentro de la colección («cromos») */
+  window.abyssCards = {
+    info: function () {
+      /* En una ficha abierta por su URL puede no haber especie seleccionada: se lee del nombre en latín */
+      var shown = selectedSpecies;
+      var latin = document.querySelector('.species-detail-latin');
+      var name = latin ? (latin.getAttribute('title') || latin.textContent || '').trim().toLowerCase() : '';
+      if (name && (!shown || String(shown.latin || '').toLowerCase() !== name)) {
+        shown = ((window.ABYSS_DATA && window.ABYSS_DATA.species) || []).filter(function (it) {
+          return String(it.latin || '').toLowerCase() === name;
+        })[0];
+        if (shown) selectedSpecies = shown;
+      }
+      var group = shown && findCollectionForSpecies(shown);
+      if (!group) return null;
+      var list = group.items.filter(function (it) { return !!it.img_specie; });
+      var i = indexInList(list, shown);
+      if (list.length < 2 || i < 0) return null;
+      return {
+        index: i, total: list.length,
+        at: function (step) {
+          var it = list[(i + step + list.length) % list.length];
+          var lang = activeLang();
+          return { item: it, name: speciesCommonName(it, lang) || it.latin, src: speciesImageCandidates(it.img_specie)[0] };
+        }
+      };
+    },
+    show: function (item) { openSpeciesDetail(item, speciesDetailReturnView); }
+  };
+
   /* ---------- Ventana «Misma familia» ---------- */
   var speciesFamilyModal = null;
 

@@ -47,6 +47,7 @@
 
   function setActive(st, on) {
     st.active = !!on && st.ready;
+    if (st.active && st.img && !st.img.getAttribute('src')) st.img.src = st.pending;
     if (st.active) {
       /* Si el vídeo está puesto, se apaga con su propio botón */
       var video = st.iv.querySelector('.iv-video-btn[data-mode="video"]');
@@ -74,6 +75,8 @@
   function load(st, photo, src) {
     var url = scaleUrlFor(src);
     if (!url) return;
+    var list = window.ABYSS_MEDIA && window.ABYSS_MEDIA.scale;
+    if (list && list.indexOf(url.slice(url.lastIndexOf('/') + 1)) < 0) return;
     var img = document.createElement('img');
     img.className = 'iv-scale-img';
     img.alt = '';
@@ -87,7 +90,11 @@
     });
     img.addEventListener('error', function () { if (st.img === img) drop(st); });
     photo.parentNode.appendChild(img);
-    img.src = url;
+    if (list) {
+      st.pending = url;          /* se descarga al pulsar el botón */
+      st.ready = true;
+      labels(st);
+    } else img.src = url;
   }
 
   function sync(st) {

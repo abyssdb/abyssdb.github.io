@@ -74,6 +74,11 @@ await Promise.all(Array.from({ length: os.availableParallelism() }, async () => 
   while (videos.length) await encode(videos.shift());
 }));
 
+// Lista de vídeos y escalas disponibles, para que el visor no tenga que pedirlos
+const listOf = (dir, ext) => fs.readdir(path.join(DIST, 'public', dir))
+  .then(names => names.filter(n => n.toLowerCase().endsWith(ext)), () => []);
+const media = JSON.stringify({ video: await listOf('species_videos', '.mp4'), scale: await listOf('species_scale', '.png') });
+
 // 3) HTML: un solo CSS, fuentes sin bloquear, perf.js en línea, logo con medidas
 const local = (page, ref) => ref.startsWith('/') ? path.join(DIST, ref) : path.join(path.dirname(page), ref);
 const exists = p => fs.access(p).then(() => true, () => false);
@@ -123,6 +128,19 @@ for (const page of files.filter(f => f.endsWith('.html'))) {
   // Las páginas sin el botón de escala lo reciben aquí
   if (!html.includes('viewer-scale.js'))
     html = html.replace(/<script defer src="([^"]*)viewer-video\.js"><\/script>/, (tag, dir) => `${tag}\n  <script defer src="${dir}viewer-scale.js"></script>`);
+
+  html = html.replace('</head>', () => `<script>window.ABYSS_MEDIA=${media}</script></head>`);
+
+  // SEO: un único <h1> por página, el de la vista que se muestra; los de vistas ocultas pasan a <h2>
+  if (/<section class="view[^"]*\bactive\b/.test(html)) {
+    html = html.split(/(?=<section class="view[ "])/).map(part => {
+      let kept = !/^<section class="view[^"]*\bactive\b/.test(part);
+      return part.replace(/<h1\b([^>]*)>([\s\S]*?)<\/h1>/g, (tag, attrs, text) => {
+        if (!kept) { kept = true; return tag; }
+        return `<h2${attrs}>${text}</h2>`;
+      });
+    }).join('');
+  }
 
   await fs.writeFile(page, html);
 }

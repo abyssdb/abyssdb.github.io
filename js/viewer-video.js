@@ -105,6 +105,7 @@
     else st.iv.removeAttribute('data-iv-mode');
     if (st.video) {
       if (mode === 'video') {
+        if (st.pending && !st.video.getAttribute('src')) st.video.src = st.pending;
         try { var p = st.video.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
       } else {
         try { st.video.pause(); } catch (e) { }
@@ -133,6 +134,7 @@
       st.video.remove();
     }
     st.video = null;
+    st.pending = '';
     st.ready = false;
     labels(st);
   }
@@ -141,6 +143,9 @@
   function loadVideo(st, img, src) {
     var url = videoUrlFor(src);
     if (!url) return;
+    /* build.mjs publica qué especies tienen vídeo: así no hay que pedirlo para saberlo */
+    var list = window.ABYSS_MEDIA && window.ABYSS_MEDIA.video;
+    if (list && list.indexOf(url.slice(VIDEO_DIR.length)) < 0) return;
     var v = document.createElement('video');
     v.className = 'iv-video';
     v.loop = true;
@@ -176,7 +181,12 @@
     img.parentNode.insertBefore(v, img.nextSibling);
     watchImage(st, img);
     fitVideo(st);
-    v.src = window.abyssAsset ? window.abyssAsset(url) : url;   /* relativa a la raíz del sitio */
+    var full = window.abyssAsset ? window.abyssAsset(url) : url;   /* relativa a la raíz del sitio */
+    if (list) {
+      st.pending = full;          /* se descarga al pulsar el botón */
+      st.ready = true;
+      labels(st);
+    } else v.src = full;
   }
 
   /* ---------- Sincroniza con la imagen que muestra el visor ---------- */

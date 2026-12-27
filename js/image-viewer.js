@@ -309,6 +309,9 @@
     if (h > ah) { h = ah; w = h * ar; }
     var cap = 2.5;                       /* no ampliar más de 2,5× el tamaño real: evita desenfoque */
     if (w > nw * cap) { w = nw * cap; h = nh * cap; }
+    /* Con cromos a los lados, la foto deja sitio para ellos */
+    var room = vw - (small ? 24 : 2 * Math.min(264, Math.max(188, vw * .18)) + 112);
+    if (!collectionMode && window.abyssCards && window.abyssCards.info() && !small && w > room) { w = room; h = w / ar; }
     return { l: (vw - w) / 2, t: top + (ah - h) / 2, w: w, h: h };
   }
 
@@ -412,6 +415,7 @@
       setupPins([]);
     }
 
+    paintCards();
     root.hidden = false;
     root.classList.remove('is-open', 'is-settled', 'is-closing');
     frame.classList.remove('is-fading');
@@ -482,7 +486,181 @@
 
   /* ---------- Eventos del visor ---------- */
 
+  /* ---------- Cromos: pasar a la especie anterior o siguiente ---------- */
+  var cardPrev, cardNext, cardCount, turning = false;
+
+  function cardsInfo() { return !collectionMode && window.abyssCards ? window.abyssCards.info() : null; }
+  function asset(u) { u = String(u).replace(/^\.\//, ''); return window.abyssAsset ? window.abyssAsset(u) : u; }
+
+  function paintCards() {
+    var info = cardsInfo();
+    [cardPrev, cardNext, cardCount].forEach(function (el) { el.hidden = !info; });
+    if (!info) return;
+    [[cardPrev, -1], [cardNext, 1]].forEach(function (p) {
+      var c = info.at(p[1]);
+      p[0].querySelector('img').src = asset(c.src);
+      p[0].querySelector('b').textContent = c.name;
+      p[0].querySelector('em').textContent = c.item.latin || '';
+      var n = (info.index + p[1] + info.total) % info.total + 1;
+      p[0].querySelector('small').textContent = 'Nº ' + (n < 10 ? '0' : '') + n;
+      p[0].setAttribute('aria-label', c.name);
+    });
+    cardCount.setAttribute('aria-label', (info.index + 1) + ' / ' + info.total);
+    cardCount.innerHTML = new Array(info.total + 1).join('<i></i>');
+    cardCount.children[info.index].className = 'is-on';
+  }
+
+  function buildCards() {
+    function card(dir, cls, arrow) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'iv-card ' + cls;
+      b.innerHTML = '<span class="iv-card-face"><span class="iv-card-shot"><img alt="" draggable="false"></span><small></small><span class="iv-card-plate"><b></b><em></em></span></span><i aria-hidden="true">' + arrow + '</i>';
+      /* La carta se inclina hacia el cursor y el brillo lo sigue */
+      b.addEventListener('pointermove', function (e) {
+        if (reduced || e.pointerType === 'touch') return;
+        var r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        b.style.setProperty('--rx', ((.5 - y) * 14).toFixed(1) + 'deg');
+        b.style.setProperty('--ry', ((x - .5) * 18).toFixed(1) + 'deg');
+        b.style.setProperty('--gx', (x * 100).toFixed(0) + '%');
+        b.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
+      });
+      b.addEventListener('pointerleave', function () { ['--rx', '--ry', '--gx', '--gy'].forEach(function (k) { b.style.removeProperty(k); }); });
+      b.addEventListener('click', function (e) { e.stopPropagation(); go(dir); });
+      root.appendChild(b);
+      return b;
+    }
+    cardPrev = card(-1, 'is-prev', '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>');
+    cardNext = card(1, 'is-next', '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>');
+    cardCount = document.createElement('p');
+    cardCount.className = 'iv-card-count';
+    cardCount.setAttribute('aria-live', 'polite');
+    root.appendChild(cardCount);
+    /* Móvil: la foto sigue al dedo; al soltar cambia de especie o vuelve a su sitio */
+    var drag = null;
+    function settle() {
+      var from = frame.style.transform;
+      frame.style.transform = '';
+      if (from && !reduced && frame.animate) frame.animate([{ transform: from }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,.8,.2,1)' });
+    }
+    root.addEventListener('touchstart', function (e) {
+      if (drag && drag.x) settle();
+      drag = null;
+      if (e.touches.length !== 1 || v.s > 1.001 || turning || !cardsInfo() || e.target.closest('button, .iv-bar')) return;
+      drag = { sx: e.touches[0].clientX, sy: e.touches[0].clientY, x: 0, t: Date.now(), axis: '' };
+    }, { passive: true });
+    root.addEventListener('touchmove', function (e) {
+      if (!drag) return;
+      if (e.touches.length !== 1) { settle(); drag = null; return; }   /* pellizco: es zoom */
+      var dx = e.touches[0].clientX - drag.sx, dy = e.touches[0].clientY - drag.sy;
+      if (!drag.axis && Math.abs(dx) + Math.abs(dy) > 8) drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (drag.axis !== 'x') return;
+      e.preventDefault();
+      drag.x = dx;
+      frame.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 40) + 'deg)';
+    }, { passive: false });
+    function end(e) {
+      if (!drag) return;
+      var x = drag.x, fast = Math.abs(x) / Math.max(1, Date.now() - drag.t) > .45;
+      drag = null;
+      if (!x) return;
+      if (e.cancelable) e.preventDefault();   /* que el gesto no cuente además como toque */
+      if (e.type === 'touchend' && (Math.abs(x) > window.innerWidth * .22 || (fast && Math.abs(x) > 30))) go(x < 0 ? 1 : -1);
+      else settle();
+    }
+    root.addEventListener('touchend', end);
+    root.addEventListener('touchcancel', end);
+  }
+
+  var queued = 0;
+  var GLIDE = 'cubic-bezier(.22,.8,.2,1)';
+
+  /* Transform que lleva un elemento situado en «base» a ocupar «to» */
+  function towards(base, to) {
+    return 'translate(' + (to.left - base.left) + 'px,' + (to.top - base.top) + 'px) scale(' + (to.width / base.width) + ',' + (to.height / base.height) + ')';
+  }
+
+  function cardRect(card, dir) {
+    var pic = card.querySelector('img');
+    var r = pic.getBoundingClientRect();
+    if (r.width) return r;
+    var f = frame.getBoundingClientRect();   /* móvil: sin cartas, entra y sale por los lados */
+    return { left: f.left + dir * f.width * .6, top: f.top + f.height * .1, width: f.width * .8, height: f.height * .8 };
+  }
+
+  /* La carta elegida vuela al centro y, a la vez, la foto actual vuelve al otro mazo.
+     Solo se animan transform y opacity, que no obligan a recalcular la página. */
+  function go(dir) {
+    var info = cardsInfo();
+    if (!info || closing) return false;
+    if (turning) { queued = dir; return true; }
+    turning = true;
+    var next = info.at(dir);
+    var pre = new Image();
+    pre.src = asset(next.src);
+    (pre.decode ? pre.decode().catch(function () { }) : Promise.resolve()).then(function () {
+      if (!isOpen || closing) { turning = false; queued = 0; return; }
+      var here = frame.getBoundingClientRect();
+      frame.style.transform = '';
+      var source = cardRect(dir > 0 ? cardNext : cardPrev, dir);
+      var target = cardRect(dir > 0 ? cardPrev : cardNext, -dir);
+      var ghost = document.createElement('div');
+      ghost.className = 'iv-ghost';
+      ghost.style.cssText = 'left:' + here.left + 'px;top:' + here.top + 'px;width:' + here.width + 'px;height:' + here.height + 'px';
+      var copy = document.createElement('img');
+      copy.src = img.currentSrc || img.src;
+      copy.alt = '';
+      ghost.appendChild(copy);
+      root.insertBefore(ghost, frame);
+      frame.style.visibility = 'hidden';
+
+      /* El trabajo pesado (redibujar la ficha) se hace antes de empezar a moverse */
+      if (srcMedia) srcMedia.classList.remove('iv-source-hidden');
+      window.abyssCards.show(next.item);
+      srcMedia = document.querySelector('.species-detail-media');
+      if (srcMedia) srcMedia.classList.add('iv-source-hidden');
+      img.src = pre.src;
+      img.alt = next.name;
+      title.textContent = next.name;
+      latinEl.textContent = next.item.latin || '';
+      final = computeTarget();
+      setFrame(final);
+      resetView(false);
+      paintCards();
+
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          frame.style.visibility = '';
+          var done = function () {
+            ghost.remove();
+            turning = false;
+            var again = queued;
+            queued = 0;
+            if (again) go(again);
+          };
+          if (reduced || !frame.animate) return done();
+          var opts = { duration: 620, easing: GLIDE };
+          var base = frame.getBoundingClientRect();
+          frame.animate([{ transformOrigin: '0 0', transform: towards(base, source), opacity: .7 },
+            { opacity: 1, offset: .35 }, { transformOrigin: '0 0', transform: 'none', opacity: 1 }], opts);
+          var away = ghost.animate([{ transform: 'none', opacity: 1 }, { opacity: .7, offset: .55 },
+            { transform: towards(here, target), opacity: 0 }], { duration: 620, easing: GLIDE, fill: 'forwards' });
+          [title, latinEl].forEach(function (el) {
+            el.animate([{ opacity: 0, transform: 'translateX(' + 18 * dir + 'px)' }, { opacity: 1, transform: 'none' }], opts);
+          });
+          [cardPrev, cardNext].forEach(function (card) {
+            card.querySelector('.iv-card-face').animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], { duration: 620 });
+          });
+          away.onfinish = done;
+          away.oncancel = done;
+        });
+      });
+    });
+    return true;
+  }
+
   function bind() {
+    buildCards();
     closeBtn.addEventListener('click', close);
     zinBtn.addEventListener('click', function () { zoomStep(1.6); });
     zoutBtn.addEventListener('click', function () { zoomStep(1 / 1.6); });
@@ -553,6 +731,9 @@
       else if (k === '-' || k === '_') { e.preventDefault(); zoomStep(1 / 1.4); }
       else if (k === '0') { e.preventDefault(); resetView(true); }
       else if ((k === 'n' || k === 'N') && collectionMode && !namesBtn.hidden) { e.preventDefault(); setNames(!namesOn); }
+      else if ((k === 'ArrowLeft' || k === 'ArrowRight') && v.s <= 1.001 && cardsInfo()) {
+        e.preventDefault(); e.stopPropagation(); go(k === 'ArrowLeft' ? -1 : 1);
+      }
       else if (/^Arrow(Left|Right|Up|Down)$/.test(k) || k === 'PageUp' || k === 'PageDown') {
         /* Con el visor abierto las flechas nunca llegan a la web (no cambian de especie ni de colección). */
         e.preventDefault(); e.stopPropagation();
