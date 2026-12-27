@@ -299,12 +299,14 @@
 
   /* ---------- Geometría ---------- */
 
-  function computeTarget() {
+  function computeTarget(size) {
     var vw = window.innerWidth, vh = window.innerHeight;
     var small = vw < 640;
     var padX = small ? 12 : 56, top = small ? 74 : 92, bottom = small ? 84 : 92;
     var aw = vw - padX * 2, ah = vh - top - bottom;
-    var nw = img.naturalWidth || 4, nh = img.naturalHeight || 3, ar = nw / nh;
+    /* Safari tarda en dar las medidas tras cambiar src: se usan las de la imagen ya precargada */
+    var pic = size && size.naturalWidth ? size : img;
+    var nw = pic.naturalWidth || 4, nh = pic.naturalHeight || 3, ar = nw / nh;
     var w = aw, h = w / ar;
     if (h > ah) { h = ah; w = h * ar; }
     var cap = 2.5;                       /* no ampliar más de 2,5× el tamaño real: evita desenfoque */
@@ -598,7 +600,10 @@
     var next = info.at(dir);
     var pre = new Image();
     pre.src = asset(next.src);
-    (pre.decode ? pre.decode().catch(function () { }) : Promise.resolve()).then(function () {
+    var loaded = new Promise(function (resolve) {
+      if (pre.complete && pre.naturalWidth) resolve(); else pre.onload = pre.onerror = resolve;
+    });
+    loaded.then(function () { return pre.decode && pre.decode().catch(function () { }); }).then(function () {
       if (!isOpen || closing) { turning = false; queued = 0; return; }
       var here = frame.getBoundingClientRect();
       frame.style.transform = '';
@@ -623,7 +628,7 @@
       img.alt = next.name;
       title.textContent = next.name;
       latinEl.textContent = next.item.latin || '';
-      final = computeTarget();
+      final = computeTarget(pre);
       setFrame(final);
       resetView(false);
       paintCards();
@@ -661,6 +666,12 @@
 
   function bind() {
     buildCards();
+    /* Red de seguridad: si la foto llega más tarde, el marco se vuelve a ajustar */
+    img.addEventListener('load', function () {
+      if (!isOpen || closing || turning) return;
+      final = computeTarget();
+      setFrame(final);
+    });
     closeBtn.addEventListener('click', close);
     zinBtn.addEventListener('click', function () { zoomStep(1.6); });
     zoutBtn.addEventListener('click', function () { zoomStep(1 / 1.6); });
