@@ -306,7 +306,7 @@
     var aw = vw - padX * 2, ah = vh - top - bottom;
     /* Safari tarda en dar las medidas tras cambiar src: se usan las de la imagen ya precargada */
     var pic = size && size.naturalWidth ? size : img;
-    var nw = pic.naturalWidth || 4, nh = pic.naturalHeight || 3, ar = nw / nh;
+    var nw = pic.naturalWidth || 1600, nh = pic.naturalHeight || 900, ar = nw / nh;
     var w = aw, h = w / ar;
     if (h > ah) { h = ah; w = h * ar; }
     var cap = 2.5;                       /* no ampliar más de 2,5× el tamaño real: evita desenfoque */

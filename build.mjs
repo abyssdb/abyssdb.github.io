@@ -131,15 +131,11 @@ for (const page of files.filter(f => f.endsWith('.html'))) {
 
   html = html.replace('</head>', () => `<script>window.ABYSS_MEDIA=${media}</script></head>`);
 
-  // SEO: un único <h1> por página, el de la vista que se muestra; los de vistas ocultas pasan a <h2>
-  if (/<section class="view[^"]*\bactive\b/.test(html)) {
-    html = html.split(/(?=<section class="view[ "])/).map(part => {
-      let kept = !/^<section class="view[^"]*\bactive\b/.test(part);
-      return part.replace(/<h1\b([^>]*)>([\s\S]*?)<\/h1>/g, (tag, attrs, text) => {
-        if (!kept) { kept = true; return tag; }
-        return `<h2${attrs}>${text}</h2>`;
-      });
-    }).join('');
+  // Cada archivo lleva la huella de su contenido (?v=…): el móvil no puede usar una copia vieja
+  for (const [ref] of [...html.matchAll(/(?<=(?:src|href)=")(?!https?:)[^"?]+\.(?:js|css)(?=")/g)]) {
+    if (!await exists(local(page, ref))) continue;
+    const v = createHash('sha1').update(await fs.readFile(local(page, ref))).digest('hex').slice(0, 8);
+    html = html.split(`="${ref}"`).join(`="${ref}?v=${v}"`);
   }
 
   await fs.writeFile(page, html);
