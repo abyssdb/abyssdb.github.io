@@ -153,6 +153,12 @@ for (const page of files.filter(f => f.endsWith('.html'))) {
 
   html = html.replace('</head>', () => `<script>window.ABYSS_MEDIA=${media}</script></head>`);
 
+  // Google Analytics / Tag Manager (no toca google*.html porque no tiene <head>)
+  if (!html.includes('GTM-MDPNK9BM')) {
+    const gtm = `<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MDPNK9BM"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n</script>`;
+    html = html.replace('<head>', () => `<head>\n${gtm}`);
+  }
+
   // Cada archivo lleva la huella de su contenido (?v=…): el móvil no puede usar una copia vieja
   for (const [ref] of [...html.matchAll(/(?<=(?:src|href)=")(?!https?:)[^"?]+\.(?:js|css)(?=")/g)]) {
     if (!await exists(local(page, ref))) continue;
