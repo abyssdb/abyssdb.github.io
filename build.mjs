@@ -10,11 +10,27 @@ import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 
 const ROOT = process.cwd(), DIST = path.join(ROOT, 'dist');
-const SKIP = new Set(['dist', '.cache-video', 'node_modules', '.git', 'build.mjs', 'package.json', 'package-lock.json']);
+const SKIP = new Set([
+  'dist',
+  '.cache-video',
+  'node_modules',
+  '.git',
+  '.github',
+  '.gitignore',
+  '.DS_Store',
+  'build.mjs',
+  'package.json',
+  'package-lock.json',
+  'README.md',
+  'README.technical.md',
+  'tools',
+  'data.json',
+]);
 
 async function walk(dir) {
   const out = [];
   for (const e of await fs.readdir(dir, { withFileTypes: true })) {
+    if (e.name === '.DS_Store') continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) out.push(...await walk(p)); else out.push(p);
   }
@@ -23,8 +39,14 @@ async function walk(dir) {
 
 await fs.rm(DIST, { recursive: true, force: true });
 await fs.mkdir(DIST);
-for (const name of await fs.readdir(ROOT))
-  if (!SKIP.has(name)) await fs.cp(path.join(ROOT, name), path.join(DIST, name), { recursive: true });
+for (const name of await fs.readdir(ROOT)) {
+  if (!SKIP.has(name)) {
+    await fs.cp(path.join(ROOT, name), path.join(DIST, name), {
+      recursive: true,
+      filter: src => path.basename(src) !== '.DS_Store',
+    });
+  }
+}
 
 const files = await walk(DIST);
 
