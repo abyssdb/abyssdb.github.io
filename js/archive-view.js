@@ -193,9 +193,44 @@
     return n;
   }
 
+  /* Portada en vídeo (como un GIF): quieta en el primer fotograma hasta que se pone el cursor
+     encima de la tarjeta. Opcional: "coverPoster" en archive.js como imagen de reposo. */
+  function coverVideo(entry, fig) {
+    var v = document.createElement('video');
+    v.className = 'arc-cover-video';
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('aria-hidden', 'true');
+    v.preload = 'metadata';
+    v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
+    if (entry.coverPoster) v.poster = asset(entry.coverPoster);
+    v.addEventListener('error', function () { fig.classList.add('is-broken'); v.remove(); });
+    v.src = asset(entry.cover) + (entry.coverPoster ? '' : '#t=0.001');   /* #t: pinta el primer fotograma */
+    return v;
+  }
+
+  function playOnHover(card) {
+    var v = card.querySelector('.arc-cover-video');
+    if (!v) return;
+    var play = function () {
+      var p = v.play();
+      if (p && typeof p.catch === 'function') p.catch(function () { });
+    };
+    var stop = function () { v.pause(); };
+    card.addEventListener('mouseenter', play);
+    card.addEventListener('mouseleave', stop);
+    card.addEventListener('focusin', play);
+    card.addEventListener('focusout', stop);
+  }
+
   function coverFigure(entry, cls) {
     var fig = el('div', cls);
-    if (entry.cover) {
+    if (entry.cover && /\.(mp4|m4v|webm|ogv|mov)(?:[?#]|$)/i.test(entry.cover)) {
+      fig.style.position = 'relative';
+      fig.appendChild(coverVideo(entry, fig));
+    } else if (entry.cover) {
       /* Dos copias: una desenfocada de fondo (rellena huecos) y la portada entera encima. */
       var bg = document.createElement('img');
       bg.className = 'arc-cover-bg';
@@ -300,6 +335,7 @@
       more.type = 'button';
       body.appendChild(more);
       card.appendChild(body);
+      playOnHover(card);
       frag.appendChild(card);
     });
     list.appendChild(frag);

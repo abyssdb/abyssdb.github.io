@@ -33,6 +33,26 @@ window.ABYSS_LOCALE_CONTENT["en"].archive = {
         },
         "The whole guide is available in Spanish and English, and you can switch language at any time; the site remembers your choice for your next visit. It is a single lightweight page with no external dependencies, adapted to desktop, tablet and mobile."
       ]
+    },
+    "imagenes-en-movimiento": {
+      "title": "ABYSSDB images now move",
+      "excerpt": "New in the guide: images come to life, so you can watch the inhabitants of the deep in motion.",
+      "headerCaption": "The deep, now in motion",
+      "body": [
+        "ABYSSDB has something new: its images now move. What used to be a still scene comes to life and lets you observe the inhabitants of the deep much more closely.",
+        {
+          "heading": "What changes?"
+        },
+        "A still illustration shows an animal’s shape and colours. Movement also helps you imagine how it swims, how it uses its fins or tentacles and what it would look like if you came across it in the dark.",
+        {
+          "img": "public/example/1.png",
+          "alt": "Sample image from the guide"
+        },
+        {
+          "heading": "The same guide, more alive"
+        },
+        "The information on each species is still where it was: zone, depth and conservation status. What’s new is the way you see it. Open the entries and take a look."
+      ]
     }
   }
 };

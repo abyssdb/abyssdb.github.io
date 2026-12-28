@@ -33,6 +33,26 @@ window.ABYSS_LOCALE_CONTENT["es"].archive = {
         },
         "Toda la guía está disponible en español y en inglés, y se puede cambiar de idioma en cualquier momento; la web recuerda tu elección para la próxima visita. Es una única página ligera, sin dependencias externas, adaptada a ordenador, tableta y móvil."
       ]
+    },
+    "imagenes-en-movimiento": {
+      "title": "Las imágenes de ABYSSDB ahora se mueven",
+      "excerpt": "Novedad en la guía: las imágenes cobran vida para que puedas ver a los habitantes de las profundidades en movimiento.",
+      "headerCaption": "Las profundidades, ahora en movimiento",
+      "body": [
+        "ABYSSDB estrena una novedad: las imágenes ahora se mueven. Lo que hasta ahora era una escena fija cobra vida y permite observar a los habitantes de las profundidades de una forma mucho más cercana.",
+        {
+          "heading": "¿Qué cambia?"
+        },
+        "Una ilustración quieta muestra la forma y los colores de un animal. El movimiento ayuda además a imaginar cómo se desplaza, cómo usa sus aletas o tentáculos y qué aspecto tendría al cruzarse con él en la oscuridad.",
+        {
+          "img": "public/example/1.png",
+          "alt": "Imagen de ejemplo de la guía"
+        },
+        {
+          "heading": "La misma guía, más viva"
+        },
+        "La información de cada especie sigue donde estaba: zona, profundidad y estado de conservación. La novedad está en la forma de mirarla. Entra en las fichas y descúbrelo."
+      ]
     }
   }
 };

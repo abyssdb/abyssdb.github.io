@@ -22,6 +22,20 @@ window.ARCHIVE_DATA = {
       "tags": [
         "web"
       ]
+    },
+    {
+      "id": "imagenes-en-movimiento",
+      "date": "30/12/2026",
+      "cover": "public/species_videos/73.mp4",
+      "header": {
+        "video": "public/species_videos/73.mp4",
+        "autoplay": true,
+        "loop": true,
+        "controls": false
+      },
+      "tags": [
+        "web"
+      ]
     }
   ]
 };
