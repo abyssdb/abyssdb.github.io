@@ -402,6 +402,16 @@
     window.addEventListener('abyss:languagechange', schedule);
     if (window.ResizeObserver) new ResizeObserver(schedule).observe(langBtn);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+    /* El botón de idioma puede moverse sin cambiar de tamaño (carga tardía de estilos, cabecera que
+       se recoloca): se vuelve a medir en esos casos y justo al mostrarse el botón de menú. */
+    window.addEventListener('load', schedule);
+    window.addEventListener('pageshow', schedule);
+    var topbar = langBtn.closest('.topbar');
+    if (topbar) {
+      topbar.addEventListener('transitionend', schedule);
+      if (window.ResizeObserver) new ResizeObserver(schedule).observe(topbar);
+    }
+    new MutationObserver(schedule).observe(openBtn, { attributes: true, attributeFilter: ['class'] });
     schedule();
   })();
 

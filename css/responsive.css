@@ -2844,3 +2844,52 @@ html {
     bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+/* ================================================================
+   MENÚ VERTICAL: «Zonas» se despliega y repliega con animación.
+   La lista pasa de 0fr a 1fr (antes display:none, que era un salto), así los
+   botones, que reparten el alto libre, adelgazan y engordan poco a poco.
+   ================================================================ */
+@media (orientation: portrait) and (max-width: 900px) {
+  .menu-wrap nav.menu .sub { display: grid !important; }
+
+  /* Cerrada no ocupa nada: el margen negativo anula el hueco (gap) de 10px del menú */
+  .menu-wrap nav.menu .group:not(.open) .sub { display: grid !important; margin-top: -10px !important; }
+}
+
+@media (orientation: portrait) and (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .menu-wrap nav.menu .sub {
+    transition:
+      grid-template-rows .45s cubic-bezier(.3, .8, .2, 1),
+      margin-top .45s cubic-bezier(.3, .8, .2, 1) !important;
+  }
+
+  .menu-wrap nav.menu .sub-inner { transition: visibility 0s linear .45s; }
+  .menu-wrap nav.menu .group.open .sub-inner { transition-delay: 0s; }
+
+  .menu-wrap nav.menu > button,
+  .menu-wrap nav.menu .parent {
+    transition:
+      min-height .45s cubic-bezier(.3, .8, .2, 1),
+      color .25s ease,
+      background-color .25s ease,
+      border-color .25s ease,
+      box-shadow .25s ease !important;
+  }
+}
+
+/* ================================================================
+   BOTÓN DE MENÚ FIJO: aparece y desaparece solo con opacidad, sin
+   deslizarse ni encogerse al pulsarlo.
+   ================================================================ */
+@media (max-width: 900px), (max-height: 560px) {
+  .menu-open-btn,
+  .menu-open-btn.visible,
+  .menu-open-btn:hover,
+  .menu-open-btn:active {
+    transform: none !important;
+    transition: opacity .35s ease, border-color .25s ease !important;
+  }
+
+  .menu-open-btn:active { border-color: rgb(160, 230, 255) !important; }
+}
