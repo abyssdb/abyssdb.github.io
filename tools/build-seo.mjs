@@ -2,9 +2,10 @@
 /**
  * tools/build-seo.mjs
  * Generates static multilingual SEO-ready HTML entry pages for every language
- * registered in public/data/languages.json, plus a Latin-names version of the
- * species pages (/lt/species/) and a valid hreflang XML sitemap for GitHub Pages
- * (https://abyssdb.github.io/), using index.html as template and public/data/* as data.
+ * registered in public/data/languages.js (loaded from public/data/locales/<lang>/),
+ * plus a Latin-names version of the species pages (/lt/species/) and a valid
+ * Google Search Console XML sitemap for GitHub Pages (https://abyssdb.github.io/),
+ * using index.html as template and public/data/* as data.
  *
  * Zero external dependencies (Node.js 18+ built-ins only).
  * Usage: node tools/build-seo.mjs
@@ -56,7 +57,8 @@ for (const entry of (registry.languages || [])) {
   if (entry && entry.code) langMetaMap[entry.code] = Object.assign({}, entry);
 }
 
-/* Carga directa desde public/data/locales/<lang>.js (+ <lang>.content.js opcional). */
+/* Carga directa desde public/data/locales/<lang>/{ui,timeline,collections,archive}.js
+   (con compatibilidad para archivos heredados <lang>.js / <lang>.content.js). */
 function pruneEmptyContent(value) {
   if (typeof value === 'string') return value.trim() ? value : undefined;
   if (Array.isArray(value)) {
@@ -432,6 +434,9 @@ function collectionSlug(group) {
 function cleanPublicPath(raw) {
   return String(raw || '').trim().replace(/^\.\//, '').replace(/^\/+/, '');
 }
+function isImagePath(raw) {
+  return /\.(png|jpe?g|webp|avif|gif)$/i.test(String(raw || '').split(/[?#]/)[0]);
+}
 function existingSpeciesImage(item) {
   let raw = cleanPublicPath(item.img_specie || '').replace(/\\/g, '/');
   if (!raw) return '';
@@ -585,12 +590,13 @@ function replaceHeadBlock(html, meta) {
   out = out.replace(/<meta name="twitter:image"[^>]*>/, () => `<meta name="twitter:image" content="${escAttr(meta.image)}">`);
   out = out.replace(/<meta name="twitter:image:alt"[^>]*>/, () => `<meta name="twitter:image:alt" content="${escAttr(meta.imageAlt)}">`);
 
-  out = out.replace(
-    /<script type="application\/ld\+json" id="abyss-ld-json">[\s\S]*?<\/script>/,
-    () => `<script type="application/ld+json" id="abyss-ld-json">\n  ${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}\n  </script>`
-  );
-  if (!out.includes('id="abyss-ld-json"')) {
-    out = out.replace('</head>', () => `  <script type="application/ld+json" id="abyss-ld-json">${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}</script>\n</head>`);
+  const ldJsonTag = `<script type="application/ld+json" id="abyss-ld-json">\n  ${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}\n  </script>`;
+  if (/<script type="application\/ld\+json" id="abyss-ld-json">[\s\S]*?<\/script>/i.test(out)) {
+    out = out.replace(/<script type="application\/ld\+json" id="abyss-ld-json">[\s\S]*?<\/script>/i, () => ldJsonTag);
+  } else if (/<script type="application\/ld\+json">[\s\S]*?<\/script>/i.test(out)) {
+    out = out.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, () => ldJsonTag);
+  } else {
+    out = out.replace('</head>', () => `  ${ldJsonTag}\n</head>`);
   }
   return out;
 }
@@ -667,20 +673,19 @@ function writePage(relOutPath, config) {
 
 /* ---------- Sitemap & Page Definitions ---------- */
 const sitemapEntries = [];
+const sitemapSeen = new Set();
 const written = new Set();
 
 function registerSitemap(pathsByLang, ltPath = null) {
-  const alternates = {};
-  for (const [code, p] of Object.entries(pathsByLang)) {
-    if (p) alternates[code] = `${SITE_ORIGIN}${p}`;
+  const pushUrl = (loc) => {
+    if (!loc || sitemapSeen.has(loc)) return;
+    sitemapSeen.add(loc);
+    sitemapEntries.push({ loc });
+  };
+  for (const code of LANG_CODES) {
+    if (pathsByLang[code]) pushUrl(`${SITE_ORIGIN}${pathsByLang[code]}`);
   }
-  const lt = ltPath ? `${SITE_ORIGIN}${ltPath}` : null;
-  for (const code of Object.keys(alternates)) {
-    sitemapEntries.push({ loc: alternates[code], alternates, lt });
-  }
-  if (lt) {
-    sitemapEntries.push({ loc: lt, alternates, lt });
-  }
+  if (ltPath) pushUrl(`${SITE_ORIGIN}${ltPath}`);
 }
 
 /* 1) Home per language */
@@ -1380,6 +1385,11 @@ for (const entry of (archive.entries || [])) {
       if (hasOwnArchiveEntry(entry, lg)) ownAlts[lg] = entryAlts[lg];
     }
 
+    const coverRel = cleanPublicPath(entry.cover);
+    const ogImg = (coverRel && isImagePath(coverRel) && fs.existsSync(path.join(ROOT, coverRel)))
+      ? `${SITE_ORIGIN}/${coverRel}`
+      : DEFAULT_OG_IMAGE;
+
     writePage(`${seoBase(lang)}${seoSeg(lang, 'archive')}/${archiveSlug(entry, lang)}/index.html`, {
       lang,
       view: 'archive',
@@ -1392,7 +1402,7 @@ for (const entry of (archive.entries || [])) {
         alternates: ownAlts,
         routeMeta: `<meta name="abyss-route" data-view="archive" data-lang="${lang}" data-article="${escAttr(entry.id)}">`,
         ogType: 'article',
-        image: entry.cover ? `${SITE_ORIGIN}/${cleanPublicPath(entry.cover)}` : DEFAULT_OG_IMAGE,
+        image: ogImg,
         imageAlt: et.title || 'ABYSSDB',
         twitterCard: 'summary',
         jsonLd: {
@@ -1481,7 +1491,7 @@ for (const rel of previous) {
 fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
 fs.writeFileSync(MANIFEST, JSON.stringify([...written].sort(), null, 1) + '\n', 'utf8');
 
-/* ---------- Write sitemap.xml with xhtml:link hreflang ---------- */
+/* ---------- Write sitemap.xml (Google Search Console compatible) ---------- */
 const HASHES = path.join(ROOT, 'tools/seo-hashes.json');
 const hashes = fs.existsSync(HASHES) ? JSON.parse(fs.readFileSync(HASHES, 'utf8')) : {};
 const nextHashes = {};
@@ -1496,24 +1506,13 @@ function lastmodOf(url) {
 }
 const sitemapXml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
-  '        xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-  ...sitemapEntries.map((u) => {
-    const alts = u.alternates || {};
-    const lines = [
-      '  <url>',
-      `    <loc>${escHtml(u.loc)}</loc>`,
-      `    <lastmod>${lastmodOf(u.loc)}</lastmod>`
-    ];
-    for (const code of LANG_CODES) {
-      if (alts[code]) lines.push(`    <xhtml:link rel="alternate" hreflang="${escAttr(code)}" href="${escAttr(alts[code])}" />`);
-    }
-    if (u.lt) lines.push(`    <xhtml:link rel="alternate" hreflang="la" href="${escAttr(u.lt)}" />`);
-    const xDef = xDefaultFromMap(alts);
-    if (xDef && Object.keys(alts).length > 1) lines.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${escAttr(xDef)}" />`);
-    lines.push('  </url>');
-    return lines.join('\n');
-  }),
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...sitemapEntries.map((u) => [
+    '<url>',
+    `<loc>${escHtml(u.loc)}</loc>`,
+    `<lastmod>${lastmodOf(u.loc)}</lastmod>`,
+    '</url>'
+  ].join('\n')),
   '</urlset>\n'
 ].join('\n');
 
