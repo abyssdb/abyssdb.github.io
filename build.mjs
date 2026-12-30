@@ -155,10 +155,10 @@ for (const page of files.filter(f => f.endsWith('.html'))) {
 
   html = html.replace('</head>', () => `<script>window.ABYSS_MEDIA=${media}</script></head>`);
 
-  // Google Analytics / Tag Manager (no toca google*.html porque no tiene <head>)
-  if (!html.includes('GTM-MDPNK9BM')) {
-    const gtm = `<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});\n  gtag('js', new Date());\n</script>\n<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MDPNK9BM"></script>`;
-    html = html.replace('<head>', () => `<head>\n${gtm}`);
+  // Google Analytics 4 directo (no toca google*.html porque no tiene <head>)
+  if (!html.includes('G-00T5NP9EC4')) {
+    const ga = `<script async src="https://www.googletagmanager.com/gtag/js?id=G-00T5NP9EC4"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n  gtag('config', 'G-00T5NP9EC4', { send_page_view: false });\n</script>`;
+    html = html.replace('<head>', () => `<head>\n${ga}`);
   }
 
   // Cada archivo lleva la huella de su contenido (?v=…): el móvil no puede usar una copia vieja

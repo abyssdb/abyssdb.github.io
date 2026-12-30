@@ -69,7 +69,9 @@
     var name = eventName.toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 40);
     if (!name || !/^[a-z]/.test(name)) return;
     var payload = cleanParams(params);
-    if (isDebug() && window.console && console.debug) {
+    var debug = isDebug();
+    if (debug) payload.debug_mode = true;
+    if (debug && window.console && console.debug) {
       console.debug('[analytics]', name, payload);
     }
     try {
