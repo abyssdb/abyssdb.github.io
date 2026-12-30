@@ -169,7 +169,7 @@
      3. Tablet y Pantallas Medianas (max-width: 900px)
      -------------------------------------------------------------------------- */
   :root {
-    --stage-left: 240px;
+    --stage-left: 8px;
   }
 
   .grid {
@@ -1621,7 +1621,7 @@
     right: var(--lt-right, calc(8px + env(safe-area-inset-right, 0px))) !important;
     bottom: auto !important;
     left: auto !important;
-    width: var(--lt-w, 54px) !important;
+    width: var(--lt-w, 68px) !important;
     height: var(--lt-h, 38px) !important;
     min-width: 0 !important;
     padding: 0 !important;
@@ -1731,7 +1731,7 @@
 
 /* Tablet (769–900px) con el menú lateral cerrado: el botón de menú baja hasta ~99px */
 @media (min-width: 769px) and (max-width: 900px) and (min-height: 561px) {
-  :root:has(#openMenuBtn.visible) {
+  :root {
     --stage-top: 111px;
   }
 }
@@ -1783,7 +1783,7 @@
 
   .menu-open-btn {
     top: calc(var(--lt-top, 50px) - var(--lt-h, 40px) - 4px) !important;
-    right: calc(var(--lt-right, 8px) + var(--lt-w, 54px) + 6px) !important;
+    right: calc(var(--lt-right, 8px) + var(--lt-w, 68px) + 6px) !important;
     width: var(--lt-h, 40px) !important;
     height: var(--lt-h, 40px) !important;
   }

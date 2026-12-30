@@ -91,7 +91,7 @@
   }
 
   function paintWaterDissolve(rect) {
-    if (!dissolveCanvas || !dissolveCtx || reducedMotion) return;
+    if (!dissolveCanvas || !dissolveCtx || reducedMotion || document.documentElement.classList.contains('perf-ultra')) return;
     if (dissolveFrame) cancelAnimationFrame(dissolveFrame);
     dissolveParticles.length = 0;
     var viewport = fitDissolveCanvas();

@@ -227,6 +227,8 @@
   }
 
   /* ---------- Instancias ---------- */
+  /* En lite=2 (perf-ultra) se mantiene el deslizador CSS nativo (sin lienzo, estela ni chispas). */
+  if (document.documentElement.classList.contains('perf-ultra')) return;
   var searchToggle = document.getElementById('searchModeToggle');
   if (searchToggle) initToggle(searchToggle, '[data-search-mode]');
   Array.prototype.forEach.call(document.querySelectorAll('.species-sort-toggle'), function (el) {

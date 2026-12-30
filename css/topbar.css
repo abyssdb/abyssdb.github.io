@@ -28,7 +28,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-width: 62px;
+  min-width: 78px;
   height: 38px;
   padding: 0 12px;
   border: 1px solid rgba(170, 198, 212, .3);
@@ -266,6 +266,10 @@
     transform: scale(.95);
   }
 
+  .language-toggle {
+    min-width: 68px;
+  }
+
   .language-toggle.is-lang-switch {
     min-width: 68px;
     padding: 3px;
@@ -299,6 +303,10 @@
 }
 
 @media (max-width: 390px) {
+  .language-toggle {
+    min-width: 60px;
+  }
+
   .language-toggle.is-lang-switch {
     min-width: 60px;
   }

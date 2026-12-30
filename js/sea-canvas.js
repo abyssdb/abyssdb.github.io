@@ -426,8 +426,9 @@
                   Math.abs(mouse.ta - mouse.a) < .01;
     var idle = settled && !bioEvent.active && !pulseActiveAt(now / 1000);
     var lite = document.documentElement.classList.contains('perf-lite');
+    var ultra = document.documentElement.classList.contains('perf-ultra');
     var minGap = lite ? (idle ? 110 : 45) : (idle ? 83 : 27);
-    if (now - _lastFrameMs < minGap) { frameRaf = requestAnimationFrame(frame); return; }
+    if (!ultra && now - _lastFrameMs < minGap) { frameRaf = requestAnimationFrame(frame); return; }
     _k = Math.min(4, (now - _lastFrameMs) / 33.3);
     _lastFrameMs = now;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -519,6 +520,7 @@
       }
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (ultra) { frameRaf = 0; return; }
     frameRaf = requestAnimationFrame(frame);
   }
 
@@ -677,7 +679,9 @@
     // En reposo (muelle asentado y sin ondas) solo se anima el polvo del haz: ~12 FPS bastan.
     var spotGap = (spotState.initialized && !spotState.ripples.length && (nowMs / 1000 - spotState.t0) > 2.2) ? 80 : 33;
     var liteSpot = document.documentElement.classList.contains('perf-lite');
-    if (liteSpot && spotGap === 80) spotGap = 160;   // en reposo se redibuja menos
+    var ultraSpot = document.documentElement.classList.contains('perf-ultra');
+    if (ultraSpot) { spotRaf = 0; return; }
+    if (liteSpot && spotGap === 80) spotGap = 160;   // término medio: en reposo se redibuja menos
     if (nowMs - _lastSpotMs < spotGap) { spotRaf = requestAnimationFrame(renderSpotlight); return; }
     _lastSpotMs = nowMs;
     if (menuWrap) {
@@ -904,21 +908,39 @@
     });
   });
 
-  window.addEventListener('resize', function () { cachedMenuRect = null; cachedOpenBtnRect = null; syncSpotlight(false) });
+  window.addEventListener('resize', function () {
+    cachedMenuRect = null;
+    cachedOpenBtnRect = null;
+    syncSpotlight(false);
+    if (document.documentElement.classList.contains('perf-ultra') && !frameRaf) frameRaf = requestAnimationFrame(frame);
+  });
+  window.addEventListener('abyss:perf-change', function (e) {
+    if (e && e.detail && e.detail.level >= 2) {
+      if (spotRaf) { cancelAnimationFrame(spotRaf); spotRaf = 0; }
+      if (frameRaf) { cancelAnimationFrame(frameRaf); frameRaf = 0; }
+      frame(performance.now());
+    }
+  });
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) {
+    if (!document.hidden && !document.documentElement.classList.contains('perf-ultra')) {
       if (!spotRaf && (!menuWrap || !menuWrap.classList.contains('hidden'))) spotRaf = requestAnimationFrame(renderSpotlight);
       if (!frameRaf) frameRaf = requestAnimationFrame(frame);
     }
   });
   syncSpotlight(false);
-  spotRaf = requestAnimationFrame(renderSpotlight);
+  if (!document.documentElement.classList.contains('perf-ultra')) {
+    spotRaf = requestAnimationFrame(renderSpotlight);
+  }
 
   size();
+  /* En lite=2 (perf-ultra) se pinta un único fotograma estático: 0% CPU/GPU continua. */
+  if (document.documentElement.classList.contains('perf-ultra')) {
+    frame(performance.now());
+  }
   /* La animación de fondo arranca tras la carga (o al primer gesto) para no competir con el primer pintado */
   var started = false;
   function startSea() {
-    if (started) return;
+    if (started || document.documentElement.classList.contains('perf-ultra')) return;
     started = true;
     if (!frameRaf) frameRaf = requestAnimationFrame(frame);
   }

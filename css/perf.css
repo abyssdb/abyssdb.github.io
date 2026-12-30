@@ -1,4 +1,9 @@
-/* Solo afecta a equipos en modo ligero (js/perf.js): los efectos se mantienen, con menos elementos. */
+/* Modos de rendimiento (js/perf.js):
+   · lite=0 (sin clases): 100 % de los efectos intactos.
+   · lite=1 (html.perf-lite): término medio; mantiene efectos con menos elementos.
+   · lite=2 (html.perf-lite.perf-ultra): máximo rendimiento para móviles lentos (p. ej. TECNO BG7). */
+
+/* ── Nivel 1 (término medio): mantiene los efectos con menos carga ── */
 html.perf-lite *,
 html.perf-lite *::before,
 html.perf-lite *::after {
@@ -9,4 +14,114 @@ html.perf-lite *::after {
 
 html.perf-lite .ci-bubbles i:nth-child(n+6),
 html.perf-lite .iv-particles i:nth-child(n+7),
-html.perf-lite .suggestion-particles i:nth-child(n+4) { display: none; }
+html.perf-lite .suggestion-particles i:nth-child(n+4) {
+  display: none;
+}
+
+/* ── Nivel 2 (máximo rendimiento): elimina desenfoques, máscaras y animaciones pesadas ── */
+html.perf-ultra .search-backlight,
+html.perf-ultra .menu-backlight,
+html.perf-ultra .iv-scale-bg,
+html.perf-ultra .arc-hero-bg {
+  display: none !important;
+}
+
+html.perf-ultra .search-shell::before,
+html.perf-ultra .search-shell::after,
+html.perf-ultra .menu::before,
+html.perf-ultra .menu::after {
+  filter: none !important;
+}
+
+/* Quitar máscaras compuestas sobre contenedores con scroll: principal causa de lag al desplazarse */
+html.perf-ultra .stage-body {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+html.perf-ultra .stage::after,
+html.perf-ultra .menu::after,
+html.perf-ultra .search-shell::after,
+html.perf-ultra .search-suggestion-item::after {
+  -webkit-mask: none !important;
+  mask: none !important;
+  -webkit-mask-composite: initial !important;
+  mask-composite: initial !important;
+  background: none !important;
+  border: 1px solid rgba(130, 185, 215, .24) !important;
+}
+
+/* Detener animaciones infinitas de box-shadow y desenfoques de entrada */
+html.perf-ultra .menu-logo,
+html.perf-ultra .menu-open-btn,
+html.perf-ultra .menu-open-btn.visible,
+html.perf-ultra .menu-open-btn:hover,
+html.perf-ultra .menu button,
+html.perf-ultra .search-shell,
+html.perf-ultra .search-shell.is-input-focused,
+html.perf-ultra .search-mode-toggle button,
+html.perf-ultra .info-ribbon-item,
+html.perf-ultra .curio,
+html.perf-ultra .curio-btn,
+html.perf-ultra .species-collection-card,
+html.perf-ultra .species-collection-chevron,
+html.perf-ultra .species-collection-button,
+html.perf-ultra .species-marker,
+html.perf-ultra .notes-btn,
+html.perf-ultra .iv-frame,
+html.perf-ultra .arc-dot,
+html.perf-ultra .view.active,
+html.perf-ultra .view.active .card,
+html.perf-ultra .species-list-item,
+html.perf-ultra .search-suggestion-item {
+  animation: none !important;
+}
+
+html.perf-ultra .info-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* Quitar drop-shadow sobre SVG e iconos (evita pasadas extra de rasterización) */
+html.perf-ultra .menu button svg,
+html.perf-ultra .menu-open-btn svg,
+html.perf-ultra .v-kicker svg,
+html.perf-ultra .search-icon,
+html.perf-ultra .tline-arrow svg,
+html.perf-ultra .stage,
+html.perf-ultra .card {
+  filter: none !important;
+}
+
+html.perf-ultra .stage {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .72) !important;
+}
+
+/* Ocultar lienzos de partículas/efectos secundarios y burbujas decorativas */
+html.perf-ultra #waterDissolveCanvas,
+html.perf-ultra .spotlight-cv,
+html.perf-ultra .ci-bubbles,
+html.perf-ultra .iv-particles,
+html.perf-ultra .suggestion-particles,
+html.perf-ultra .turn-bubbles {
+  display: none !important;
+}
+
+html.perf-ultra .species-list-item:hover,
+html.perf-ultra .card:hover,
+html.perf-ultra .search-suggestion-item:hover {
+  transform: none !important;
+}
+
+/* Suavizar transiciones en paneles pesados */
+html.perf-ultra .stage,
+html.perf-ultra .stage.is-dismissing,
+html.perf-ultra .stage.is-dismissed {
+  transition: opacity .22s ease, visibility 0s linear .22s !important;
+}
+
+html.perf-ultra .view.active {
+  filter: none !important;
+  transform: none !important;
+}

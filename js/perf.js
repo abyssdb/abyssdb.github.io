@@ -1,56 +1,113 @@
-/* Modo ligero (html.perf-lite). Se carga en el <head>. Totalmente automático:
-   1) mira lo que el navegador deja saber del equipo y 2) mide si la web va fluida.
-   Solo para pruebas (no se recuerda): ?lite=true o ?lite=false. */
+/* Modos de rendimiento en 3 niveles (se carga en el <head>):
+   · lite=0 (o false): calidad completa (sin clases; ordenadores y móviles potentes).
+   · lite=1: término medio (html.perf-lite; reduce filtros/partículas manteniendo efectos).
+   · lite=2 (o true): máximo rendimiento (html.perf-lite + html.perf-ultra; para móviles
+     como TECNO BG7 / Helio G36 / PowerVR GE8320).
+   Solo para pruebas (no se recuerda): ?lite=0, ?lite=1 o ?lite=2. */
 (function () {
   'use strict';
-  var AUTO = 'abyss-perf-auto';          /* fecha en que la medición activó el modo */
+  var AUTO_LVL = 'abyss-perf-auto-v3';   /* nivel guardado por medición real */
+  var AUTO_TS = 'abyss-perf-auto-v3-ts'; /* fecha en que se guardó */
   var CADUCA = 7 * 24 * 60 * 60 * 1000;  /* a la semana se vuelve a medir */
   var root = document.documentElement;
+  var currentLevel = 0;
 
-  function measuredSlow() {
-    try { return Date.now() - Number(localStorage.getItem(AUTO) || 0) < CADUCA; } catch (e) { return false; }
+  /* Limpia marcas antiguas para evitar falsos positivos heredados. */
+  try {
+    localStorage.removeItem('abyss-perf-auto');
+    localStorage.removeItem('abyss-perf-auto-v2');
+  } catch (e) { }
+
+  function measuredLevel() {
+    try {
+      var ts = Number(localStorage.getItem(AUTO_TS) || 0);
+      if (Date.now() - ts >= CADUCA) return 0;
+      var lvl = Number(localStorage.getItem(AUTO_LVL) || 0);
+      return (lvl === 1 || lvl === 2) ? lvl : 0;
+    } catch (e) { return 0; }
   }
-  function enable() { root.classList.add('perf-lite'); }
 
-  /* Indicios claros de equipo o conexión limitados. */
-  function weakDevice() {
+  function apply(level, save) {
+    level = level === 2 ? 2 : (level === 1 ? 1 : 0);
+    currentLevel = level;
+    window.ABYSS_PERF_LEVEL = level;
+    root.classList.toggle('perf-lite', level >= 1);
+    root.classList.toggle('perf-ultra', level >= 2);
+    if (save && level >= 1) {
+      try {
+        localStorage.setItem(AUTO_LVL, String(level));
+        localStorage.setItem(AUTO_TS, String(Date.now()));
+      } catch (e) { }
+    }
+    try {
+      window.dispatchEvent(new CustomEvent('abyss:perf-change', { detail: { level: level } }));
+      if (level >= 1) window.dispatchEvent(new CustomEvent('abyss:perf-lite', { detail: { level: level } }));
+    } catch (e) { }
+  }
+
+  /* Detecta el nivel adecuado según hardware real.
+     En ordenadores con aceleración gráfica normal devuelve 0 (todos los efectos intactos). */
+  function detectLevel() {
     var net = navigator.connection;
-    if ((net && net.saveData) || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4) return true;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    if (net && net.saveData) return 2;
+    var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+      (navigator.maxTouchPoints > 1 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     try {
       var gl = document.createElement('canvas').getContext('webgl');
-      if (!gl) return true;             /* sin aceleración gráfica */
+      if (!gl) return 2;                 /* sin aceleración gráfica */
       var info = gl.getExtension('WEBGL_debug_renderer_info');
-      var name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+      var name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '') : '';
       var lose = gl.getExtension('WEBGL_lose_context');
       if (lose) lose.loseContext();
-      return /swiftshader|llvmpipe|software|basic render|vega|radeon\(tm\) graphics|uhd graphics|hd graphics/i.test(name);
-    } catch (e) { return false; }
+      if (/swiftshader|llvmpipe|software|basic render|powervr|ge8\d{3}|mali-4\d\d|mali-t\d+|mali-g31|mali-g51|mali-g52|adreno[^\d]*(3\d\d|4\d\d|50\d|51\d|530|610)\b/i.test(name)) {
+        return 2;
+      }
+    } catch (e) { }
+    if (isMobile) {
+      if (navigator.deviceMemory && navigator.deviceMemory <= 4) return 2;
+      if ((navigator.deviceMemory && navigator.deviceMemory <= 6) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) return 1;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 1;
+    return 0;
   }
 
-  /* Mide fotogramas durante 20 s: dos tandas seguidas con muchos saltos activan el modo. */
+  /* Mide fotogramas durante 25 s: si hay lag sostenido (<20 FPS) baja un escalón (0→1 o 1→2). */
   function watch() {
-    var last = 0, total = 0, slow = 0, bad = 0, end = performance.now() + 20000;
+    var last = 0, total = 0, slow = 0, bad = 0, end = performance.now() + 25000;
     function tick(now) {
-      if (root.classList.contains('perf-lite')) return;
-      if (document.hidden) last = 0;
+      if (currentLevel >= 2) return;
+      if (document.hidden) { last = 0; bad = 0; }
       else {
-        if (last) { total++; if (now - last > 28) slow++; }
+        if (last) {
+          var dt = now - last;
+          if (dt < 500) { total++; if (dt > 50) slow++; }
+        }
         last = now;
       }
       if (total >= 60) {
-        bad = slow / total > 0.2 ? bad + 1 : 0;
+        bad = slow / total > 0.35 ? bad + 1 : 0;
         total = slow = 0;
-        if (bad >= 2) { try { localStorage.setItem(AUTO, String(Date.now())); } catch (e) { } enable(); return; }
+        if (bad >= 3) {
+          bad = 0;
+          apply(currentLevel + 1, true);
+          if (currentLevel >= 2) return;
+        }
       }
       if (now < end) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
   }
 
-  var forced = /[?&]lite=(true|false)(?=&|$)/.exec(location.search);
-  if (forced) { if (forced[1] === 'true') enable(); return; }
-  if (measuredSlow() || weakDevice()) { enable(); return; }
+  var forced = /[?&]lite=(0|1|2|true|false)(?=&|$)/.exec(location.search);
+  if (forced) {
+    var v = forced[1];
+    apply((v === '2' || v === 'true') ? 2 : (v === '1' ? 1 : 0), false);
+    return;
+  }
+
+  var initial = Math.max(measuredLevel(), detectLevel());
+  apply(initial, false);
+  if (initial >= 2) return;
 
   function start() { setTimeout(watch, 1500); }
   if (document.readyState === 'complete') start();

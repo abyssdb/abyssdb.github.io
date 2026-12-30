@@ -1103,7 +1103,13 @@
         function frame(now) {
             raf = 0;
             if (!running) return;
-            // Throttle: salta frames para mantenerse cerca de 30 FPS (33 ms/frame)
+            // En lite=2 (perf-ultra) se pinta un frame estático para evitar lag continuo en CPU/GPU móvil
+            if (document.documentElement.classList.contains('perf-ultra')) {
+                running = false;
+                drawStatic();
+                return;
+            }
+            // En lite=1 (perf-lite) reduce partículas y FPS; en lite=0 va completo a ~30 FPS
             var lite = document.documentElement.classList.contains('perf-lite');
             if (lite && snow.length > 12) snow.length = 12;
             if (now - _plkLastMs < (lite ? 45 : 33)) { raf = requestAnimationFrame(frame); return; }
@@ -1116,6 +1122,7 @@
         }
         function start() {
             if (reduced || running || !visible || document.hidden || !W) return;
+            if (document.documentElement.classList.contains('perf-ultra')) { drawStatic(); return; }
             running = true; last = performance.now(); raf = requestAnimationFrame(frame);
         }
         function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }

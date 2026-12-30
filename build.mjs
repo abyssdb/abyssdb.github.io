@@ -134,8 +134,8 @@ for (const page of files.filter(f => f.endsWith('.html'))) {
     const { width, height } = await sharp(local(page, logo[1])).metadata();
     html = html.replace(logo[0], () => `${logo[0]} width="${width}" height="${height}" fetchpriority="high"`);
   }
-  // En móvil el menú nace oculto: app.js lo ocultaba tras pintarlo y eso causaba el CLS
-  const early = `<script>if(matchMedia('(max-width: 900px), (max-height: 560px)').matches)document.getElementById('menuWrap').classList.add('hidden')</script>`;
+  // En móvil el menú nace oculto y el botón visible: evita el CLS antes de ejecutar app.js
+  const early = `<script>if(matchMedia('(max-width: 900px), (max-height: 560px)').matches){document.getElementById('menuWrap').classList.add('hidden');var _mb=document.getElementById('openMenuBtn');if(_mb)_mb.classList.add('visible');}</script>`;
   html = html.replace(/<div class="menu-wrap" id="menuWrap">/, tag => tag + early);
 
   // La foto de «Acerca de» no se ve al entrar: se pide solo cuando hace falta
