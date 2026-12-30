@@ -36,21 +36,19 @@
 
   0%,
   100% {
-    animation-timing-function: steps(48, end);
     border-color: rgba(var(--neon-bright), .85);
     box-shadow:
-      0 0 16px rgba(var(--neon), .7),
-      0 0 40px rgba(var(--neon), .35),
-      inset 0 0 16px rgba(var(--neon), .25);
+      0 0 12px rgba(var(--neon), .45),
+      0 0 28px rgba(var(--neon), .2),
+      inset 0 0 10px rgba(var(--neon), .16);
   }
 
   50% {
-    animation-timing-function: steps(48, end);
     border-color: rgba(var(--neon), .35);
     box-shadow:
-      0 0 6px rgba(var(--neon), .2),
-      0 0 18px rgba(var(--neon), .1),
-      inset 0 0 6px rgba(var(--neon), .08);
+      0 0 12px rgba(var(--neon), .45),
+      0 0 28px rgba(var(--neon), .2),
+      inset 0 0 10px rgba(var(--neon), .16);
   }
 }
 
@@ -58,24 +56,23 @@
 
   0%,
   100% {
-    animation-timing-function: steps(28, end);
     border-color: rgba(var(--neon-bright), .9);
     box-shadow:
       0 4px 12px rgba(0, 0, 0, .85),
-      inset 0 1px 0 rgba(180, 220, 255, .15),
-      0 0 14px rgba(var(--neon), .65),
-      0 0 26px rgba(var(--neon), .3),
-      inset 0 0 10px rgba(var(--neon), .25);
+      inset 0 1px 0 rgba(180, 220, 255, .12),
+      0 0 10px rgba(var(--neon), .42),
+      0 0 22px rgba(var(--neon), .18),
+      inset 0 0 7px rgba(var(--neon), .15);
   }
 
   50% {
-    animation-timing-function: steps(28, end);
     border-color: rgba(var(--neon), .35);
     box-shadow:
       0 4px 12px rgba(0, 0, 0, .85),
-      inset 0 1px 0 rgba(180, 220, 255, .08),
-      0 0 5px rgba(var(--neon), .2),
-      inset 0 0 4px rgba(var(--neon), .08);
+      inset 0 1px 0 rgba(180, 220, 255, .12),
+      0 0 10px rgba(var(--neon), .42),
+      0 0 22px rgba(var(--neon), .18),
+      inset 0 0 7px rgba(var(--neon), .15);
   }
 }
 

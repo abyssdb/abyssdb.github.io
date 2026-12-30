@@ -418,7 +418,10 @@
 
         /* ---------- Dibujo de cada grupo (coordenadas locales, +x = delante) ---------- */
         function lw(L) { return 0.06 * L + 0.25; }
-        function rgba(r, g, b, a) { return 'rgba(' + r + ',' + g + ',' + b + ',' + clamp(a, 0, 1).toFixed(3) + ')'; }
+        function rgba(r, g, b, a) {
+            var v = a <= 0 ? 0 : (a >= 1 ? 1 : (((a * 100 + 0.5) | 0) * 0.01));
+            return 'rgba(' + r + ',' + g + ',' + b + ',' + v + ')';
+        }
 
         var DRAW = {
             cop: function (c, o, k, t, a) {
