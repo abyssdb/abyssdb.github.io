@@ -77,6 +77,16 @@
     try {
       ensureGtag()('event', name, payload);
     } catch (e) { /* no romper la app si la analítica falla */ }
+    try {
+      if (typeof window.clarity === 'function') {
+        if (name === 'page_view') {
+          if (payload.vista) window.clarity('set', 'vista', String(payload.vista));
+          if (payload.idioma) window.clarity('set', 'idioma', String(payload.idioma));
+        } else {
+          window.clarity('event', name);
+        }
+      }
+    } catch (e) { /* no romper la app si Clarity falla */ }
   }
 
   function trackPageView(viewName, extra) {

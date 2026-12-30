@@ -161,6 +161,12 @@ for (const page of files.filter(f => f.endsWith('.html'))) {
     html = html.replace('<head>', () => `<head>\n${ga}`);
   }
 
+  // Microsoft Clarity directo en todas las páginas con <head>
+  if (!html.includes('101b9cdror5')) {
+    const clarity = `<script type="text/javascript">\n  (function(c,l,a,r,i,t,y){\n    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};\n    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;\n    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);\n  })(window, document, "clarity", "script", "101b9cdror5");\n</script>`;
+    html = html.replace('<head>', () => `<head>\n${clarity}`);
+  }
+
   // Cada archivo lleva la huella de su contenido (?v=…): el móvil no puede usar una copia vieja
   for (const [ref] of [...html.matchAll(/(?<=(?:src|href)=")(?!https?:)[^"?]+\.(?:js|css)(?=")/g)]) {
     if (!await exists(local(page, ref))) continue;
