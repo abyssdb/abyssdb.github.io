@@ -613,6 +613,13 @@
     setDone(false);
     updateProgress();
     if (backBtn) backBtn.focus({ preventScroll: true });
+    if (window.abyssTrack) {
+      var arcTitle = (entry.title && (typeof entry.title === 'object' ? (entry.title.es || entry.title.en || '') : entry.title)) || '';
+      window.abyssTrack('ver_articulo_archivo', {
+        articulo_id: id,
+        articulo_titulo: arcTitle
+      });
+    }
   }
 
   function closeEntry(restore) {

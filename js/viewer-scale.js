@@ -141,7 +141,16 @@
 
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      setActive(st, !st.active);
+      var nextActive = !st.active;
+      setActive(st, nextActive);
+      if (nextActive && window.abyssTrack) {
+        var sTitle = iv.querySelector('.iv-title');
+        var sLatin = iv.querySelector('.iv-latin');
+        window.abyssTrack('ver_escala_especie', {
+          especie_cientifico: (sLatin && sLatin.textContent) || '',
+          titulo: (sTitle && sTitle.textContent) || ''
+        });
+      }
     });
     ['pointerdown', 'dblclick'].forEach(function (type) {
       btn.addEventListener(type, function (e) { e.stopPropagation(); });

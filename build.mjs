@@ -147,15 +147,17 @@ for (const page of files.filter(f => f.endsWith('.html'))) {
   const calm = `<style>html.calm *,html.calm *::before,html.calm *::after{animation:none!important}html.still .view.active,html.still .info-reveal{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}</style><script>(function(){var d=document.documentElement;if(!matchMedia('(max-width: 900px)').matches)return;d.classList.add('calm','still');addEventListener('pointerdown',function(){d.classList.remove('calm')},{once:true,passive:true});addEventListener('click',function f(e){if(e.target.closest('.menu button')){d.classList.remove('still');removeEventListener('click',f,true)}},true)})()</script>`;
   html = html.replace('</head>', () => calm + '</head>');
 
-  // Las páginas sin el botón de escala lo reciben aquí
+  // Las páginas sin el botón de escala o la analítica los reciben aquí
   if (!html.includes('viewer-scale.js'))
     html = html.replace(/<script defer src="([^"]*)viewer-video\.js"><\/script>/, (tag, dir) => `${tag}\n  <script defer src="${dir}viewer-scale.js"></script>`);
+  if (!html.includes('analytics.js'))
+    html = html.replace(/<script defer src="([^"]*)i18n\.js"><\/script>/, (tag, dir) => `<script defer src="${dir}analytics.js"></script>\n  ${tag}`);
 
   html = html.replace('</head>', () => `<script>window.ABYSS_MEDIA=${media}</script></head>`);
 
   // Google Analytics / Tag Manager (no toca google*.html porque no tiene <head>)
   if (!html.includes('GTM-MDPNK9BM')) {
-    const gtm = `<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MDPNK9BM"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n</script>`;
+    const gtm = `<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});\n  gtag('js', new Date());\n</script>\n<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MDPNK9BM"></script>`;
     html = html.replace('<head>', () => `<head>\n${gtm}`);
   }
 

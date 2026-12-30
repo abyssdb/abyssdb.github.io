@@ -558,6 +558,9 @@
 
   window.abyssSetLanguage = function (next, animate) {
     if (!next || !langsMap[next]) return;
+    if (window.abyssTrack && next !== currentLanguage) {
+      window.abyssTrack('cambiar_idioma', { idioma_nuevo: next, idioma_anterior: currentLanguage });
+    }
     /* En una página generada manda la dirección: se va a su equivalente en el otro idioma
        para que al recargar no vuelva el anterior. */
     var alt = routeLanguage && document.querySelector('link[rel="alternate"][hreflang="' + next + '"]');
@@ -693,9 +696,19 @@
     var openSuggestion = function (index) {
       var entry = shown[index];
       if (!entry) return;
+      var query = futureSearch.value;
       futureSearch.value = '';
       futureSearch.blur();
       filterAndShowSuggestions('');
+      if (window.abyssTrack) {
+        var item = entry.item || {};
+        window.abyssTrack('seleccionar_busqueda', {
+          especie_cientifico: item.latin || '',
+          especie_nombre: window.abyssSpeciesField(item, 'commonName', currentLanguage) || item.latin || '',
+          search_term: query,
+          modo_busqueda: currentSearchMode
+        });
+      }
       window.dispatchEvent(new CustomEvent('abyss:open-species', { detail: { item: entry.item } }));
     };
 
@@ -769,6 +782,13 @@
       else if (total > shown.length) addNote(window.abyssT('searchMore').replace('{n}', total - shown.length));
       searchSuggestions.style.display = 'block';
       futureSearch.setAttribute('aria-expanded', 'true');
+      if (window.abyssTrackSearch) {
+        window.abyssTrackSearch(futureSearch.value, {
+          modo_busqueda: currentSearchMode,
+          ubicacion: 'buscador_global',
+          resultados: total
+        });
+      }
     };
 
     /* Polvo luminoso abisal: solo se crea la primera vez que el cursor pasa por una sugerencia

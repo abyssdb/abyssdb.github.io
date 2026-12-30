@@ -418,6 +418,13 @@
     }
 
     paintCards();
+    if (window.abyssTrack) {
+      window.abyssTrack('abrir_visor_imagen', {
+        tipo: collectionMode ? 'coleccion' : 'especie',
+        titulo: title.textContent || '',
+        especie_cientifico: collectionMode ? '' : (latinEl.textContent || '')
+      });
+    }
     root.hidden = false;
     root.classList.remove('is-open', 'is-settled', 'is-closing');
     frame.classList.remove('is-fading');

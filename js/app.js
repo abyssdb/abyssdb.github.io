@@ -1139,6 +1139,14 @@
     renderCollectionDetail(selectedCollection, selectedCollectionRepresentative);
     showView('collection-detail');
     body.scrollTop = 0;
+    if (window.abyssTrack) {
+      var collGroup = findCollectionForSpecies(selectedCollectionRepresentative || selectedCollection[0]);
+      window.abyssTrack('ver_coleccion', {
+        coleccion: collGroup ? slugOfGroup(collGroup) : '',
+        zona: activeZone || '',
+        cantidad_especies: selectedCollection.length
+      });
+    }
   }
 
   /* ---------- Haz de luz: del nombre de la especie al marcador ----------
@@ -1729,6 +1737,17 @@
     renderSpeciesDetail(item);
     showView('species-detail');
     body.scrollTop = 0;
+    if (window.abyssTrack) {
+      var langNow = activeLang();
+      var commonNow = speciesCommonName(item, langNow) || '';
+      window.abyssTrack('ver_especie', {
+        especie_cientifico: item.latin || '',
+        especie_nombre: commonNow || item.latin || '',
+        zona: itemZoneKey || '',
+        familia: item.family || '',
+        origen: speciesDetailReturnView || ''
+      });
+    }
   }
 
   // Pista de teclado «Pulsa Esc para …» junto al botón de volver (se oculta en pantallas táctiles por CSS).
@@ -2558,6 +2577,11 @@
     speciesIndexFamily = key;
     renderSpeciesIndex();
     body.scrollTop = 0;
+    if (window.abyssTrack) {
+      window.abyssTrack('filtrar_familia', {
+        familia: key || 'todas'
+      });
+    }
   }
 
   // families: [{key,label,count}] ordenadas; total: nº de especies de la guía.
@@ -2963,6 +2987,40 @@
     body.scrollTop = 0;
     syncMenu(name);
     recordRoute(name);
+    trackView(name, label);
+  }
+
+  function trackView(name, label) {
+    if (!window.abyssTrackPageView) return;
+    var extra = {};
+    var title = 'AbyssDB';
+    if (name === 'species-detail' && selectedSpecies) {
+      var sLang = activeLang();
+      var sCommon = speciesCommonName(selectedSpecies, sLang) || '';
+      var sLatin = selectedSpecies.latin || '';
+      title = 'AbyssDB · Especie: ' + (sCommon || sLatin || '');
+      extra.especie_cientifico = sLatin;
+      extra.especie_nombre = sCommon || sLatin;
+      extra.zona = normalizeZone(selectedSpecies.zone) || activeZone || '';
+    } else if (name === 'collection-detail' && selectedCollection.length) {
+      var cg = findCollectionForSpecies(selectedCollectionRepresentative || selectedCollection[0]);
+      var cSlug = cg ? slugOfGroup(cg) : '';
+      title = 'AbyssDB · Colección: ' + (cSlug || activeZone || '');
+      extra.coleccion = cSlug;
+      extra.zona = activeZone || '';
+    } else if (name === 'zone' && activeZone) {
+      var zCfg = zoneConfig[activeZone];
+      var zLabel = zCfg ? tx(zCfg.labelKey) : activeZone;
+      title = 'AbyssDB · Zona: ' + zLabel;
+      extra.zona = activeZone;
+      extra.zona_nombre = zLabel;
+      if (window.abyssTrack) window.abyssTrack('ver_zona', { zona: activeZone, zona_nombre: zLabel });
+    } else {
+      title = 'AbyssDB · ' + (label || name);
+      if (window.abyssTrack) window.abyssTrack('ver_seccion', { seccion: name });
+    }
+    extra.page_title = title;
+    window.abyssTrackPageView(name, extra);
   }
 
   /* ---------- Historial del navegador ----------

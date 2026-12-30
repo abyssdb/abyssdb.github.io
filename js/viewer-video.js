@@ -244,7 +244,16 @@
     btn.innerHTML = ICON_VIDEO + ICON_IMAGE;
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      setMode(st, st.mode === 'video' ? 'image' : 'video');
+      var nextMode = st.mode === 'video' ? 'image' : 'video';
+      setMode(st, nextMode);
+      if (nextMode === 'video' && window.abyssTrack) {
+        var vTitle = iv.querySelector('.iv-title');
+        var vLatin = iv.querySelector('.iv-latin');
+        window.abyssTrack('ver_video_especie', {
+          especie_cientifico: (vLatin && vLatin.textContent) || '',
+          titulo: (vTitle && vTitle.textContent) || ''
+        });
+      }
     });
     /* El visor puede cerrar/gestionar clics en la capa: no se propaga ningún gesto del botón */
     ['pointerdown', 'dblclick'].forEach(function (type) {
