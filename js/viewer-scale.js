@@ -63,7 +63,8 @@
   }
 
   function drop(st) {
-    if (st.img) st.img.remove();
+    if (st.layer) st.layer.remove();
+    st.layer = null;
     st.img = null;
     st.ready = false;
     st.active = false;
@@ -82,14 +83,27 @@
     img.alt = '';
     img.draggable = false;
     st.img = img;
+    /* Capa de escala: copia desenfocada a marco completo y, encima, la imagen entera */
+    var layer = document.createElement('div');
+    layer.className = 'iv-scale-layer';
+    var bg = document.createElement('img');
+    bg.className = 'iv-scale-bg';
+    bg.alt = '';
+    bg.draggable = false;
+    bg.setAttribute('aria-hidden', 'true');
+    layer.appendChild(bg);
+    layer.appendChild(img);
+    st.layer = layer;
     img.addEventListener('load', function () {
       if (st.img !== img) return;
+      layer.style.setProperty('--ar', img.naturalWidth / img.naturalHeight);
+      bg.src = img.src;
       st.ready = true;
       img.alt = photo.alt || '';
       labels(st);
     });
     img.addEventListener('error', function () { if (st.img === img) drop(st); });
-    photo.parentNode.appendChild(img);
+    photo.parentNode.appendChild(layer);
     if (list) {
       st.pending = url;          /* se descarga al pulsar el botón */
       st.ready = true;

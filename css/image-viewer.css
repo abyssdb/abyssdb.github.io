@@ -607,26 +607,53 @@ body:has(.iv:not([hidden])) .menu-open-btn {
 /* ================================================================
    BOTÓN ESCALA / IMAGEN del visor (js/viewer-scale.js)
    ================================================================ */
-.iv-scale-img {
+.iv-scale-layer {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: none;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  object-fit: fill;
+  overflow: hidden;
+  container-type: size;            /* permite medir el marco con cqw / cqh */
+  background: #04141f;
   pointer-events: none;
   user-select: none;
-  -webkit-user-drag: none;
 }
 
-.iv[data-iv-scale] .iv-scale-img {
+.iv[data-iv-scale] .iv-scale-layer {
   display: block;
 }
 
-.iv[data-iv-scale] .iv-img {
-  visibility: hidden;
+/* Fondo: la misma imagen cubriendo todo el marco, desenfocada y algo atenuada */
+.iv-scale-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.15);          /* oculta el borde claro que deja el desenfoque */
+  filter: blur(24px) brightness(.6) saturate(1.1);
+}
+
+/* Imagen: entera y sin deformar. Sus bordes se funden solo en los lados donde sobra marco */
+.iv-scale-img {
+  --w: min(100cqw, 100cqh * var(--ar, 1.7778));
+  --h: calc(var(--w) / var(--ar, 1.7778));
+  --fx: clamp(0px, (100cqw - var(--w)) / 2, 32px);
+  --fy: clamp(0px, (100cqh - var(--h)) / 2, 32px);
+  position: absolute;
+  left: calc((100cqw - var(--w)) / 2);
+  top: calc((100cqh - var(--h)) / 2);
+  width: var(--w);
+  height: var(--h);
+  -webkit-user-drag: none;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 var(--fx), #000 calc(100% - var(--fx)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent);
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--fx), #000 calc(100% - var(--fx)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 .iv-scale-btn svg {
