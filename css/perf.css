@@ -18,6 +18,11 @@ html.perf-lite .suggestion-particles i:nth-child(n+4) {
   display: none;
 }
 
+/* Quitar filtro CSS del <video> en dispositivos modestos para permitir aceleración por hardware */
+html.perf-lite .iv-video {
+  filter: none !important;
+}
+
 /* ── Nivel 2 (máximo rendimiento): elimina desenfoques, máscaras y animaciones pesadas ── */
 html.perf-ultra .search-backlight,
 html.perf-ultra .menu-backlight,

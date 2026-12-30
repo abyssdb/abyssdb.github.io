@@ -149,7 +149,15 @@
   function watchHeight(head) {
     var copy = head.closest('.species-detail-copy');
     if (!copy) return;
-    var run = function () { if (copy.isConnected) requestAnimationFrame(function () { fitHeight(copy); }); };
+    var queued = false;
+    var run = function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        if (copy.isConnected) fitHeight(copy);
+      });
+    };
     if (window.ResizeObserver) new ResizeObserver(run).observe(copy);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
     setTimeout(run, 900);   /* tras la animación de entrada y el efecto de letras */
@@ -212,12 +220,17 @@
     });
 
     if (window.ResizeObserver) {
-      var lastW = -1;
+      var lastW = -1, fitQueued = false;
       new ResizeObserver(function (entries) {
         var w = Math.round(entries[0].contentRect.width);
         if (w === lastW) return;           /* solo si cambia el ANCHO (evita bucles al cambiar el alto) */
         lastW = w;
-        fit(head);
+        if (fitQueued) return;
+        fitQueued = true;
+        requestAnimationFrame(function () {
+          fitQueued = false;
+          if (head.isConnected) fit(head);
+        });
       }).observe(head);
     }
 

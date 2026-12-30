@@ -218,8 +218,18 @@
     window.addEventListener('pointerup', release);
     window.addEventListener('pointercancel', release);
 
-    if (window.ResizeObserver) new ResizeObserver(measure).observe(toggle);
-    else window.addEventListener('resize', measure);
+    var roQueued = false;
+    function scheduleMeasure() {
+      if (roQueued) return;
+      roQueued = true;
+      requestAnimationFrame(function () {
+        roQueued = false;
+        if (!toggle.isConnected) return;
+        measure();
+      });
+    }
+    if (window.ResizeObserver) new ResizeObserver(scheduleMeasure).observe(toggle);
+    else window.addEventListener('resize', scheduleMeasure, { passive: true });
 
     /* Estado inicial sin animación */
     S.from = S.to = activeIndex();

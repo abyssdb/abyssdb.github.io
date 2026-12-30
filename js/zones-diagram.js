@@ -1128,8 +1128,17 @@
         function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
 
         resize();
-        if (window.ResizeObserver) new ResizeObserver(resize).observe(scene);
-        else window.addEventListener('resize', resize);
+        var resizeQueued = false;
+        function scheduleResize() {
+            if (resizeQueued) return;
+            resizeQueued = true;
+            requestAnimationFrame(function () {
+                resizeQueued = false;
+                if (scene.isConnected) resize();
+            });
+        }
+        if (window.ResizeObserver) new ResizeObserver(scheduleResize).observe(scene);
+        else window.addEventListener('resize', scheduleResize, { passive: true });
 
         scene.addEventListener('pointermove', onMove, { passive: true });
         scene.addEventListener('pointerdown', onDown, { passive: true });

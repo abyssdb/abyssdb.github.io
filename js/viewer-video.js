@@ -85,7 +85,15 @@
     st.onload = function () { fitVideo(st); };
     img.addEventListener('load', st.onload);
     if (window.ResizeObserver) {
-      st.ro = new ResizeObserver(function () { fitVideo(st); });   /* también durante la animación de apertura */
+      var fitQueued = false;
+      st.ro = new ResizeObserver(function () {
+        if (fitQueued) return;
+        fitQueued = true;
+        requestAnimationFrame(function () {
+          fitQueued = false;
+          if (st.img === img) fitVideo(st);
+        });
+      });   /* también durante la animación de apertura */
       st.ro.observe(img);
     }
   }
@@ -163,8 +171,21 @@
     st.video = v;
     /* Aparece con un fundido cuando empieza a reproducirse; hasta entonces se ve la imagen de fondo */
     var show = function () { v.classList.add('is-playing'); };
+    var resumeIfStalled = function () {
+      if (st.video !== v || st.mode !== 'video' || !v.paused) return;
+      try { var p = v.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
+    };
     v.addEventListener('playing', show);
     v.addEventListener('timeupdate', show);
+    v.addEventListener('canplay', resumeIfStalled);
+    v.addEventListener('stalled', function () {
+      if (st.video !== v || st.mode !== 'video') return;
+      setTimeout(resumeIfStalled, 600);
+    });
+    v.addEventListener('waiting', function () {
+      if (st.video !== v || st.mode !== 'video') return;
+      setTimeout(resumeIfStalled, 1000);
+    });
 
     v.addEventListener('loadedmetadata', function () {
       if (st.video !== v) return;

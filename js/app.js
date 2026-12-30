@@ -421,9 +421,18 @@
       restoreStage();
     }
   });
-  window.addEventListener('resize', layoutPlain);
-  if (mq.addEventListener) mq.addEventListener('change', layoutPlain);
-  if (window.ResizeObserver) new ResizeObserver(layoutPlain).observe(menuWrap);
+  var layoutQueued = false;
+  function scheduleLayoutPlain() {
+    if (layoutQueued) return;
+    layoutQueued = true;
+    requestAnimationFrame(function () {
+      layoutQueued = false;
+      layout(false);
+    });
+  }
+  window.addEventListener('resize', scheduleLayoutPlain, { passive: true });
+  if (mq.addEventListener) mq.addEventListener('change', scheduleLayoutPlain);
+  if (window.ResizeObserver) new ResizeObserver(scheduleLayoutPlain).observe(menuWrap);
 
   var zoneGrid = document.getElementById('zoneSpeciesGrid');
   var zoneTitle = document.getElementById('zoneTitle');
@@ -900,7 +909,15 @@
     }
     box.addEventListener('scroll', update, { passive: true });
     if (window.ResizeObserver) {
-      var ro = new ResizeObserver(update);
+      var scrollHintQueued = false;
+      var ro = new ResizeObserver(function () {
+        if (scrollHintQueued) return;
+        scrollHintQueued = true;
+        requestAnimationFrame(function () {
+          scrollHintQueued = false;
+          if (box.isConnected) update();
+        });
+      });
       ro.observe(box);
       scrollHintObservers.push(ro);
     }
@@ -1656,7 +1673,18 @@
     };
     speciesList.addEventListener('scroll', updateMoreHint, { passive: true });
     if (collectionMoreRo) { collectionMoreRo.disconnect(); collectionMoreRo = null; }
-    if (window.ResizeObserver) { collectionMoreRo = new ResizeObserver(updateMoreHint); collectionMoreRo.observe(speciesList); }
+    if (window.ResizeObserver) {
+      var moreQueued = false;
+      collectionMoreRo = new ResizeObserver(function () {
+        if (moreQueued) return;
+        moreQueued = true;
+        requestAnimationFrame(function () {
+          moreQueued = false;
+          if (speciesList.isConnected) updateMoreHint();
+        });
+      });
+      collectionMoreRo.observe(speciesList);
+    }
     requestAnimationFrame(updateMoreHint);
   }
 
@@ -2796,8 +2824,16 @@
     placeLettersThumb(0);
     if (window.ResizeObserver) {
       if (lettersResize) lettersResize.disconnect();
+      var lettersQueued = false;
       // Al mostrarse la vista (estaba oculta) o cambiar de tamaño, el indicador se recoloca sin animar.
-      lettersResize = new ResizeObserver(function () { placeLettersThumb(0) });
+      lettersResize = new ResizeObserver(function () {
+        if (lettersQueued) return;
+        lettersQueued = true;
+        requestAnimationFrame(function () {
+          lettersQueued = false;
+          if (indexLetters.isConnected) placeLettersThumb(0);
+        });
+      });
       lettersResize.observe(indexLetters);
     }
   }
@@ -3196,16 +3232,19 @@
   document.querySelectorAll('.menu button:not(.parent):not(.toggle-btn)').forEach(function (b) {
     b.addEventListener('click', function () {
       var zone = b.getAttribute('data-zone');
-      if (zone) {
-        renderZone(zone);
-        showView('zone');
-      } else {
-        var v = b.getAttribute('data-view');
-        var label = b.querySelector('span');
-        if (v === 'species-index') renderSpeciesIndex();
-        showView(v || 'soon', label ? label.textContent.trim() : '');
-      }
+      var v = b.getAttribute('data-view');
+      var label = b.querySelector('span');
+      var labelText = label ? label.textContent.trim() : '';
       if (mq.matches) hideBtn.click();
+      requestAnimationFrame(function () {
+        if (zone) {
+          renderZone(zone);
+          showView('zone');
+        } else {
+          if (v === 'species-index') renderSpeciesIndex();
+          showView(v || 'soon', labelText);
+        }
+      });
     });
   });
 

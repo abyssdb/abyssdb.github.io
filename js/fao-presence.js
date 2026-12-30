@@ -628,12 +628,18 @@
       section.append(box);
       /* El mapa se crea cuando la vista se ve por primera vez (antes mide 0 × 0). */
       if (window.ResizeObserver) {
+        var fpQueued = false;
         var ro = new ResizeObserver(function () {
-          if (!box.isConnected) { ro.disconnect(); return; }
-          if (box.clientWidth > 0 && box.clientHeight > 0) {
-            if (!section._fpInit) initMap(section);
-            else if (section._fpMap) section._fpMap.resize();
-          }
+          if (fpQueued) return;
+          fpQueued = true;
+          requestAnimationFrame(function () {
+            fpQueued = false;
+            if (!box.isConnected) { ro.disconnect(); return; }
+            if (box.clientWidth > 0 && box.clientHeight > 0) {
+              if (!section._fpInit) initMap(section);
+              else if (section._fpMap) section._fpMap.resize();
+            }
+          });
         });
         ro.observe(box);
       } else {

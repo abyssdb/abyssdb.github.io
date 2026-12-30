@@ -77,10 +77,13 @@ await fs.mkdir(CACHE, { recursive: true });
 const videos = files.filter(f => /\.mp4$/i.test(f));
 async function encode(f) {
   const input = await fs.readFile(f);
-  // Los vídeos de especie van sin sonido; el resto conserva el audio
-  const audio = f.includes('species_videos') ? ['-an'] : ['-c:a', 'aac', '-b:a', '96k'];
-  const args = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p',
-    '-vf', "scale='trunc(min(1280,iw)/2)*2':-2", ...audio, '-movflags', '+faststart'];
+  // Los vídeos de especie van sin sonido y máx. 960 px para fluidez en móviles modestos; el resto conserva audio y 1280 px
+  const isSpeciesVideo = f.includes('species_videos');
+  const maxWidth = isSpeciesVideo ? 960 : 1280;
+  const audio = isSpeciesVideo ? ['-an'] : ['-c:a', 'aac', '-b:a', '96k'];
+  const args = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '28',
+    '-profile:v', 'main', '-level', '3.1', '-pix_fmt', 'yuv420p',
+    '-vf', `scale='trunc(min(${maxWidth},iw)/2)*2':-2`, ...audio, '-movflags', '+faststart'];
   const key = createHash('sha1').update(input).update(args.join(' ')).digest('hex');
   const cached = path.join(CACHE, key + '.mp4');
   if (!await fs.access(cached).then(() => true, () => false)) {
@@ -138,8 +141,9 @@ for (const page of files.filter(f => f.endsWith('.html'))) {
   const early = `<script>if(matchMedia('(max-width: 900px), (max-height: 560px)').matches){document.getElementById('menuWrap').classList.add('hidden');var _mb=document.getElementById('openMenuBtn');if(_mb)_mb.classList.add('visible');}</script>`;
   html = html.replace(/<div class="menu-wrap" id="menuWrap">/, tag => tag + early);
 
-  // La foto de «Acerca de» no se ve al entrar: se pide solo cuando hace falta
+  // La foto de «Acerca de» y la imagen del homenaje no se ven al entrar: se piden solo cuando hace falta
   html = html.replace('<img class="about-photo"', '<img class="about-photo" loading="lazy"');
+  html = html.replace('<img class="tribute-image"', '<img class="tribute-image" loading="lazy" decoding="async"');
   // Los scripts no detienen la lectura del HTML y conservan su orden
   html = html.replace(/<script src="(?!https?:)/g, '<script defer src="');
 

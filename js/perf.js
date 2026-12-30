@@ -45,30 +45,63 @@
     } catch (e) { }
   }
 
-  /* Detecta el nivel adecuado según hardware real.
-     En ordenadores con aceleración gráfica normal devuelve 0 (todos los efectos intactos). */
-  function detectLevel() {
+  var HW_LVL = 'abyss-perf-hw-v1';
+  var HW_TS = 'abyss-perf-hw-v1-ts';
+
+  function cachedHwLevel() {
+    try {
+      var ts = Number(localStorage.getItem(HW_TS) || 0);
+      if (!ts || Date.now() - ts >= CADUCA) return -1;
+      var lvl = Number(localStorage.getItem(HW_LVL));
+      return (lvl === 0 || lvl === 1 || lvl === 2) ? lvl : -1;
+    } catch (e) { return -1; }
+  }
+
+  function saveHwLevel(lvl) {
+    try {
+      localStorage.setItem(HW_LVL, String(lvl));
+      localStorage.setItem(HW_TS, String(Date.now()));
+    } catch (e) { }
+  }
+
+  /* Detecta el nivel adecuado según hardware real sin bloquear el <head> con WebGL. */
+  function detectFastLevel() {
     var net = navigator.connection;
     if (net && net.saveData) return 2;
     var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
       (navigator.maxTouchPoints > 1 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-    try {
-      var gl = document.createElement('canvas').getContext('webgl');
-      if (!gl) return 2;                 /* sin aceleración gráfica */
-      var info = gl.getExtension('WEBGL_debug_renderer_info');
-      var name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '') : '';
-      var lose = gl.getExtension('WEBGL_lose_context');
-      if (lose) lose.loseContext();
-      if (/swiftshader|llvmpipe|software|basic render|powervr|ge8\d{3}|mali-4\d\d|mali-t\d+|mali-g31|mali-g51|mali-g52|adreno[^\d]*(3\d\d|4\d\d|50\d|51\d|530|610)\b/i.test(name)) {
-        return 2;
-      }
-    } catch (e) { }
     if (isMobile) {
       if (navigator.deviceMemory && navigator.deviceMemory <= 4) return 2;
       if ((navigator.deviceMemory && navigator.deviceMemory <= 6) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) return 1;
     }
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 1;
     return 0;
+  }
+
+  function probeWebGL() {
+    var lvl = 0;
+    try {
+      var gl = document.createElement('canvas').getContext('webgl');
+      if (!gl) lvl = 2;                 /* sin aceleración gráfica */
+      else {
+        var info = gl.getExtension('WEBGL_debug_renderer_info');
+        var name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '') : '';
+        var lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+        if (/swiftshader|llvmpipe|software|basic render|powervr|ge8\d{3}|mali-4\d\d|mali-t\d+|mali-g31|mali-g51|mali-g52|adreno[^\d]*(3\d\d|4\d\d|50\d|51\d|530|610)\b/i.test(name)) {
+          lvl = 2;
+        }
+      }
+    } catch (e) { }
+    saveHwLevel(lvl);
+    if (lvl > currentLevel) apply(lvl, false);
+  }
+
+  function detectLevel() {
+    var fast = detectFastLevel();
+    var cached = cachedHwLevel();
+    if (cached >= 0) return Math.max(fast, cached);
+    return fast;
   }
 
   /* Mide fotogramas durante 25 s: si hay lag sostenido (<20 FPS) baja un escalón (0→1 o 1→2). */
@@ -109,7 +142,13 @@
   apply(initial, false);
   if (initial >= 2) return;
 
-  function start() { setTimeout(watch, 1500); }
+  function start() {
+    if (cachedHwLevel() < 0) {
+      if (window.requestIdleCallback) window.requestIdleCallback(probeWebGL, { timeout: 1500 });
+      else setTimeout(probeWebGL, 400);
+    }
+    setTimeout(watch, 1500);
+  }
   if (document.readyState === 'complete') start();
   else window.addEventListener('load', start);
 })();
