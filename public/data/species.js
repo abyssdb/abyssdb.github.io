@@ -316,7 +316,7 @@ window.ABYSS_DATA.species = [
     "depth": "50-600m",
     "temperature": "tropical",
     "temperature_en": "tropical",
-    "bioluminescence": true,
+    "bioluminescence": false,
     "range": "demersal",
     "range_en": "demersal",
     "habitat": "Fondos marinos, cerca del lecho",

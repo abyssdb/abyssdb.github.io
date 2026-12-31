@@ -2032,6 +2032,12 @@
     var itemZone = normalizeZone(item.zone);
     var zoneName = zoneConfig[itemZone] ? (zoneWords[zoneConfig[itemZone].labelKey] || item.zone) : item.zone;
     detailKicker.textContent = tx('uiSpeciesProfile');
+    var reportBtn = document.getElementById('speciesReportBtn');
+    if (reportBtn) {
+      reportBtn.dataset.speciesCommon = ownCommonName(item, lang) ? capitalizeFirst(commonName) : '';
+      reportBtn.dataset.speciesLatin = capitalizeFirst(item.latin || '');
+      reportBtn.dataset.speciesZone = zoneName || '';
+    }
     detailTitle.textContent = ownCommonName(item, lang) ? commonName : noOfficialNameText();
     detailTitle.classList.toggle('is-noname', !ownCommonName(item, lang));
     detailTitle.style.display = '';

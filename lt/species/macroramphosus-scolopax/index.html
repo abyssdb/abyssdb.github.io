@@ -3,6 +3,20 @@
 
 <head>
   <meta charset="utf-8">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-00T5NP9EC4"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-00T5NP9EC4', { send_page_view: false });
+  </script>
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "101b9cdror5");
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Macroramphosus scolopax | Scientific name — ABYSSDB</title>
   <meta name="description" content="Macroramphosus scolopax: deep-sea fish of family CENTRISCIDAE in the mesopelagic zone (25-600m). Its snout forms a very long tube ending in a small, toothless…">
@@ -2710,13 +2724,43 @@
             </button>
           </div>
           <div class="contact-mail" id="contactMail" hidden>
-            <code class="contact-address"></code>
-            <div class="contact-actions">
-              <button type="button" data-mail="gmail" data-i18n="contactOpenGmail">Write in Gmail</button>
-              <button type="button" data-mail="app" data-i18n="contactMailApp">Open my email app</button>
-              <button type="button" data-mail="copy" data-i18n="contactCopy">Copy</button>
+            <div class="contact-mail-head">
+              <code class="contact-address"></code>
+              <button type="button" class="contact-copy-btn" data-mail="copy" data-i18n="contactCopy">Copy</button>
             </div>
-            <p class="contact-status" role="status"></p>
+            <form class="contact-form" id="contactForm" novalidate>
+              <div class="contact-form-grid">
+                <label class="contact-field">
+                  <span class="contact-label"><span data-i18n="contactFormName">Name</span> <abbr class="contact-required" aria-hidden="true">*</abbr></span>
+                  <input type="text" id="contactName" name="name" required maxlength="80" autocomplete="name"
+                    placeholder="Your name" data-i18n-placeholder="contactFormNamePlaceholder">
+                </label>
+                <label class="contact-field">
+                  <span class="contact-label"><span data-i18n="contactFormEmail">Your email</span> <abbr class="contact-required" aria-hidden="true">*</abbr></span>
+                  <input type="email" id="contactEmail" name="email" required maxlength="120" autocomplete="email"
+                    placeholder="you@example.com" data-i18n-placeholder="contactFormEmailPlaceholder">
+                </label>
+              </div>
+              <label class="contact-field">
+                <span class="contact-label" data-i18n="contactFormTopic">Topic</span>
+                <select id="contactTopic" name="topic">
+                  <option value="general" data-i18n="contactFormTopicGeneral">General inquiry</option>
+                  <option value="suggestion" data-i18n="contactFormTopicSuggestion">Suggestion or improvement</option>
+                  <option value="error" data-i18n="contactFormTopicError">Report an error</option>
+                  <option value="collab" data-i18n="contactFormTopicCollab">Collaboration</option>
+                  <option value="other" data-i18n="contactFormTopicOther">Other</option>
+                </select>
+              </label>
+              <label class="contact-field">
+                <span class="contact-label"><span data-i18n="contactFormMessage">Message</span> <abbr class="contact-required" aria-hidden="true">*</abbr></span>
+                <textarea id="contactMessage" name="message" rows="4" required
+                  placeholder="Write your message..." data-i18n-placeholder="contactFormMessagePlaceholder"></textarea>
+              </label>
+              <div class="contact-form-foot">
+                <button type="submit" class="contact-submit" id="contactSubmit" data-i18n="contactFormSend">Send message</button>
+              </div>
+            </form>
+            <p class="contact-status" role="status" aria-live="polite"></p>
           </div>
           <div class="contact-social" id="contactSocial" hidden>
             <p class="contact-soon" data-i18n="contactSoon">Coming soon</p>
@@ -2841,7 +2885,15 @@
         <p class="v-kicker"><svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z" />
             <path d="M8 11h.01" />
-          </svg><span id="speciesDetailKicker" data-i18n="uiSpeciesProfile">Species profile</span></p>
+          </svg><span id="speciesDetailKicker" data-i18n="uiSpeciesProfile">Species profile</span><button
+            type="button" class="species-report-btn" id="speciesReportBtn" aria-haspopup="dialog"
+            data-i18n-aria-label="Report an error in this profile" data-i18n-title="Report an error in this profile"
+            aria-label="Reportar un error en esta ficha" title="Reportar un error en esta ficha"><svg
+              viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <path d="M12 9v4" />
+              <path d="M12 17h.01" />
+            </svg><span class="species-report-label" data-i18n="uiReportErrorBtn">Report error</span></button></p>
         <h1 class="v-title" id="speciesDetailTitle">Macroramphosus scolopax</h1>
         <div id="speciesDetailContent"><article class="species-detail-card"><div class="species-detail-media"><img src="../../../public/species_galleries/73.jpeg" alt="Macroramphosus scolopax — deep-sea fish of the mesopelagic zone" decoding="async"></div><div class="species-detail-copy"><div class="species-detail-head"><div class="species-detail-title-row"><p class="species-detail-latin" lang="la">Macroramphosus scolopax</p></div></div><div class="species-detail-meta"><div class="species-meta-item"><span>Zone</span><strong><a href="../../../en/zones/mesopelagic/">Mesopelagic</a></strong></div><div class="species-meta-item"><span>Depth</span><strong>25-600m</strong></div><div class="species-meta-item"><span>Length</span><strong>12-23cm</strong></div><div class="species-meta-item"><span>Weight</span><strong>10-65g</strong></div><div class="species-meta-item"><span>Habitat</span><strong>Sandy bottoms and lower continental shelf/upper slope in subtropical and temperate waters</strong></div><div class="species-meta-item is-wide"><span>Distribution</span><strong>Western Atlantic: Gulf of Maine to Argentina; Eastern Atlantic and Mediterranean; Indo-West Pacific (presence in Somalia to be confirmed)</strong></div><div class="species-meta-item"><span>IUCN</span><strong>LC</strong></div><div class="species-meta-item is-wide"><span>Taxonomy</span><strong>Animalia › Chordata › Actinopterygii › Syngnathiformes › Centriscidae › Macroramphosus</strong></div><div class="species-meta-item is-wide"><span>Notes</span><strong>Its snout forms a very long tube ending in a small, toothless mouth. Its diet also changes as it grows: juveniles feed mainly on copepods and other planktonic invertebrates, while adults consume invertebrates associated with the seabed.</strong></div></div></div></article></div>
       </section>
@@ -2923,10 +2975,12 @@
   <!-- /abyss-locales -->
   <script src="../../../public/data/timeline.js"></script>
   <script src="../../../js/data-loader.js"></script>
+  <script src="../../../js/analytics.js"></script>
   <script src="../../../js/i18n.js"></script>
   <script src="../../../js/sea-canvas.js"></script>
   <script src="../../../js/app.js"></script>
   <script src="../../../js/species-head-more.js"></script>
+  <script src="../../../js/species-report.js"></script>
   <script src="../../../public/data/fao-presence.js"></script>
   <script src="../../../js/fao-presence.js"></script>
   <script src="../../../js/info.js"></script>

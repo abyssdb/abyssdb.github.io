@@ -245,33 +245,149 @@
     });
   }, { passive: true });
 
-  function say(key) {
-    status.textContent = t(key);
+  function say(key, kind) {
+    status.classList.remove('is-error', 'is-success');
+    if (kind === 'error') status.classList.add('is-error');
+    else if (kind === 'success') status.classList.add('is-success');
+    var msg = t(key) || '';
+    if (kind === 'success' && msg) {
+      status.innerHTML = '<span class="contact-status-icon" aria-hidden="true">' + CHECK + '</span><span></span>';
+      status.lastChild.textContent = msg;
+    } else {
+      status.textContent = msg;
+    }
   }
 
   panel.addEventListener('click', function (event) {
     var button = event.target.closest('[data-mail]');
     if (!button || !event.isTrusted) return;
-    var action = button.getAttribute('data-mail');
-    if (action === 'gmail') {
-      window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(address()),
-        '_blank', 'noopener,noreferrer');
-    } else if (action === 'app') {
-      window.location.href = 'mailto:' + address();
-    } else if (navigator.clipboard) {
+    if (button.getAttribute('data-mail') !== 'copy') return;
+    if (navigator.clipboard) {
       navigator.clipboard.writeText(address()).then(
-        function () { say('contactCopied'); },
-        function () { say('contactCopyFail'); });
+        function () { say('contactCopied', 'success'); },
+        function () { say('contactCopyFail', 'error'); });
     } else {
-      say('contactCopyFail');
+      say('contactCopyFail', 'error');
     }
   });
+
+  /* ---------- Formulario propio (envío directo con Web3Forms) ---------- */
+  var ACCESS_KEY = '7976e716-1432-4ddf-b39b-b7efe0419e87';
+  var form = document.getElementById('contactForm');
+  var nameInput = document.getElementById('contactName');
+  var mailInput = document.getElementById('contactEmail');
+  var topicSelect = document.getElementById('contactTopic');
+  var messageInput = document.getElementById('contactMessage');
+  var sendBtn = document.getElementById('contactSubmit');
+
+  if (form && nameInput && mailInput && messageInput && sendBtn) {
+    var honey = make('input');               /* trampa antispam */
+    honey.type = 'text';
+    honey.hidden = true;
+    honey.tabIndex = -1;
+    honey.autocomplete = 'off';
+    form.appendChild(honey);
+
+    var sending = false;
+
+    [nameInput, mailInput, messageInput].forEach(function (el) {
+      el.addEventListener('input', function () {
+        if (status.classList.contains('is-error')) {
+          status.classList.remove('is-error');
+          status.textContent = '';
+        }
+      });
+    });
+
+    /* Evita que atajos globales de la web intercepten teclas al escribir */
+    form.addEventListener('keydown', function (event) {
+      event.stopPropagation();
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!event.isTrusted || sending || honey.value) return;
+
+      var name = nameInput.value.trim();
+      if (!name) {
+        say('contactFormNameRequired', 'error');
+        nameInput.focus({ preventScroll: true });
+        return;
+      }
+
+      var email = mailInput.value.trim();
+      if (!email || !mailInput.checkValidity()) {
+        say('contactFormEmailInvalid', 'error');
+        mailInput.focus({ preventScroll: true });
+        return;
+      }
+
+      var message = messageInput.value.trim();
+      if (message.length < 10) {
+        say('contactFormMessageRequired', 'error');
+        messageInput.focus({ preventScroll: true });
+        return;
+      }
+
+      var topicText = topicSelect && topicSelect.selectedOptions && topicSelect.selectedOptions[0]
+        ? topicSelect.selectedOptions[0].textContent.trim()
+        : '';
+
+      var subject = (t('contactFormSubject') || '[ABYSSDB] {topic} — {name}')
+        .replace('{topic}', topicText || 'Contacto')
+        .replace('{name}', name);
+
+      sending = true;
+      sendBtn.disabled = true;
+      sendBtn.textContent = t('contactFormSending') || 'Enviando…';
+      status.classList.remove('is-error', 'is-success');
+      status.textContent = '';
+
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: ACCESS_KEY,
+          subject: subject,
+          from_name: 'ABYSSDB',
+          name: name,
+          email: email,
+          topic: topicText || '-',
+          message: message
+        })
+      })
+        .then(function (res) {
+          return res.json().then(function (json) {
+            if (!res.ok || !json.success) throw new Error(json.message || String(res.status));
+            return json;
+          });
+        })
+        .then(function () {
+          form.reset();
+          say('contactFormSent', 'success');
+        })
+        .catch(function (error) {
+          console.warn('[contact]', error && error.message ? error.message : error);
+          say('contactFormFail', 'error');
+        })
+        .then(function () {
+          sending = false;
+          sendBtn.disabled = false;
+          sendBtn.textContent = t('contactFormSend') || 'Enviar mensaje';
+        });
+    });
+  }
 
   refreshAll();
   window.addEventListener('load', refreshAll);     /* por si social.js o los textos llegan después */
   window.addEventListener('abyss:languagechange', function () {
+    status.classList.remove('is-error', 'is-success');
     status.textContent = '';
     live.textContent = '';
+    if (sendBtn && !sendBtn.disabled) sendBtn.textContent = t('contactFormSend') || 'Enviar mensaje';
     refreshAll();
   });
 })();

@@ -2097,11 +2097,31 @@ html {
   .species-detail-titlebar .sd-tax-family {
     min-height: 0;
   }
+
+  .species-detail-view > .v-kicker {
+    flex-wrap: wrap;
+    padding-right: 110px;
+  }
 }
 
 /* Móvil en vertical: los dos «volver» en una fila y el paginador debajo.
    Con un solo «volver» visible, ocupa todo el ancho (igual que en la colección). */
 @media (max-width: 600px) {
+  .species-detail-view > .v-kicker {
+    gap: 8px;
+  }
+
+  .species-detail-view .species-report-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    margin-left: 0;
+    justify-content: center;
+  }
+
+  .species-detail-view .species-report-label {
+    display: none;
+  }
   .species-detail-view > .species-detail-nav {
     align-items: stretch !important;
     gap: 8px !important;
