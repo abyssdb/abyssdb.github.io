@@ -302,7 +302,11 @@
   function computeTarget(size) {
     var vw = window.innerWidth, vh = window.innerHeight;
     var small = vw < 640;
-    var padX = small ? 12 : 56, top = small ? 74 : 92, bottom = small ? 84 : 92;
+    var hasCards = !collectionMode && window.abyssCards && window.abyssCards.info();
+    var hasSideCards = hasCards && vw > 900;   /* @media (max-width: 900px) oculta los cromos laterales */
+    var padX = small ? 12 : vw <= 900 ? 28 : 56;
+    var top = small ? 74 : 92;
+    var bottom = (hasCards && vw <= 900) ? 132 : (small ? 84 : 92);
     var aw = vw - padX * 2, ah = vh - top - bottom;
     /* Safari tarda en dar las medidas tras cambiar src: se usan las de la imagen ya precargada */
     var pic = size && size.naturalWidth ? size : img;
@@ -311,9 +315,9 @@
     if (h > ah) { h = ah; w = h * ar; }
     var cap = 2.5;                       /* no ampliar más de 2,5× el tamaño real: evita desenfoque */
     if (pic.naturalWidth && w > nw * cap) { w = nw * cap; h = nh * cap; }
-    /* Con cromos a los lados, la foto deja sitio para ellos */
-    var room = vw - (small ? 24 : 2 * Math.min(264, Math.max(188, vw * .18)) + 112);
-    if (!collectionMode && window.abyssCards && window.abyssCards.info() && !small && w > room) { w = room; h = w / ar; }
+    /* Con cromos a los lados (solo > 900px), la foto deja sitio para ellos */
+    var room = vw - (2 * Math.min(264, Math.max(188, vw * .18)) + 112);
+    if (hasSideCards && w > room) { w = room; h = w / ar; }
     return { l: (vw - w) / 2, t: top + (ah - h) / 2, w: w, h: h };
   }
 
