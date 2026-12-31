@@ -555,7 +555,31 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  filter: saturate(.92) contrast(1.05);
+  /* Sin CSS filter sobre <video>: en GPUs móviles (p. ej. PowerVR GE8320 / Helio G36)
+     un filter fuerza una pasada de shader por fotograma y rompe el overlay por hardware. */
+  transform: translateZ(0);
+}
+
+/* En modo vídeo, pausamos animaciones de fondo y desenfoques pesados para dejar CPU/GPU libres al decodificador */
+.iv[data-iv-mode="video"] .iv-backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background:
+    linear-gradient(180deg, rgba(80, 195, 255, .06), transparent 38%),
+    radial-gradient(ellipse at 50% 46%, rgba(0, 70, 115, .26), transparent 62%),
+    rgba(0, 3, 8, .96);
+}
+
+.iv[data-iv-mode="video"] .iv-particles i {
+  animation-play-state: paused;
+}
+
+.iv[data-iv-mode="video"].is-settled .iv-frame {
+  animation: none;
+}
+
+.iv[data-iv-mode="video"] .iv-frame::before {
+  filter: none;
 }
 
 /* Solo se ve en modo vídeo; la imagen se queda de fondo y el vídeo se superpone */
@@ -572,6 +596,7 @@
   visibility: visible !important;
   opacity: 1 !important;
   display: block !important;
+  filter: none;
 }
 
 .iv-video-btn svg {

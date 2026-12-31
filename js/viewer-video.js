@@ -108,6 +108,7 @@
   function stopWatchdog(st) {
     if (st.watchdog) { clearInterval(st.watchdog); st.watchdog = 0; }
     st.lastTime = -1;
+    st.stuckCount = 0;
   }
 
   function tryPlay(st, v) {
@@ -117,26 +118,37 @@
         v.currentTime = 0;
       }
       var p = v.play();
-      if (p && p.catch) p.catch(function () { });
+      if (p && p.then) {
+        p.then(function () {
+          if (st.video === v && st.mode === 'video') v.classList.add('is-playing');
+        }).catch(function () { });
+      }
     } catch (e) { }
   }
 
   function startWatchdog(st, v) {
     stopWatchdog(st);
     st.lastTime = -1;
+    st.stuckCount = 0;
     st.watchdog = setInterval(function () {
       if (st.video !== v || st.mode !== 'video') { stopWatchdog(st); return; }
       if (document.hidden) return;
       if (v.paused || v.ended) {
+        st.stuckCount = 0;
         tryPlay(st, v);
       } else if (v.readyState >= 2 && st.lastTime >= 0 && v.currentTime === st.lastTime) {
-        /* Algunos decodificadores móviles (p. ej. Helio G36) congelan el bucle sin emitir stalled/ended */
-        try {
-          v.currentTime = (v.duration && isFinite(v.duration) && v.currentTime >= v.duration - 0.2)
-            ? 0
-            : Math.max(0, v.currentTime - 0.05);
-        } catch (e) { }
-        tryPlay(st, v);
+        st.stuckCount += 1;
+        /* Solo actuamos si lleva 2 comprobaciones seguidas parado (3 s): un seek hacia atrás
+           en cada tick obliga a re-decodificar desde el keyframe anterior y agrava el lag. */
+        if (st.stuckCount >= 2) {
+          st.stuckCount = 0;
+          if (v.duration && isFinite(v.duration) && v.currentTime >= v.duration - 0.25) {
+            try { v.currentTime = 0; } catch (e) { }
+          }
+          tryPlay(st, v);
+        }
+      } else {
+        st.stuckCount = 0;
       }
       st.lastTime = v.currentTime;
     }, 1500);
@@ -216,7 +228,10 @@
     st.video = v;
     st.retried = false;
     /* Aparece con un fundido cuando empieza a reproducirse; hasta entonces se ve la imagen de fondo */
-    var show = function () { v.classList.add('is-playing'); };
+    var show = function () {
+      if (st.video !== v || st.mode !== 'video') return;
+      if (!v.classList.contains('is-playing')) v.classList.add('is-playing');
+    };
     var resumeIfNeeded = function () {
       if (st.video !== v || st.mode !== 'video') return;
       if (v.paused || v.ended) tryPlay(st, v);
@@ -301,7 +316,7 @@
     if (st && st.btn.isConnected) return;
 
     if (!st) {
-      st = { iv: iv, btn: null, video: null, img: null, ro: null, onload: null, ready: false, mode: 'image', src: null, watchdog: 0, lastTime: -1, retried: false };
+      st = { iv: iv, btn: null, video: null, img: null, ro: null, onload: null, ready: false, mode: 'image', src: null, watchdog: 0, lastTime: -1, stuckCount: 0, retried: false };
       states.set(iv, st);
       var queued = false;
       var run = function () {
