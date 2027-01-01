@@ -45,8 +45,8 @@
     } catch (e) { }
   }
 
-  var HW_LVL = 'abyss-perf-hw-v1';
-  var HW_TS = 'abyss-perf-hw-v1-ts';
+  var HW_LVL = 'abyss-perf-hw-v2';
+  var HW_TS = 'abyss-perf-hw-v2-ts';
 
   function cachedHwLevel() {
     try {
@@ -64,12 +64,18 @@
     } catch (e) { }
   }
 
+  var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+    !!(navigator.maxTouchPoints > 1 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  var gpuName = '';
+  var model = '';
+  /* Modelos concretos que van mal aunque sus datos no lo indiquen. */
+  var SLOW_MODELS = /TECNO BG7/i;
+
   /* Detecta el nivel adecuado según hardware real sin bloquear el <head> con WebGL. */
   function detectFastLevel() {
     var net = navigator.connection;
     if (net && net.saveData) return 2;
-    var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
-      (navigator.maxTouchPoints > 1 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    if (SLOW_MODELS.test(navigator.userAgent || '')) return 2;
     if (isMobile) {
       if (navigator.deviceMemory && navigator.deviceMemory <= 4) return 2;
       if ((navigator.deviceMemory && navigator.deviceMemory <= 6) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) return 1;
@@ -85,7 +91,8 @@
       if (!gl) lvl = 2;                 /* sin aceleración gráfica */
       else {
         var info = gl.getExtension('WEBGL_debug_renderer_info');
-        var name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '') : '';
+        var name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+        gpuName = name;
         var lose = gl.getExtension('WEBGL_lose_context');
         if (lose) lose.loseContext();
         if (/swiftshader|llvmpipe|software|basic render|powervr|ge8\d{3}|mali-4\d\d|mali-t\d+|mali-g31|mali-g51|mali-g52|adreno[^\d]*(3\d\d|4\d\d|50\d|51\d|530|610)\b/i.test(name)) {
@@ -99,6 +106,8 @@
 
   function detectLevel() {
     var fast = detectFastLevel();
+    /* En móviles la gráfica se mira ya, antes de pintar la página (una vez por semana). */
+    if (isMobile && cachedHwLevel() < 0) probeWebGL();
     var cached = cachedHwLevel();
     if (cached >= 0) return Math.max(fast, cached);
     return fast;
@@ -140,6 +149,28 @@
 
   var initial = Math.max(measuredLevel(), detectLevel());
   apply(initial, false);
+
+  /* Chrome oculta el modelo en el userAgent; hay que pedirlo aparte. */
+  var uaData = navigator.userAgentData;
+  if (uaData && uaData.getHighEntropyValues) {
+    uaData.getHighEntropyValues(['model']).then(function (d) {
+      model = d.model || '';
+      if (SLOW_MODELS.test(model) && currentLevel < 2) apply(2, true);
+    }).catch(function () { });
+  }
+
+  /* Diagnóstico: abrir la web con ?perfinfo muestra qué detecta este dispositivo. */
+  if (/[?&]perfinfo(?=[=&]|$)/.test(location.search)) {
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        alert(JSON.stringify({
+          nivel: currentLevel, modelo: model, memoria: navigator.deviceMemory,
+          nucleos: navigator.hardwareConcurrency, movil: isMobile, grafica: gpuName,
+          userAgent: navigator.userAgent
+        }, null, 1));
+      }, 3000);
+    });
+  }
   if (initial >= 2) return;
 
   function start() {
