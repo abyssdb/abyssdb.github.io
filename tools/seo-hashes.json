@@ -8,11 +8,11 @@
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/es/zonas/mesopelagica/": {
-  "hash": "47e66a5469aa95964d74253e1c7d51ecfac5103f",
+  "hash": "c585e1632e057cfe38a34c6f2f7c477a21cd8a90",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/en/zones/mesopelagic/": {
-  "hash": "d64cd05c1ead25fdd67396d40484fe8b771a55d4",
+  "hash": "9271d96d00b18e4c4b39c78aec34ab42daeae397",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/es/zonas/mesopelagica/fishes-1/": {
@@ -175,16 +175,24 @@
   "hash": "9f5a7f96e0d91468544c167b6f6250347aa7cf3e",
   "date": "2027-01-01"
  },
+ "https://abyssdb.github.io/es/zonas/mesopelagica/fishes-21/": {
+  "hash": "77d509ee6dcddd50638563b997791dc71831437c",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/en/zones/mesopelagic/fishes-21/": {
+  "hash": "f68e81d8d7842788a836f74891b3c8c6acdaa7dd",
+  "date": "2027-01-01"
+ },
  "https://abyssdb.github.io/es/especies/": {
-  "hash": "58e51794547107e87f7eac968eb9b6fb0e32502d",
+  "hash": "360c4ccd0b1c97745ab73058c092b6844249ea8d",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/en/species/": {
-  "hash": "617c8056cbac6948e2f4fe7dec49e96092d998ae",
+  "hash": "473ef337d47d4f4ed5aa1d17779ae3877f14b460",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/lt/species/": {
-  "hash": "ded0a9032e8dd01f1cea6a82da0a34e1fda7f376",
+  "hash": "fb23bba7a0335835cf2bb4cfa108b8d24e506e34",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/es/especies/mixino-marron/": {
@@ -764,15 +772,15 @@
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/es/especies/lycodes-tanakae/": {
-  "hash": "2f02bf430e0a5fd8a882b2bcadd7a2b3ce3e3c49",
+  "hash": "a5a5953f4e7598a0a33ad1931342732200ac2960",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/en/species/tanakas-eelpout/": {
-  "hash": "b8a476b46912f5fcc415a63e01a321f5778dbfcf",
+  "hash": "3f2f1e5d2ebc470973f89aebfe805901da6614ad",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/lt/species/lycodes-tanakae/": {
-  "hash": "fe2bdb1c34e3f589e8ed16b89affd0c9690d2e56",
+  "hash": "94471b76eec51d1d6b309d6dc44857292798b3d6",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/es/especies/platija-pelicano/": {
@@ -1064,15 +1072,15 @@
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/es/especies/lycenchelys-maculata/": {
-  "hash": "ced1fdfae2c2bba49fe82818eaadeeca323726ac",
+  "hash": "92e3f672f98c35a0fd610ac8383d3ecd36a79ef5",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/en/species/lycenchelys-maculata/": {
-  "hash": "c5206331886767724ffe4c3e15898fe8b863b9af",
+  "hash": "258576cda113c2f88c0b2660c6a3315a24ac34b8",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/lt/species/lycenchelys-maculata/": {
-  "hash": "c727440af4ad9ab25649cd2cab44486af2a62c00",
+  "hash": "14f2f286189f93080dbc56ece64d3d73a654f419",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/es/especies/anguila-japonesa/": {
@@ -1085,6 +1093,54 @@
  },
  "https://abyssdb.github.io/lt/species/anguilla-japonica/": {
   "hash": "a2020af12fdc933c78f81bda2617e233023eefd6",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/es/especies/synchiropus-altivelis/": {
+  "hash": "62558ff6359459527cf254f93a22fa0a3d108976",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/en/species/highfin-bigeye-dragonet/": {
+  "hash": "cbf5a01c4869b5b8281a02bf9a22ce44f3b5c84d",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/lt/species/synchiropus-altivelis/": {
+  "hash": "b9b4ba7026749e95458de8db369c6eb7b5556aa9",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/es/especies/centrodraco-otohime/": {
+  "hash": "b0b20171811260b6f71c283d1491cb799ba8c6a6",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/en/species/centrodraco-otohime/": {
+  "hash": "bb287710481eca100c9e5735948707d5aeaca7c9",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/lt/species/centrodraco-otohime/": {
+  "hash": "526f99acacbecf79007b24cf3636aec09a61312c",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/es/especies/bathymaster-signatus/": {
+  "hash": "faa688699fa242742fed2020f44e3f9ecbf3f635",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/en/species/searcher/": {
+  "hash": "dcf8cd60ef0dee0c0316a961e0174365f87edcac",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/lt/species/bathymaster-signatus/": {
+  "hash": "ee74d81390a65957ebd24d11933e50c944be0ee9",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/es/especies/lycenchelys-aurantiaca/": {
+  "hash": "eeda1edb0e1edcea36c05a19e7da73209a2ec046",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/en/species/lycenchelys-aurantiaca/": {
+  "hash": "41a849fce00f5f02133594348c8bede620c9dd7c",
+  "date": "2027-01-01"
+ },
+ "https://abyssdb.github.io/lt/species/lycenchelys-aurantiaca/": {
+  "hash": "9bfbea2ba9e1bf315ce7872f37c91ad2ca48b01b",
   "date": "2027-01-01"
  },
  "https://abyssdb.github.io/es/archivo/": {
