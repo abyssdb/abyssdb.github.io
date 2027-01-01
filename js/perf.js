@@ -3,11 +3,11 @@
    · lite=1: término medio (html.perf-lite; reduce filtros/partículas manteniendo efectos).
    · lite=2 (o true): máximo rendimiento (html.perf-lite + html.perf-ultra; para móviles
      como TECNO BG7 / Helio G36 / PowerVR GE8320).
-   Solo para pruebas (no se recuerda): ?lite=0, ?lite=1 o ?lite=2. */
+   El nivel detectado se muestra en la dirección (?lite=N). */
 (function () {
   'use strict';
-  var AUTO_LVL = 'abyss-perf-auto-v3';   /* nivel guardado por medición real */
-  var AUTO_TS = 'abyss-perf-auto-v3-ts'; /* fecha en que se guardó */
+  var AUTO_LVL = 'abyss-perf-auto-v4';   /* nivel guardado por medición real */
+  var AUTO_TS = 'abyss-perf-auto-v4-ts'; /* fecha en que se guardó */
   var CADUCA = 7 * 24 * 60 * 60 * 1000;  /* a la semana se vuelve a medir */
   var root = document.documentElement;
   var currentLevel = 0;
@@ -27,9 +27,22 @@
     } catch (e) { return 0; }
   }
 
+  /* lite=N en la dirección solo muestra el nivel detectado: el que traiga el enlace se ignora
+     y cada dispositivo se comprueba al abrirlo. */
+  function showInUrl(level) {
+    var parts = location.search.slice(1).split('&').filter(function (p) {
+      return p && !/^(lite|auto)(=|$)/.test(p);   /* "auto": limpia enlaces antiguos */
+    });
+    parts.push('lite=' + level);
+    try {
+      history.replaceState(history.state, '', location.pathname + '?' + parts.join('&') + location.hash);
+    } catch (e) { }
+  }
+
   function apply(level, save) {
     level = level === 2 ? 2 : (level === 1 ? 1 : 0);
     currentLevel = level;
+    showInUrl(level);
     window.ABYSS_PERF_LEVEL = level;
     root.classList.toggle('perf-lite', level >= 1);
     root.classList.toggle('perf-ultra', level >= 2);
@@ -78,7 +91,10 @@
     if (SLOW_MODELS.test(navigator.userAgent || '')) return 2;
     if (isMobile) {
       if (navigator.deviceMemory && navigator.deviceMemory <= 4) return 2;
-      if ((navigator.deviceMemory && navigator.deviceMemory <= 6) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) return 1;
+      /* Safari en iPhone/iPad no informa de la memoria y limita los núcleos que declara: no se
+         juzga por ellos. Si alguno va lento de verdad, la medición de fotogramas lo baja. */
+      var isApple = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent || '');
+      if (!isApple && ((navigator.deviceMemory && navigator.deviceMemory <= 6) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4))) return 1;
     }
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 1;
     return 0;
@@ -138,13 +154,6 @@
       if (now < end) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
-  }
-
-  var forced = /[?&]lite=(0|1|2|true|false)(?=&|$)/.exec(location.search);
-  if (forced) {
-    var v = forced[1];
-    apply((v === '2' || v === 'true') ? 2 : (v === '1' ? 1 : 0), false);
-    return;
   }
 
   var initial = Math.max(measuredLevel(), detectLevel());
