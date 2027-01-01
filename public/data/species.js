@@ -2035,6 +2035,114 @@ window.ABYSS_DATA.species = [
     "marker": { "x": 79.8, "y": 73.5 },
     "img_specie": "./public/species_galleries/75.jpeg",
     "id": "75"
+  },
+  {
+    "nombre": "-",
+    "name": "highfin bigeye dragonet",
+    "latin": "Synchiropus altivelis",
+    "notes_es": "",
+    "notes_en": "",
+    "taxonomy": "Animalia › Chordata › Actinopterygii › Callionymiformes › Callionymidae › Synchiropus",
+    "length": "12-17cm",
+    "weight": "15-55g",
+    "depth": "70-600m",
+    "temperature": "aguas profundas",
+    "temperature_en": "deep water",
+    "bioluminescence": false,
+    "range": "batidemersal",
+    "range_en": "bathydemersal",
+    "habitat": "Talud continental y fondos profundos",
+    "habitat_en": "Continental slope and deep bottom",
+    "zone": "mesopelágica",
+    "distribucion": "Indo-Pacífico: Seychelles, Indonesia, noroeste de Australia y desde el sur de Japón hasta el norte del mar de China Meridional",
+    "distribucion_en": "Indo-Pacific: Seychelles, Indonesia, northwestern Australia, and from southern Japan to the northern South China Sea",
+    "IUCN": "NE",
+    "IUCN_date": "-",
+    "image": "./public/galleries/mesopelagic/fishes_21.jpg",
+    "marker": { "x": 0, "y": 0 },
+    "img_specie": "./public/species_galleries/76.jpeg",
+    "id": "76"
+  },
+  {
+    "nombre": "-",
+    "name": "-",
+    "latin": "Centrodraco otohime",
+    "notes_es": "Draconétido de aguas profundas restringido a la dorsal Kyushu-Palau; datos de biología reproductiva y dieta sin confirmar en las fuentes consultadas.",
+    "notes_en": "Deepwater draconettid restricted to the Kyushu-Palau Ridge; reproductive biology and diet details unconfirmed in the consulted sources.",
+    "taxonomy": "Animalia › Chordata › Actinopterygii › Callionymiformes › Draconettidae › Centrodraco",
+    "length": "9-13cm",
+    "weight": "5-15g",
+    "depth": "200-350m",
+    "temperature": "aguas profundas ",
+    "temperature_en": "deep water",
+    "bioluminescence": false,
+    "range": "batidemersal",
+    "range_en": "bathydemersal",
+    "habitat": "Talud continental y dorsales submarinas profundas",
+    "habitat_en": "Continental slope and deep submarine ridges",
+    "zone": "mesopelágica",
+    "distribucion": "Pacífico Noroccidental: dorsal oceánica Kyushu-Palau",
+    "distribucion_en": "Northwest Pacific: Kyushu-Palau Ridge",
+    "IUCN": "NE",
+    "IUCN_date": "-",
+    "image": "./public/galleries/mesopelagic/fishes_21.jpg",
+    "marker": { "x": 0, "y": 0 },
+    "img_specie": "./public/species_galleries/77.jpeg",
+    "id": "77"
+  },
+  {
+    "nombre": "-",
+    "name": "searcher",
+    "latin": "Bathymaster signatus",
+    "notes_es": "Batimastérido demersal de aguas frías del Pacífico Norte; datos de reproducción, dieta y límites árticos pendientes de contraste directo.",
+    "notes_en": "Demersal North Pacific bathymasterid from cold waters; reproduction, diet, and Arctic boundary limits pending direct verification.",
+    "taxonomy": "Animalia › Chordata › Actinopterygii › Perciformes › Bathymasteridae › Bathymaster",
+    "length": "30-40cm",
+    "weight": "250-650g",
+    "depth": "0-825m",
+    "temperature": "polar",
+    "temperature_en": "polar",
+    "bioluminescence": false,
+    "range": "demersal",
+    "range_en": "demersal",
+    "habitat": "Fondos marinos demersales de plataforma y talud superior en aguas frías",
+    "habitat_en": "Demersal shelf and upper slope bottoms in cold waters",
+    "zone": "mesopelágica",
+    "distribucion": "Pacífico Norte (con menciones de límite ártico por verificar): desde Japón (incluyendo Hokkaido) y el mar de Ojotsk hasta Kamchatka, islas Comandante, Rusia y Washington (EE. UU.)",
+    "distribucion_en": "North Pacific (Arctic boundary mentions to be verified): from Japan (including Hokkaido) and the Sea of Okhotsk to Kamchatka, Commander Islands, Russia, and Washington (USA)",
+    "IUCN": "NE",
+    "IUCN_date": "-",
+    "image": "./public/galleries/mesopelagic/fishes_21.jpg",
+    "marker": { "x": 0, "y": 0 },
+    "img_specie": "./public/species_galleries/78.jpeg",
+    "id": "78"
+  },
+  {
+    "nombre": "-",
+    "name": "-",
+    "latin": "Lycenchelys aurantiaca",
+    "notes_es": "Zoárcido batidemersal de aguas profundas del Pacífico Noroccidental; datos de biología reproductiva y dieta pendientes de contraste directo.",
+    "notes_en": "Bathydemersal zoarcid from deep waters of the Northwestern Pacific; reproductive biology and diet details pending direct verification.",
+    "taxonomy": "Animalia › Chordata › Actinopterygii › Perciformes › Zoarcidae › Lycenchelys",
+    "length": "13-15cm",
+    "weight": "4-6g",
+    "depth": "500-700m",
+    "temperature": "aguas profundas",
+    "temperature_en": "deep water",
+    "bioluminescence": false,
+    "range": "batidemersal",
+    "range_en": "bathydemersal",
+    "habitat": "Talud continental y fondos profundos",
+    "habitat_en": "Continental slope and deep bottom",
+    "zone": "mesopelágica",
+    "distribucion": "Pacífico Noroccidental: Japón (corrigiendo 'noreste' por noroeste del Pacífico)",
+    "distribucion_en": "Northwest Pacific: Japan",
+    "IUCN": "NE",
+    "IUCN_date": "-",
+    "image": "./public/galleries/mesopelagic/fishes_21.jpg",
+    "marker": { "x": 0, "y": 0 },
+    "img_specie": "./public/species_galleries/79.jpeg",
+    "id": "79"
   }
 ];
 /*
@@ -2044,13 +2152,13 @@ window.ABYSS_DATA.species = [
  */
 window.ABYSS_DATA.temperatureRanges = {
   /* c = [color inicial, color final] del tramo; cada categoría tiene su propio color */
-  "ártico":          { min: -2, max: 5,  c: ["#e6f8ff", "#8fdcff"] },   /* hielo */
-  "polar":           { min: -2, max: 5,  c: ["#7a6bff", "#c08cff"] },   /* violeta */
-  "aguas profundas": { min: -1, max: 4,  c: ["#1747d6", "#2f9bff"] },   /* azul profundo */
-  "boreal":          { min: 0,  max: 10, c: ["#14a88f", "#5be3a8"] },   /* verde azulado */
-  "templado":        { min: 8,  max: 20, c: ["#8fdc3a", "#e4ea3c"] },   /* verde lima */
-  "subtropical":     { min: 18, max: 25, c: ["#ffb02e", "#ff8a2e"] },   /* naranja */
-  "tropical":        { min: 20, max: 30, c: ["#ff3d5a", "#ff3da0"] }    /* rojo-magenta */
+  "ártico": { min: -2, max: 5, c: ["#e6f8ff", "#8fdcff"] },   /* hielo */
+  "polar": { min: -2, max: 5, c: ["#7a6bff", "#c08cff"] },   /* violeta */
+  "aguas profundas": { min: -1, max: 4, c: ["#1747d6", "#2f9bff"] },   /* azul profundo */
+  "boreal": { min: 0, max: 10, c: ["#14a88f", "#5be3a8"] },   /* verde azulado */
+  "templado": { min: 8, max: 20, c: ["#8fdc3a", "#e4ea3c"] },   /* verde lima */
+  "subtropical": { min: 18, max: 25, c: ["#ffb02e", "#ff8a2e"] },   /* naranja */
+  "tropical": { min: 20, max: 30, c: ["#ff3d5a", "#ff3da0"] }    /* rojo-magenta */
 };
 
 /* Escala (°C) del termómetro de la ficha: de extremo a extremo del tubo. */
