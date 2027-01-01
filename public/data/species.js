@@ -2059,7 +2059,7 @@ window.ABYSS_DATA.species = [
     "IUCN": "NE",
     "IUCN_date": "-",
     "image": "./public/galleries/mesopelagic/fishes_21.jpg",
-    "marker": { "x": 0, "y": 0 },
+    "marker": { "x": 88.1, "y": 64.2 },
     "img_specie": "./public/species_galleries/76.jpeg",
     "id": "76"
   },
@@ -2086,7 +2086,7 @@ window.ABYSS_DATA.species = [
     "IUCN": "NE",
     "IUCN_date": "-",
     "image": "./public/galleries/mesopelagic/fishes_21.jpg",
-    "marker": { "x": 0, "y": 0 },
+    "marker": { "x": 23, "y": 86.6 },
     "img_specie": "./public/species_galleries/77.jpeg",
     "id": "77"
   },
@@ -2113,7 +2113,7 @@ window.ABYSS_DATA.species = [
     "IUCN": "NE",
     "IUCN_date": "-",
     "image": "./public/galleries/mesopelagic/fishes_21.jpg",
-    "marker": { "x": 0, "y": 0 },
+    "marker": { "x": 69.7, "y": 44.9 },
     "img_specie": "./public/species_galleries/78.jpeg",
     "id": "78"
   },
@@ -2140,7 +2140,7 @@ window.ABYSS_DATA.species = [
     "IUCN": "NE",
     "IUCN_date": "-",
     "image": "./public/galleries/mesopelagic/fishes_21.jpg",
-    "marker": { "x": 0, "y": 0 },
+    "marker": { "x": 60.7, "y": 58.7 },
     "img_specie": "./public/species_galleries/79.jpeg",
     "id": "79"
   },
@@ -2167,7 +2167,7 @@ window.ABYSS_DATA.species = [
     "IUCN": "NT",
     "IUCN_date": "2009",
     "image": "./public/galleries/mesopelagic/fishes_22.jpg",
-    "marker": { "x": 0, "y": 0 },
+    "marker": { "x": 90.9, "y": 27.6 },
     "img_specie": "./public/species_galleries/80.jpeg",
     "id": "80"
   },
@@ -2188,13 +2188,13 @@ window.ABYSS_DATA.species = [
     "range_en": "demersal",
     "habitat": "Fondos blandos de plataforma y talud en aguas tropicales",
     "habitat_en": "Soft shelf and slope bottoms in tropical waters",
-    "zone": "bentónica / demersal",
+    "zone": "mesopelágica",
     "distribucion": "Indo-Pacífico",
     "distribucion_en": "Indo-Pacific",
     "IUCN": "LC",
     "IUCN_date": "-",
-    "image": "./public/galleries/demersal/fishes_30.jpg",
-    "marker": { "x": 0, "y": 0 },
+    "image": "./public/galleries/mesopelagic/fishes_22.jpg",
+    "marker": { "x": 9.6, "y": 48.9 },
     "img_specie": "./public/species_galleries/81.jpeg",
     "id": "81"
   }
