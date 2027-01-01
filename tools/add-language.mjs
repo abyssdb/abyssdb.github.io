@@ -336,7 +336,6 @@ if (!fs.existsSync(uiOutPath) || force) {
 
 if (withContent) {
   const tlWin = loadWin(path.join(ROOT, 'public/data/timeline.js'));
-  const cdWin = loadWin(path.join(ROOT, 'public/data/collection-descriptions.js'));
   const arWin = loadWin(path.join(ROOT, 'public/data/archive.js'));
 
   // 2) timeline.js
@@ -373,7 +372,7 @@ if (withContent) {
     const collUi = {};
     for (const k of Object.keys(collUiSrc)) collUi[k] = '';
     const collItems = {};
-    for (const k of Object.keys((cdWin.COLLECTION_DESCRIPTIONS && cdWin.COLLECTION_DESCRIPTIONS.collections) || {})) {
+    for (const k of Object.keys((refContent.collections && refContent.collections.items) || {})) {
       const refArr = (refContent.collections && refContent.collections.items && refContent.collections.items[k]) || [];
       collItems[k] = Array.isArray(refArr) ? refArr.map(() => '') : [''];
     }

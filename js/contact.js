@@ -21,15 +21,14 @@
   var status = root.querySelector('.contact-status');
   if (!channelsBox || !panel || !output || !status) return;
 
-  /* La ficha de red de la versión anterior ya no se usa: las tarjetas la sustituyen. */
-  var oldSocial = root.querySelector('.contact-social');
-  if (oldSocial) oldSocial.remove();
+  /* La ficha de red de la versión anterior ya no se usa. */
   if (!panel.id) panel.id = 'contactMail';
 
   function t(key) { return key && window.abyssT ? window.abyssT(key) : ''; }
 
-  function urlOf(name) {
-    var url = (window.ABYSS_SOCIAL || {})[name];
+  function urlOf(name, fallbackUrl) {
+    var social = window.ABYSS_SOCIAL || {};
+    var url = Object.prototype.hasOwnProperty.call(social, name) ? social[name] : fallbackUrl;
     return typeof url === 'string' && url.indexOf('https://') === 0 ? url : '';
   }
 
@@ -40,14 +39,12 @@
 
   /* Datos que se deducen del propio enlace: sin textos escritos aquí. */
   var GENERIC_PATHS = ['channel', 'c', 'user', 'users', 'pages', 'profile.php', 'in', 'company', 'groups', 'people', 'share', 'invite'];
-  var INVITE_HOSTS = ['discord.gg', 'discord.com', 'discordapp.com'];   /* invitaciones: no hay perfil */
 
   function hostOf(url) {
     try { return new URL(url).hostname.replace(/^www\./, ''); } catch (error) { return ''; }
   }
 
   function handleOf(url) {
-    if (INVITE_HOSTS.indexOf(hostOf(url)) >= 0) return '';
     try {
       var segment = decodeURIComponent(new URL(url).pathname.split('/').filter(Boolean)[0] || '');
       if (/^@?[\w.\-]{2,40}$/.test(segment) && GENERIC_PATHS.indexOf(segment.toLowerCase()) < 0) {
@@ -76,6 +73,7 @@
 
   Array.prototype.forEach.call(channelsBox.querySelectorAll('[data-contact]'), function (button, index) {
     var name = button.getAttribute('data-contact');
+    var fallbackUrl = button.getAttribute('data-url') || '';
     var isMail = name === 'email';
     var icon = button.querySelector('svg');
 
@@ -129,7 +127,7 @@
     el.appendChild(handle);
     el.appendChild(foot);
 
-    var card = { name: name, isMail: isMail, el: el, badge: badge, title: title, handle: handle,
+    var card = { name: name, fallbackUrl: fallbackUrl, isMail: isMail, el: el, badge: badge, title: title, handle: handle,
       foot: foot, cta: cta, label: label, copy: copy };
     cards.push(card);
     byName[name] = card;
@@ -143,9 +141,19 @@
   live.setAttribute('aria-live', 'polite');
   channelsBox.insertAdjacentElement('afterend', live);
 
+  /* El panel va siempre justo después de la tarjeta de correo y ocupa todo el ancho.
+     "dense" deja que en escritorio las demás tarjetas sigan en la primera fila. */
+  if (byName.email) {
+    byName.email.el.insertAdjacentElement('afterend', panel);
+    channelsBox.style.gridAutoFlow = 'row dense';
+    panel.style.gridColumn = '1 / -1';
+    panel.style.width = '100%';
+    panel.style.boxSizing = 'border-box';
+  }
+
   /* Rellena una tarjeta con su estado y su idioma actuales. */
   function update(card) {
-    var url = card.isMail ? '' : urlOf(card.name);
+    var url = card.isMail ? '' : urlOf(card.name, card.fallbackUrl);
     var active = card.isMail || !!url;
     var netName = card.isMail ? (t('contactMailName') || card.name)
       : (t('contactNet_' + card.name) || hostOf(url) || card.name);
@@ -206,8 +214,13 @@
     if (card.isMail && event.target.closest('.ch-cta')) {
       mailOpen = !mailOpen;                    /* pulsar de nuevo lo oculta */
       renderMail();
+      /* Al abrir, baja hasta el formulario (sin enfocar, para no abrir el teclado del móvil). */
+      if (mailOpen) {
+        var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        panel.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+      }
     } else if (!card.isMail && event.target.closest('.ch-copy')) {
-      var url = urlOf(card.name);
+      var url = urlOf(card.name, card.fallbackUrl);
       if (!url) return;
       var done = function () {
         live.textContent = t('contactLinkCopied');

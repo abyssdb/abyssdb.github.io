@@ -1,6 +1,6 @@
 /* ================================================================
    LÍNEA TEMPORAL DE LA EXPLORACIÓN — años (índice de hitos)
-   Los textos de cada idioma están en public/data/locales/<lang>.content.js
+   Los textos de cada idioma están en public/data/locales/<lang>/timeline.js
    (timeline.ui y timeline.events[índice]).
    ================================================================ */
 window.TIMELINE_DATA = {

@@ -33,62 +33,53 @@ a,
   --glow-int: 0.2;
   position: fixed;
   left: calc(18px + env(safe-area-inset-left, 0px));
-  top: 50%;
+  top: calc(18px + env(safe-area-inset-top, 0px));
   width: 224px;
-  transform: translateY(-50%);
+  max-height: calc(100dvh - 36px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: none;
   z-index: 2;
-  transition: transform .45s cubic-bezier(.3, .8, .2, 1), opacity .35s ease;
+  will-change: transform, opacity;
+  transition: transform .36s cubic-bezier(.22, .61, .36, 1), opacity .28s ease;
 }
 
 .menu-logo {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 12px);
+  position: relative;
   display: block;
-  width: 80%;
+  width: clamp(112px, 18dvh, 176px);
   height: auto;
   max-width: 80%;
+  margin-bottom: 12px;
+  flex: none;
   padding: 4px;
   border: 1px solid rgb(51, 114, 153);
   border-radius: 22px;
-  transform: translateX(-50%);
   object-fit: contain;
   background: linear-gradient(180deg, rgba(3, 17, 29, .88), rgba(1, 6, 12, .94));
   animation: menuLogoBlueGlow 12s ease-in-out infinite alternate;
   pointer-events: auto;
   cursor: url('../public/cursor/cursor_hover.cur'), pointer;
   transition:
-    width .4s cubic-bezier(.3, .8, .2, 1),
-    max-width .4s cubic-bezier(.3, .8, .2, 1),
-    bottom .4s cubic-bezier(.3, .8, .2, 1),
-    padding .4s cubic-bezier(.3, .8, .2, 1),
-    border-radius .4s cubic-bezier(.3, .8, .2, 1);
+    width .32s cubic-bezier(.22, .61, .36, 1),
+    margin-bottom .32s cubic-bezier(.22, .61, .36, 1),
+    padding .32s cubic-bezier(.22, .61, .36, 1),
+    border-radius .32s cubic-bezier(.22, .61, .36, 1);
 }
 
 .menu-wrap.has-zones-open .menu-logo,
 .menu-wrap:has(.group.open) .menu-logo {
-  width: 55%;
-  max-width: 140px;
-  bottom: calc(100% + 8px);
-  padding: 3.5px;
-  border-radius: 18px;
+  width: clamp(80px, 12dvh, 124px);
+  margin-bottom: 8px;
+  padding: 3px;
+  border-radius: 16px;
 }
 
 .menu-wrap.hidden {
-  transform: translate(calc(-100% - 48px), -50%);
+  transform: translateX(calc(-100% - 48px));
   opacity: 0;
   pointer-events: none;
-}
-
-.menu-backlight {
-  position: absolute;
-  inset: -42px;
-  border-radius: 64px;
-  pointer-events: none;
-  z-index: -1;
-  background: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), rgba(var(--neon-bright), calc(0.08 + var(--glow-int) * 0.12)), rgba(var(--neon), 0.03) 55%, transparent 85%);
-  filter: blur(32px);
-  transition: opacity .3s ease;
 }
 
 .menu {
@@ -101,6 +92,7 @@ a,
   gap: 2px;
   border-radius: 30px;
   border: 1px solid transparent;
+  transform: translateZ(0);
   background:
     linear-gradient(145deg, rgba(220, 240, 250, .028) 0%, transparent 25%) padding-box,
     linear-gradient(180deg, #02060b 0%, #01050c 52%, #020914 100%) padding-box,
@@ -116,7 +108,15 @@ a,
     inset 14px 0 22px rgba(0, 0, 0, .7),
     inset -6px 0 14px rgba(0, 0, 0, .5),
     inset 0 -4px 14px rgba(var(--neon), .08);
-  overflow: hidden;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.menu::-webkit-scrollbar {
+  display: none;
 }
 
 .menu::before {
@@ -194,12 +194,13 @@ a,
   place-items: center;
   opacity: 0;
   pointer-events: none;
+  will-change: transform, opacity;
   box-shadow:
     0 6px 18px rgba(0, 0, 0, .9),
     0 0 16px rgba(var(--neon), .55),
     0 0 32px rgba(var(--neon), .25),
     inset 0 0 12px rgba(var(--neon), .25);
-  transition: opacity .35s ease, transform .4s cubic-bezier(.3, .8, .2, 1), color .25s, box-shadow .3s ease;
+  transition: opacity .28s ease, transform .34s cubic-bezier(.22, .61, .36, 1), color .2s;
 }
 
 .menu-open-btn.visible {
@@ -249,11 +250,11 @@ a,
   text-align: left;
   cursor: url('../public/cursor/cursor_hover.cur'), pointer;
   transition:
-    color .25s,
-    background-color .25s,
-    text-shadow .3s ease,
-    border-color .3s ease,
-    box-shadow .3s ease;
+    color .18s ease,
+    background-color .18s ease,
+    text-shadow .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease;
   position: relative;
   z-index: 1;
   display: flex;
@@ -359,10 +360,37 @@ a,
   text-shadow: 0 0 14px rgba(var(--neon-bright), .85);
 }
 
+.group.is-zones-focus > .parent,
+.group.is-zones-focus > .parent:hover {
+  color: #ffffff;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  animation: none;
+  text-shadow: 0 0 8px #fff, 0 0 16px rgba(var(--neon-bright), .9), 0 0 28px rgba(var(--neon), .7);
+}
+
+.group.is-zones-focus > .parent svg {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px rgba(var(--neon-bright), .9)) drop-shadow(0 0 22px rgba(var(--neon), .9));
+}
+
+.menu:has(.group.is-zones-focus) button[aria-current="true"]:not(:hover) {
+  color: #8fa6ad;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0));
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(180, 230, 255, .1);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+.menu:has(.group.is-zones-focus) button[aria-current="true"]:not(:hover) svg {
+  opacity: .85;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .95));
+}
+
 .sub {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows .35s ease;
+  transition: grid-template-rows .26s cubic-bezier(.22, .61, .36, 1);
 }
 
 .group.open .sub {
@@ -379,7 +407,7 @@ a,
   border-left: 1px solid transparent;
   border-image: linear-gradient(180deg, rgba(var(--neon-bright), .85), rgba(var(--neon), .1)) 1;
   visibility: hidden;
-  transition: visibility 0s .35s;
+  transition: visibility 0s .26s;
 }
 
 .group.open .sub-inner {

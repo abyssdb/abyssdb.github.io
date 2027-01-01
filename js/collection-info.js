@@ -1,9 +1,9 @@
 /* ================================================================
    Descripción de colección — botón "Leer descripción" en la ficha de colección.
-   Lee window.COLLECTION_DESCRIPTIONS (public/data/collection-descriptions.js, ES/EN)
-   y se engancha a #collectionDetailContent sin tocar app.js.
-   La colección se identifica por el nombre de su imagen (sin extensión),
-   por la clave del JS o por cualquier valor de "match".
+   Lee las descripciones desde public/data/locales/<lang>/collections.js
+   (window.TRANSLATIONS.content[lang].collections) y se engancha a
+   #collectionDetailContent sin tocar app.js.
+   La colección se identifica por el nombre de su imagen (sin extensión).
    Al cambiar de idioma los textos se transforman con un efecto de letras.
    ================================================================ */
 (() => {
@@ -12,10 +12,6 @@
   const host = document.getElementById('collectionDetailContent');
   if (!host) return;
 
-  const data = window.COLLECTION_DESCRIPTIONS || { ui: {}, collections: {} };
-  if (!window.COLLECTION_DESCRIPTIONS) console.warn('[collection-info] Falta public/data/collection-descriptions.js');
-
-  const collections = data.collections || {};
   const opened = new Set();
   let queued = false;
   /* La descripción abierta solo se conserva al cambiar de idioma (la ficha se vuelve a pintar).
@@ -33,16 +29,14 @@
     for (const c of getChain()) {
       const ov = content[c] && content[c].collections && content[c].collections.ui && content[c].collections.ui[key];
       if (ov) return ov;
-      if (data.ui && data.ui[c] && data.ui[c][key]) return data.ui[c][key];
     }
     return '';
   };
 
-  const paragraphs = (entry, collKey) => {
+  const paragraphs = (collKey) => {
     const content = getContent();
     for (const c of getChain()) {
-      const ov = collKey && content[c] && content[c].collections && content[c].collections.items && content[c].collections.items[collKey];
-      const raw = ov || (entry && entry[c]);
+      const raw = collKey && content[c] && content[c].collections && content[c].collections.items && content[c].collections.items[collKey];
       if (raw && (!Array.isArray(raw) || raw.length)) {
         return Array.isArray(raw) ? raw : String(raw).split(/\n{2,}/);
       }
@@ -77,19 +71,23 @@
     }
   };
 
-  const findEntry = (card) => {
+  const findKey = (card) => {
     const img = card.querySelector('.species-collection-detail-media img');
     const stem = img ? norm(stemOf(img.getAttribute('src'))) : '';
     const seen = new Set(stem ? [stem] : []);
     [card, host, host.parentElement].forEach((el) => {
       if (el && el.dataset) Object.values(el.dataset).forEach((v) => seen.add(norm(v)));
     });
-    for (const key of Object.keys(collections)) {
-      const names = [key].concat(collections[key].match || []).map(norm);
-      if (names.some((n) => seen.has(n))) return { key, entry: collections[key] };
+    const content = getContent();
+    for (const c of getChain()) {
+      const items = content[c] && content[c].collections && content[c].collections.items;
+      if (!items) continue;
+      for (const key of Object.keys(items)) {
+        if (seen.has(norm(key))) return key;
+      }
     }
     console.info('[collection-info] Sin descripción para esta colección. Imagen detectada:', stem || '(ninguna)');
-    return null;
+    return '';
   };
 
   const ICON_BOOK =
@@ -124,12 +122,14 @@
     body.classList.toggle('is-scrollable', max > 1);
   };
 
-  const fill = (card, entry, animate) => {
+  const fill = (card, animate) => {
     const open = card.classList.contains('ci-desc-open');
     const overlay = card.querySelector('.ci-overlay');
     if (!overlay) return;
     const key = card.dataset.ciKey || '';
-    const list = entry ? paragraphs(entry, key) : [ui('empty')];
+    const paras = key ? paragraphs(key) : [];
+    const hasDesc = paras.length > 0;
+    const list = hasDesc ? paras : [ui('empty')];
 
     setText(card.querySelector('.ci-toggle-label'), ui('show'), animate && !open);
     setText(overlay.querySelector('.ci-title-text'), ui('title'), animate && open);
@@ -137,7 +137,7 @@
     setText(overlay.querySelector('.ci-hint'), ui('hint'), animate && open);
 
     overlay.setAttribute('aria-label', ui('region'));
-    overlay.classList.toggle('is-empty', !entry);
+    overlay.classList.toggle('is-empty', !hasDesc);
 
     const text = overlay.querySelector('.ci-text');
     const current = text.querySelectorAll('p');
@@ -157,7 +157,7 @@
     requestAnimationFrame(() => updateProgress(card));
   };
 
-  const build = (card, key, entry) => {
+  const build = (card, key) => {
     key = key || '';
     const block = document.createElement('div');
     block.className = 'ci-block';
@@ -221,7 +221,7 @@
     const heading = copy.querySelector('.species-collection-detail-heading');
     if (heading) heading.after(block); else copy.prepend(block);
 
-    fill(card, entry, false);
+    fill(card, false);
     if (preserveOpen && opened.has(key)) setOpen(true, false);
     else opened.delete(key);
 
@@ -239,14 +239,9 @@
   const scan = () => {
     queued = false;
     const cards = host.querySelectorAll('.species-collection-detail-card');
-    if (cards.length && !host.dataset.ciLogged) {
-      host.dataset.ciLogged = '1';
-      console.info('[collection-info] Ficha de colección detectada. Claves en el JS:', Object.keys(collections));
-    }
     cards.forEach((card) => {
       if (card.querySelector('.ci-overlay')) return;
-      const found = findEntry(card);
-      build(card, found ? found.key : '', found ? found.entry : null);
+      build(card, findKey(card));
     });
   };
 
@@ -258,7 +253,7 @@
 
   const relabel = (animate) => {
     host.querySelectorAll('.ci-card').forEach((card) => {
-      fill(card, collections[card.dataset.ciKey] || null, animate);
+      fill(card, animate);
     });
   };
 

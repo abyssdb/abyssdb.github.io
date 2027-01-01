@@ -35,7 +35,6 @@ loadScriptWindow('public/data/species.js', win);
 if (fs.existsSync(path.join(ROOT, 'public/data/languages.js'))) loadScriptWindow('public/data/languages.js', win);
 loadScriptWindow('public/data/timeline.js', win);
 loadScriptWindow('public/data/archive.js', win);
-loadScriptWindow('public/data/collection-descriptions.js', win);
 if (fs.existsSync(path.join(ROOT, 'public/data/social.js'))) loadScriptWindow('public/data/social.js', win);
 
 const registry = win.ABYSS_LANGUAGES || { defaultLanguage: 'es', fallbackLanguage: 'en', xDefaultLanguage: 'en', languages: [] };
@@ -46,7 +45,7 @@ const FALLBACK_LANG = registry.fallbackLanguage || 'en';
 
 /* Perfiles de las redes (public/data/social.js) para el dato estructurado «sameAs». */
 const SAME_AS = Object.values(win.ABYSS_SOCIAL || {})
-  .filter((u) => typeof u === 'string' && u.startsWith('https://') && !/^https:\/\/(discord\.gg|(www\.)?discord(app)?\.com)\//i.test(u));
+  .filter((u) => typeof u === 'string' && u.startsWith('https://'));
 
 const speciesList = (win.ABYSS_DATA && win.ABYSS_DATA.species) || [];
 const translations = {};
@@ -145,7 +144,6 @@ function xDefaultFromMap(alternates) {
 
 const timeline = win.TIMELINE_DATA || { ui: {}, events: [] };
 const archive = win.ARCHIVE_DATA || { tags: {}, entries: [] };
-const collDescs = win.COLLECTION_DESCRIPTIONS || { ui: {}, collections: {} };
 
 // Merge species overlays from content.<lang>.species
 if (Object.keys(trContent).length) {
@@ -856,11 +854,9 @@ for (const zKey of ZONE_ORDER) {
       const ogImg = `${SITE_ORIGIN}/${imgRel}`;
 
       const stem = imgRel.split('/').pop().replace(/\.[^.]+$/, '');
-      const descEntry = collDescs.collections && collDescs.collections[stem];
       let descParas = [];
       for (const c of fallbackChain(lang)) {
-        const ov = trContent[c] && trContent[c].collections && trContent[c].collections.items && trContent[c].collections.items[stem];
-        const raw = (ov && ov.length) ? ov : (descEntry && descEntry[c]);
+        const raw = trContent[c] && trContent[c].collections && trContent[c].collections.items && trContent[c].collections.items[stem];
         if (raw && raw.length) { descParas = Array.isArray(raw) ? raw : [String(raw)]; break; }
       }
       const descText = descParas.join(' ');

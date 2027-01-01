@@ -3328,15 +3328,26 @@
   });
 
   var stageRect = null;
+  var stageMoveRaf = 0;
+  var stageMoveX = 0;
+  var stageMoveY = 0;
   window.addEventListener('resize', function () { stageRect = null; }, { passive: true });
   stage.addEventListener('pointerenter', function () { stageRect = stage.getBoundingClientRect(); }, { passive: true });
   stage.addEventListener('pointermove', function (e) {
-    var r = stageRect || (stageRect = stage.getBoundingClientRect());
-    stage.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-    stage.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (e.pointerType === 'touch') return;
+    stageMoveX = e.clientX;
+    stageMoveY = e.clientY;
+    if (stageMoveRaf) return;
+    stageMoveRaf = requestAnimationFrame(function () {
+      stageMoveRaf = 0;
+      var r = stageRect || (stageRect = stage.getBoundingClientRect());
+      stage.style.setProperty('--mx', (stageMoveX - r.left) + 'px');
+      stage.style.setProperty('--my', (stageMoveY - r.top) + 'px');
+    });
   }, { passive: true });
   stage.addEventListener('pointerleave', function () {
     stageRect = null;
+    if (stageMoveRaf) { cancelAnimationFrame(stageMoveRaf); stageMoveRaf = 0; }
     stage.style.setProperty('--mx', '50%'); stage.style.setProperty('--my', '50%');
   }, { passive: true });
   /* ---------- Páginas generadas por build-seo (/es/zonas/…, /en/species/…) ----------

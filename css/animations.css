@@ -103,14 +103,12 @@
 @keyframes viewIn {
   from {
     opacity: 0;
-    transform: translateY(14px);
-    filter: blur(6px);
+    transform: translateY(12px);
   }
 
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
@@ -271,13 +269,11 @@
   from {
     opacity: 0;
     transform: translateY(8px);
-    filter: blur(4px);
   }
 
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
@@ -285,13 +281,11 @@
   from {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 
   to {
     opacity: 0;
     transform: translateY(-8px);
-    filter: blur(4px);
   }
 }
 

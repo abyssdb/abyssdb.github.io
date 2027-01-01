@@ -349,26 +349,38 @@
     return { x: outX, y: outY };
   }
 
+  var lastMenuLightAt = 0;
+  var menuLightAtRest = false;
+
   function updateMenuLighting() {
     if (!menuLightDirty) return;
     if (!menuWrap || menuWrap.classList.contains('hidden')) return;
+    var now = performance.now();
+    if (now - lastMenuLightAt < 33) return;
+    lastMenuLightAt = now;
     menuLightDirty = false;
+
     var rect = cachedMenuRect || (cachedMenuRect = menu.getBoundingClientRect());
     var cx = rect.left + rect.width * 0.5;
     var cy = rect.top + rect.height * 0.5;
-
-    var relX = mouse.x - rect.left;
-    var relY = mouse.y - rect.top;
-    menu.style.setProperty('--mx', relX + 'px');
-    menu.style.setProperty('--my', relY + 'px');
-    menuWrap.style.setProperty('--bx', relX + 'px');
-    menuWrap.style.setProperty('--by', relY + 'px');
 
     var dx = mouse.x - cx;
     var dy = mouse.y - cy;
     var dist = Math.sqrt(dx * dx + dy * dy);
     var maxRange = 420;
     var influence = Math.max(0, 1 - dist / maxRange) * mouse.a;
+
+    if (influence === 0) {
+      if (menuLightAtRest) return;
+      menuLightAtRest = true;
+    } else {
+      menuLightAtRest = false;
+    }
+
+    var relX = mouse.x - rect.left;
+    var relY = mouse.y - rect.top;
+    menu.style.setProperty('--mx', relX.toFixed(1) + 'px');
+    menu.style.setProperty('--my', relY.toFixed(1) + 'px');
 
     var shadowX = (-dx / (dist + 60)) * 24 * influence;
     var shadowY = 14 + (-dy / (dist + 60)) * 20 * influence;
@@ -628,8 +640,12 @@
     return 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + (z * w / d) * Math.sin(d * t));
   }
 
+  var zonesFocus = false;
+
   function getActiveTarget() {
-    var cur = menu.querySelector('button[aria-current="true"]');
+    var cur = (zonesFocus && group.classList.contains('open'))
+      ? parent
+      : menu.querySelector('button[aria-current="true"]');
     if (!cur) return null;
     if (cur.closest('.sub') && !group.classList.contains('open')) cur = parent;
     var m = menu.getBoundingClientRect();
@@ -641,14 +657,18 @@
     };
   }
 
-  function syncSpotlight(withRipple) {
+  function syncSpotlight(withRipple, forceRipple) {
     var target = getActiveTarget();
     if (!target) return;
     var nowSec = performance.now() / 1000;
     if (!spotState.initialized) {
       spotState.fromY = spotState.toY = target.y;
       spotState.fromH = spotState.toH = target.h;
+      spotState.t0 = nowSec;
       spotState.initialized = true;
+      if ((withRipple || forceRipple) && !reduce) {
+        spotState.ripples.push({ x: 26, y: target.y, t0: nowSec });
+      }
       return;
     }
     var dt = nowSec - spotState.t0;
@@ -662,9 +682,11 @@
       spotState.fromH = curH;
       spotState.toH = target.h;
       spotState.t0 = nowSec;
-      if (withRipple && !reduce) {
+      if ((withRipple || forceRipple) && !reduce) {
         spotState.ripples.push({ x: 26, y: target.y, t0: nowSec });
       }
+    } else if (forceRipple && !reduce) {
+      spotState.ripples.push({ x: 26, y: target.y, t0: nowSec });
     }
   }
 
@@ -835,8 +857,9 @@
 
   // El logotipo devuelve el menú a un estado neutro, sin selección ni foco activo.
   window.addEventListener('menu:deselect', function () {
+    zonesFocus = false;
     items.forEach(function (item) { item.removeAttribute('aria-current') });
-    group.classList.remove('has-active', 'open');
+    group.classList.remove('has-active', 'open', 'is-zones-focus');
     if (menuWrap) menuWrap.classList.remove('has-zones-open');
     parent.setAttribute('aria-expanded', 'false');
     spotState.initialized = false;
@@ -848,6 +871,8 @@
   // detail={view:'info'|'about'|'species-index'} o detail={zone:'abyssal',…};
   // un detail vacío significa que la vista visible no pertenece a ninguna opción.
   window.addEventListener('menu:sync', function (e) {
+    zonesFocus = false;
+    group.classList.remove('is-zones-focus');
     var d = (e && e.detail) || {};
     var target = null;
     items.forEach(function (item) {
@@ -882,14 +907,19 @@
   parent.addEventListener('click', function () {
     cachedMenuRect = null;
     var open = !group.classList.contains('open');
+    zonesFocus = open;
     group.classList.toggle('open', open);
+    group.classList.toggle('is-zones-focus', open);
     if (menuWrap) menuWrap.classList.toggle('has-zones-open', open);
     parent.setAttribute('aria-expanded', open ? 'true' : 'false');
     track();
+    syncSpotlight(true, true);
   });
 
   // Pulsar una opción que no es «Zonas» ni una de sus zonas pliega el desplegable de zonas.
   function collapseZones() {
+    zonesFocus = false;
+    group.classList.remove('is-zones-focus');
     if (!group.classList.contains('open')) return;
     cachedMenuRect = null;
     group.classList.remove('open');
@@ -900,6 +930,8 @@
 
   items.forEach(function (b) {
     b.addEventListener('click', function () {
+      zonesFocus = false;
+      group.classList.remove('is-zones-focus');
       if (!b.closest('.sub')) collapseZones();
       items.forEach(function (o) { o.removeAttribute('aria-current') });
       b.setAttribute('aria-current', 'true');

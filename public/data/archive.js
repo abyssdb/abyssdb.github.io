@@ -1,7 +1,7 @@
 /* ================================================================
    ARCHIVO — metadatos de las entradas del blog
    Los textos de cada idioma (tags y entries) están en
-   public/data/locales/<lang>.content.js (archive.tags / archive.entries).
+   public/data/locales/<lang>/archive.js (archive.tags / archive.entries).
    ================================================================ */
 window.ARCHIVE_DATA = {
   "tags": {

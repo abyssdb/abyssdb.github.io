@@ -24,7 +24,6 @@ const SKIP = new Set([
   'README.md',
   'README.technical.md',
   'tools',
-  'data.json',
 ]);
 
 async function walk(dir) {

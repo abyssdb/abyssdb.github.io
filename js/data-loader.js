@@ -1,5 +1,5 @@
 /* Prepara los datos antes de js/i18n.js:
-   1) Une public/data/languages.js + public/data/locales/*.js (+ *.content.js opcional)
+   1) Une public/data/languages.js + public/data/locales/<lang>/*.js
       y public/data/timeline.js en window.TRANSLATIONS y en el
       <script type="application/json" id="translation-data"> que lee i18n.js.
    2) Aplica overlays opcionales de especies (content.<lang>.species) sobre window.ABYSS_DATA.species.
@@ -102,7 +102,7 @@
     if (!langs[lg].pageTitle) langs[lg].pageTitle = 'ABYSSDB';
   });
 
-  // ---- 1) Overlays opcionales de contenido por idioma (locales/<lang>.content.js) ----
+  // ---- 1) Overlays opcionales de contenido por idioma (locales/<lang>/*.js) ----
   var content = base.content;
   var speciesList = (window.ABYSS_DATA && Array.isArray(window.ABYSS_DATA.species)) ? window.ABYSS_DATA.species : [];
   if (speciesList.length && Object.keys(content).length) {

@@ -1130,13 +1130,11 @@ a.species-list-item {
 @keyframes scEmerge {
   from {
     opacity: 0;
-    transform: translateY(22px) scale(.95);
-    filter: blur(5px);
+    transform: translateY(20px) scale(.96);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
