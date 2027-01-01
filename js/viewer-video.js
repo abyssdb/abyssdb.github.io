@@ -154,6 +154,34 @@
     }, 1500);
   }
 
+  function isLite2() {
+    return document.documentElement.classList.contains('perf-ultra');
+  }
+
+  /* lite=2: el vídeo se descarga entero antes de arrancar, para que no se corte por la conexión.
+     Mientras tanto se sigue viendo la imagen. */
+  function loadWhole(st, v, url) {
+    if (st.fetching === v) return;
+    st.fetching = v;
+    var start = function (src) {
+      if (st.fetching === v) st.fetching = null;
+      if (st.video !== v) return;
+      v.src = src;
+      tryPlay(st, v);
+    };
+    fetch(url)
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.status);
+        return res.blob();
+      })
+      .then(function (blob) {
+        if (st.video !== v) return;
+        st.blobUrl = URL.createObjectURL(blob);
+        start(st.blobUrl);
+      })
+      .catch(function () { start(url); });   /* p. ej. abriendo la web con file:// */
+  }
+
   /* ---------- Cambio imagen ↔ vídeo ---------- */
   function setMode(st, mode) {
     if (mode === 'video' && !st.ready) mode = 'image';
@@ -163,7 +191,10 @@
     if (st.video) {
       if (mode === 'video') {
         st.video.preload = 'auto';
-        if (st.pending && !st.video.getAttribute('src')) st.video.src = st.pending;
+        if (st.pending && !st.video.getAttribute('src')) {
+          if (isLite2()) loadWhole(st, st.video, st.pending);
+          else st.video.src = st.pending;
+        }
         try { st.video.currentTime = 0; } catch (e) { }
         tryPlay(st, st.video);
         startWatchdog(st, st.video);
@@ -195,6 +226,8 @@
       try { st.video.load(); } catch (e) { }
       st.video.remove();
     }
+    if (st.blobUrl) { URL.revokeObjectURL(st.blobUrl); st.blobUrl = ''; }
+    st.fetching = null;
     st.video = null;
     st.pending = '';
     st.retried = false;
